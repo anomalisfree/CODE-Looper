@@ -13,7 +13,7 @@ namespace CodeLooper.App.Diagnostics;
 /// amp is left alone and no setting is saved.
 /// <code>
 /// CodeLooper.exe --snapshot shots\en.png [--lang en] [--demo] [--demo-wait] [--demo-bars] [--offer] [--timing]
-///                [--relang de] [--clicktest] [--dialogs]
+///                [--tuner] [--relang de] [--clicktest] [--dialogs]
 /// CodeLooper.exe --snapshot-editor shots\editor.png [--lang en]
 /// </code>
 /// </summary>
@@ -35,12 +35,12 @@ internal static class LayoutChecks
         if (Has("--demo")) DemoData.PlaySilentLoops(vm, Has("--demo-wait"), Has("--demo-bars"));
         if (Has("--offer")) vm.ShowOfferDemo();
         if (Has("--timing")) vm.ShowTimingDemo();
-        _ = RunAsync(vm, window, path, relang, Has("--dialogs"), Has("--clicktest"), Has("--timing"));
+        _ = RunAsync(vm, window, path, relang, Has("--dialogs"), Has("--clicktest"), Has("--timing"), Has("--tuner"));
         return vm;
     }
 
     private static async Task RunAsync(MainViewModel vm, MainWindow window, string path, string? relang,
-                                       bool dialogs, bool clickTest, bool timing)
+                                       bool dialogs, bool clickTest, bool timing, bool tuner)
     {
         try
         {
@@ -65,6 +65,26 @@ internal static class LayoutChecks
                 window.UpdateLayout();
                 Pictures.SaveWindow(window, Pictures.Sibling(path, "timing"));
                 tabs.SelectedIndex = 0;
+            }
+            if (tuner)
+            {
+                // The tuner over the tracks with a demo reading: standard tuning, then the chromatic tuner and 7 strings.
+                vm.Tuner.ShowDemo();
+                await Task.Delay(900);
+                Pictures.SaveWindow(window, Pictures.Sibling(path, "tuner"));
+                var note = Pictures.FindVisuals<Viewbox>(window).First(v => System.Windows.Automation.AutomationProperties.GetAutomationId(v) == "TunerNote");
+                var texts = Pictures.FindVisuals<TextBlock>(note).Select(t => $"'{t.Text}' {t.ActualWidth:0}x{t.ActualHeight:0}");
+                File.AppendAllText(Path.ChangeExtension(path, ".txt"), $"tuner note box {note.ActualWidth:0}x{note.ActualHeight:0}: {string.Join(", ", texts)}\n");
+                int tuning = vm.Tuner.TuningIndex;
+                foreach (var (name, id) in new[] { ("tuner-chromatic", "chromatic"), ("tuner-seven", "sevenString") })
+                {
+                    vm.Tuner.TuningIndex = vm.Tuner.TuningOptions.ToList().FindIndex(o => o.Tuning.Id == id);
+                    vm.Tuner.ShowDemo();
+                    await Task.Delay(700);
+                    Pictures.SaveWindow(window, Pictures.Sibling(path, name));
+                }
+                vm.Tuner.TuningIndex = tuning;
+                vm.Tuner.Close();
             }
             if (relang is not null)
             {

@@ -31,6 +31,8 @@ public enum LooperAction
     CaptureRecent,
     /// <summary>Start / stop recording the whole performance to a WAV file.</summary>
     RecordPerformance,
+    /// <summary>Open / close the guitar tuner.</summary>
+    ToggleTuner,
 }
 
 public static class LooperActionNames
@@ -57,6 +59,7 @@ public static class LooperActionNames
         LooperAction.PreviousPreset => L.T("action.prevPreset"),
         LooperAction.CaptureRecent => L.T("action.captureRecent"),
         LooperAction.RecordPerformance => L.T("action.recordPerformance"),
+        LooperAction.ToggleTuner => L.T("action.tuner"),
         _ => action.ToString(),
     };
 

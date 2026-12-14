@@ -141,6 +141,24 @@ Der Looper ändert den Klang „live“, wie die Regler am Amp. In den Speicher 
 
 Regler: nach oben und unten ziehen (mit **Umschalt** feiner), Mausrad, Pfeiltasten; ein Doppelklick setzt den Mittelwert. Das Fenster ist nicht modal: Looper und Fußschalter arbeiten weiter, solange es offen ist.
 
+## Stimmgerät
+
+![Stimmgerät](../images/de/tuner.png)
+
+Drücken Sie oben **Stimmgerät**, die Taste **T** oder einen Fußschalter-Taster, dem Sie „Stimmgerät (öffnen / schließen)“ zugewiesen haben. Das Stimmgerät öffnet sich über den Spuren; **T**, **Esc** oder **✕** schließen es. Die Loops spielen weiter, und an den Amp wird nichts gesendet.
+
+| Nr. | Was es ist |
+|---|---|
+| 1 | Der Zielton mit Oktave; darunter die Saite, die Frequenz in Hz und die Abweichung in Cent (¢, ein Hundertstel Halbton). |
+| 2 | Die Nadel: links der Mitte zu tief, rechts zu hoch; die grüne Zone ist ±2 Cent. Darunter das Stroboskop: Seine Streifen laufen in Richtung der Abweichung, umso schneller, je weiter die Saite daneben liegt, und stehen still, wenn sie stimmt – so sieht man sogar Bruchteile eines Cents. |
+| 3 | Die Saiten der Stimmung: Die gerade gestimmte ist umrahmt, und eine Saite, die eine halbe Sekunde lang gestimmt war, bekommt ein ✓. |
+| 4 | Die Stimmung: Chromatisch (jeder Ton), Standard, Drop D, Halbton tiefer, Ganzton tiefer, Drop C, DADGAD, Open G, Open D, 7-Saiter. In einer Stimmung nennt das Stimmgerät die nächste Saite, auch wenn sie einen Ganzton entfernt ist; chromatisch zeigt jeden Ton. |
+| 5 | Kammerton **A4**: **−** / **+** von 410 bis 470 Hz; ein Doppelklick stellt 440 wieder her. |
+| 6 | Notennamen: C D E oder Do Re Mi. |
+| 7 | Schließt das Stimmgerät. |
+
+Das Stimmgerät hört den Klang, den der Amp über USB schickt – nach seinem Verstärkermodell und den Effekten. Auf cleanen und verzerrten Presets misst es gleich genau, auf Bruchteile eines Cents, aber Chorus, Flanger, Vibrato und Pitch-Effekte lassen die Nadel wandern: Wählen Sie zum Stimmen ein cleanes Preset oder schalten Sie diese Effekte aus. Schlagen Sie eine Saite nach der anderen an und lassen Sie sie klingen.
+
 ## Fußschalter & MIDI
 
 ![Fußschalter & MIDI](../images/de/footswitch.png)
@@ -218,6 +236,7 @@ Die USB-Latenz misst das Programm selbst; nur die Verzögerung der Wandler im Am
 | Bild↑ / Bild↓ | CODE-Preset |
 | M | Metronom |
 | P | Auftritt aufnehmen |
+| T | Stimmgerät (Esc schließt es) |
 | E | CODE-Preset-Editor |
 | Ctrl+S / Ctrl+O | Speichern / Öffnen |
 

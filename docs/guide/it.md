@@ -141,6 +141,24 @@ Il looper cambia il suono «dal vivo», come le manopole dell'amplificatore. Scr
 
 Manopole: trascina su e giù (con **Maiusc** per passi fini), rotella del mouse, frecce; un doppio clic imposta il valore centrale. La finestra non è modale: il looper e la pedaliera continuano a funzionare mentre è aperta.
 
+## Accordatore
+
+![Accordatore](../images/it/tuner.png)
+
+Premi **Accordatore** in alto, il tasto **T** o un pulsante della pedaliera a cui hai assegnato «Accordatore (apri / chiudi)». L'accordatore si apre sopra le tracce; **T**, **Esc** o **✕** lo chiudono. I loop continuano a suonare e all'amplificatore non viene inviato nulla.
+
+| N. | Cos'è |
+|---|---|
+| 1 | La nota da raggiungere, con l'ottava; sotto, la corda, la frequenza in Hz e lo scostamento in cent (¢, un centesimo di semitono). |
+| 2 | L'ago: a sinistra del centro è calante, a destra crescente; la zona verde è ±2 cent. Sotto, lo stroboscopio: le sue strisce scorrono verso lo scostamento, tanto più veloci quanto più la corda è stonata, e si fermano quando è intonata, così si vede anche una frazione di cent. |
+| 3 | Le corde dell'accordatura: quella che stai accordando è incorniciata, e una corda rimasta intonata per mezzo secondo riceve un ✓. |
+| 4 | L'accordatura: Cromatico (qualsiasi nota), Standard, Drop D, Mezzo tono sotto, Un tono sotto, Drop C, DADGAD, Open G, Open D, 7 corde. In un'accordatura l'accordatore indica la corda più vicina, anche se manca un tono intero; cromatico mostra qualsiasi nota. |
+| 5 | Diapason **A4**: **−** / **+** da 410 a 470 Hz; un doppio clic riporta a 440. |
+| 6 | Nomi delle note: C D E o Do Re Mi. |
+| 7 | Chiude l'accordatore. |
+
+L'accordatore sente il suono che l'amplificatore manda via USB, già dopo il modello di amplificatore e gli effetti. Misura con precisione di frazioni di cent sia sui preset puliti sia su quelli distorti, ma chorus, flanger, vibrato ed effetti di pitch fanno oscillare l'ago: per accordare scegli un preset pulito o spegni questi effetti. Suona una corda alla volta e lasciala risuonare.
+
 ## Pedaliera e MIDI
 
 ![Pedaliera e MIDI](../images/it/footswitch.png)
@@ -218,6 +236,7 @@ Il programma misura da solo la latenza USB; Windows non vede solo il ritardo dei
 | PagSu / PagGiù | preset del CODE |
 | M | metronomo |
 | P | registra l'esibizione |
+| T | accordatore (Esc lo chiude) |
 | E | editor dei preset del CODE |
 | Ctrl+S / Ctrl+O | Salva / Apri |
 

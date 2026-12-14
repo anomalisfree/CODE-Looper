@@ -139,6 +139,24 @@ El looper cambia el sonido «en vivo», como los mandos del amplificador. Escrib
 
 Mandos: arrastra arriba y abajo (con **Mayús** para pasos finos), rueda del ratón, flechas; un doble clic pone el valor medio. La ventana no es modal: el looper y la pedalera siguen funcionando mientras está abierta.
 
+## [[main.tuner]]
+
+![Afinador](../images/%LANG%/tuner.png)
+
+Pulsa **[[main.tuner]]** arriba, la tecla **T** o un botón de la pedalera al que hayas asignado «[[action.tuner]]». El afinador se abre sobre las pistas; **T**, **Esc** o **✕** lo cierran. Los bucles siguen sonando y no se envía nada al amplificador.
+
+| N.º | Qué es |
+|---|---|
+| 1 | La nota a la que afinar, con su octava; debajo, la cuerda, la frecuencia en Hz y la desviación en cents (¢, la centésima parte de un semitono). |
+| 2 | La aguja: a la izquierda del centro, baja; a la derecha, alta; la zona verde es ±2 cents. Debajo, el estroboscopio: sus franjas se mueven hacia el lado de la desviación, más rápido cuanto más desafinada está la cuerda, y se quedan quietas cuando está afinada, así que muestra incluso una fracción de cent. |
+| 3 | Las cuerdas de la afinación: la que estás afinando aparece enmarcada, y una cuerda que se mantiene afinada medio segundo recibe un ✓. |
+| 4 | La afinación: [[tuner.t.chromatic]], [[tuner.t.standard]], [[tuner.t.dropD]], [[tuner.t.halfDown]], [[tuner.t.fullDown]], [[tuner.t.dropC]], DADGAD, [[tuner.t.openG]], [[tuner.t.openD]], [[tuner.t.sevenString]]. En una afinación, el afinador indica la cuerda más cercana aunque esté a un tono entero; cromático muestra cualquier nota. |
+| 5 | Diapasón **A4**: **−** / **+** de 410 a 470 Hz; un doble clic vuelve a 440. |
+| 6 | Nombres de las notas: C D E o Do Re Mi. |
+| 7 | Cierra el afinador. |
+
+El afinador oye el sonido que el amplificador envía por USB, ya con su modelo de amplificador y sus efectos. Mide con precisión de fracciones de cent tanto en presets limpios como distorsionados, pero el chorus, el flanger, el vibrato y los efectos de tono hacen que la aguja oscile: para afinar, elige un preset limpio o apaga esos efectos. Toca una cuerda cada vez y déjala sonar.
+
 ## [[tabs.footswitch]]
 
 ![Pedalera y MIDI](../images/%LANG%/footswitch.png)
@@ -216,6 +234,7 @@ El programa mide por sí mismo la latencia USB; Windows solo no ve el retardo de
 | RePág / AvPág | [[keys.preset]] |
 | M | [[keys.metronome]] |
 | P | [[keys.performance]] |
+| T | [[keys.tuner]] |
 | E | [[keys.editor]] |
 | Ctrl+S / Ctrl+O | [[main.save]] / [[main.open]] |
 

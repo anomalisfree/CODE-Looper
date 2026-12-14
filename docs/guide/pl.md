@@ -141,6 +141,24 @@ Looper zmienia brzmienie „na żywo”, jak pokrętła na panelu. Do pamięci w
 
 Pokrętła: przeciągaj w górę i w dół (z **Shift** — dokładniej), kółko myszy, strzałki; dwuklik ustawia wartość środkową. Okno nie jest modalne: looper i przełącznik nożny działają, gdy jest otwarte.
 
+## Tuner
+
+![Tuner](../images/pl/tuner.png)
+
+Naciśnij **Tuner** u góry, klawisz **T** albo przycisk footswitcha z przypisanym „Tuner (otwórz / zamknij)”. Tuner otwiera się nad ścieżkami; **T**, **Esc** lub **✕** go zamyka. Pętle grają dalej, a do wzmacniacza nic nie jest wysyłane.
+
+| Nr | Co to jest |
+|---|---|
+| 1 | Dźwięk, do którego stroisz, z oktawą; pod nim struna, częstotliwość w hercach i odchyłka w centach (¢, setna część półtonu). |
+| 2 | Wskazówka: na lewo od środka — za nisko, na prawo — za wysoko; zielona strefa to ±2 centy. Pod nią stroboskop: paski przesuwają się w stronę odchyłki, tym szybciej, im bardziej struna jest rozstrojona, i stoją w miejscu, gdy jest nastrojona. Widać więc nawet ułamek centa. |
+| 3 | Struny stroju: strojona jest w ramce, a struna, która utrzymała strój przez pół sekundy, dostaje ✓. |
+| 4 | Strój: Chromatyczny (dowolny dźwięk), Standardowy, Drop D, O pół tonu niżej, O cały ton niżej, Drop C, DADGAD, Otwarty G (Open G), Otwarty D (Open D), 7-strunowa. W stroju tuner podaje najbliższą strunę, nawet gdy brakuje do niej całego tonu; chromatyczny pokazuje każdy dźwięk. |
+| 5 | Strój koncertowy **A4**: **−** / **+** od 410 do 470 Hz; dwuklik przywraca 440. |
+| 6 | Nazwy dźwięków: C D E albo do-re-mi. |
+| 7 | Zamyka tuner. |
+
+Tuner słyszy dźwięk, który wzmacniacz wysyła przez USB — już po modelu wzmacniacza i efektach. Na czystych i przesterowanych presetach mierzy tak samo, z dokładnością do ułamka centa, ale chorus, flanger, vibrato i efekty zmieniające wysokość sprawiają, że wskazówka się waha: do strojenia wybierz czysty preset albo wyłącz te efekty. Graj po jednej strunie i pozwól jej wybrzmieć.
+
 ## Przełącznik nożny i MIDI
 
 ![Przełącznik nożny i MIDI](../images/pl/footswitch.png)
@@ -218,6 +236,7 @@ Opóźnienie USB program mierzy sam; Windows nie widzi tylko opóźnienia przetw
 | PageUp / PageDown | preset CODE |
 | M | metronom |
 | P | nagranie występu |
+| T | tuner (Esc go zamyka) |
 | E | edytor presetów CODE |
 | Ctrl+S / Ctrl+O | Zapisz / Otwórz |
 

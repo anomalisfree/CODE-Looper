@@ -69,6 +69,12 @@ internal static class GuidePictures
     private static readonly Shot Timing = new("timing", "Tabs",
         [new(1, "TimingList"), new(2, "TimingSummary"), new(3, "TimingPlot")]);
 
+    private static readonly Shot Tuner = new("tuner", "Tuner",
+    [
+        new(1, "TunerNote", "TunerDetail"), new(2, "TunerMeter"), new(3, "TunerStrings"), new(4, "TunerTuning"), new(5, "TunerReference"),
+        new(6, "TunerNaming"), new(7, "TunerClose"),
+    ]);
+
     private static readonly Shot Editor = new("editor", null,
     [
         new(1, "EditorSlots"), new(2, "EditorName"), new(3, "EditorLive"), new(4, "EditorSaveFile"), new(5, "EditorStore"),
@@ -115,6 +121,12 @@ internal static class GuidePictures
                 Take(content, shot, folder, report);
             }
             tabs.SelectedIndex = 0;
+
+            vm.Tuner.ShowDemo();
+            await Task.Delay(900);
+            window.UpdateLayout();
+            Take(content, Tuner, folder, report);
+            vm.Tuner.Close();
 
             var settings = new SettingsWindow(vm) { Owner = window };
             HideDeviceNames(settings);

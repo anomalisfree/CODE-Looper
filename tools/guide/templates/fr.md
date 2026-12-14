@@ -139,6 +139,24 @@ Le looper change le son « en direct », comme les potentiomètres de l'ampli. I
 
 Potentiomètres : glissez vers le haut ou le bas (avec **Maj** pour plus de finesse), molette, flèches ; un double-clic donne la valeur médiane. La fenêtre n'est pas modale : le looper et le pédalier continuent de fonctionner pendant qu'elle est ouverte.
 
+## [[main.tuner]]
+
+![Accordeur](../images/%LANG%/tuner.png)
+
+Appuyez sur **[[main.tuner]]** en haut, sur la touche **T** ou sur un bouton du pédalier auquel vous avez attribué « [[action.tuner]] ». L'accordeur s'ouvre par-dessus les pistes ; **T**, **Échap** ou **✕** le ferment. Les boucles continuent de jouer et rien n'est envoyé à l'ampli.
+
+| N° | Ce que c'est |
+|---|---|
+| 1 | La note visée, avec son octave ; dessous, la corde, la fréquence en Hz et l'écart en cents (¢, un centième de demi-ton). |
+| 2 | L'aiguille : à gauche du milieu, trop bas ; à droite, trop haut ; la zone verte fait ±2 cents. Dessous, le stroboscope : ses bandes défilent dans le sens de l'écart, d'autant plus vite que la corde est fausse, et s'arrêtent quand elle est juste – on voit ainsi même une fraction de cent. |
+| 3 | Les cordes de l'accordage : celle que vous accordez est encadrée, et une corde restée juste pendant une demi-seconde reçoit un ✓. |
+| 4 | L'accordage : [[tuner.t.chromatic]], [[tuner.t.standard]], [[tuner.t.dropD]], [[tuner.t.halfDown]], [[tuner.t.fullDown]], [[tuner.t.dropC]], DADGAD, [[tuner.t.openG]], [[tuner.t.openD]], [[tuner.t.sevenString]]. Dans un accordage, l'accordeur indique la corde la plus proche, même à un ton entier ; chromatique affiche n'importe quelle note. |
+| 5 | Diapason **A4** : **−** / **+** de 410 à 470 Hz ; un double-clic revient à 440. |
+| 6 | Noms des notes : C D E ou Do Ré Mi. |
+| 7 | Ferme l'accordeur. |
+
+L'accordeur entend le son que l'ampli envoie par USB, après son modèle d'ampli et ses effets. Il mesure au centième près sur les presets clairs comme saturés, mais chorus, flanger, vibrato et effets de hauteur font osciller l'aiguille : pour accorder, choisissez un preset clair ou coupez ces effets. Jouez une corde à la fois et laissez-la sonner.
+
 ## [[tabs.footswitch]]
 
 ![Pédalier et MIDI](../images/%LANG%/footswitch.png)
@@ -216,6 +234,7 @@ Le programme mesure lui-même la latence USB ; seul le délai des convertisseurs
 | Page↑ / Page↓ | [[keys.preset]] |
 | M | [[keys.metronome]] |
 | P | [[keys.performance]] |
+| T | [[keys.tuner]] |
 | E | [[keys.editor]] |
 | Ctrl+S / Ctrl+O | [[main.save]] / [[main.open]] |
 

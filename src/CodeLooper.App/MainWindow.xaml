@@ -137,6 +137,7 @@
             </StackPanel>
 
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button AutomationProperties.AutomationId="TunerButton" Content="{l:T main.tuner}" Command="{Binding Tuner.ToggleCommand}" Margin="0,0,10,0" ToolTip="{l:T main.tunerTip}" />
                 <Button AutomationProperties.AutomationId="Open" Content="{l:T main.open}" Command="{Binding LoadSessionCommand}" Margin="0,0,6,0" ToolTip="{l:T main.openTip}" />
                 <Button AutomationProperties.AutomationId="Save" Content="{l:T main.save}" Command="{Binding SaveSessionCommand}" Margin="0,0,6,0" ToolTip="{l:T main.saveTip}" />
                 <Button AutomationProperties.AutomationId="Export" Content="{l:T main.export}" Command="{Binding ExportMixCommand}" Margin="0,0,6,0" ToolTip="{l:T main.exportTip}" />
@@ -199,6 +200,94 @@
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
             </ItemsControl>
+
+            <!-- the guitar tuner, over the tracks while it is open (the loops play on) -->
+            <Border AutomationProperties.AutomationId="Tuner" Style="{StaticResource Card}" Padding="22,16,22,16" Margin="0,0,10,0"
+                    DataContext="{Binding Tuner}" Visibility="{Binding IsOpen, Converter={StaticResource BoolVis}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" MinHeight="60" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel>
+                        <Button AutomationProperties.AutomationId="TunerClose" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Content="✕"
+                                Command="{Binding CloseCommand}" Margin="10,0,0,0" ToolTip="{l:T tuner.closeTip}" />
+                        <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <ComboBox AutomationProperties.AutomationId="TunerTuning" ItemsSource="{Binding TuningOptions}" SelectedIndex="{Binding TuningIndex}"
+                                      ItemTemplate="{StaticResource TextOptionTemplate}" MinWidth="200" MaxDropDownHeight="420" ToolTip="{l:T tuner.tuningTip}" />
+                            <StackPanel AutomationProperties.AutomationId="TunerReference" Orientation="Horizontal" Margin="10,0,0,0" ToolTip="{l:T tuner.referenceTip}">
+                                <Button Style="{StaticResource IconButton}" Content="−" Command="{Binding ReferenceDownCommand}" />
+                                <TextBlock Text="{Binding ReferenceText}" VerticalAlignment="Center" Margin="8,0" FontFamily="{StaticResource MonoFont}">
+                                    <TextBlock.InputBindings>
+                                        <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding ReferenceResetCommand}" />
+                                    </TextBlock.InputBindings>
+                                </TextBlock>
+                                <Button Style="{StaticResource IconButton}" Content="+" Command="{Binding ReferenceUpCommand}" />
+                            </StackPanel>
+                            <ComboBox AutomationProperties.AutomationId="TunerNaming" ItemsSource="{Binding NamingOptions}" SelectedIndex="{Binding NamingIndex}"
+                                      Width="96" Margin="10,0,0,0" ToolTip="{l:T tuner.namingTip}" />
+                        </WrapPanel>
+                        <TextBlock Text="{l:T tuner.title}" Style="{StaticResource Caption}" FontSize="13" VerticalAlignment="Center" Margin="0" />
+                    </DockPanel>
+
+                    <!-- the note: big, with its octave, as large as the room allows (ideal text: display-mode text vanishes when scaled);
+                         under it the string, the pitch and the cents -->
+                    <Viewbox AutomationProperties.AutomationId="TunerNote" Grid.Row="1" MaxHeight="160" StretchDirection="DownOnly" Margin="0,4,0,0" VerticalAlignment="Bottom"
+                             TextOptions.TextFormattingMode="Ideal">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding NoteText}" FontSize="128" FontWeight="SemiBold" Foreground="{Binding NoteBrush}" />
+                            <TextBlock Text="{Binding OctaveText}" FontSize="44" Foreground="{Binding NoteBrush}" VerticalAlignment="Bottom" Margin="6,0,0,22" />
+                        </StackPanel>
+                    </Viewbox>
+                    <TextBlock AutomationProperties.AutomationId="TunerDetail" Grid.Row="2" Text="{Binding DetailText}" Style="{StaticResource Muted}" FontSize="14"
+                               HorizontalAlignment="Center" FontFamily="{StaticResource MonoFont}" Margin="0,0,0,8" MinHeight="18" />
+
+                    <c:TunerMeter AutomationProperties.AutomationId="TunerMeter" Grid.Row="3" Cents="{Binding Cents}" Live="{Binding Live}"
+                                  InTune="{Binding InTune}" InTuneCents="{Binding InTuneCents}" MaxWidth="900" Margin="0,4,0,0" />
+
+                    <TextBlock Grid.Row="4" Text="{Binding StatusText}" Foreground="{Binding StatusBrush}" FontSize="17" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" Margin="0,10,0,0" />
+
+                    <ItemsControl AutomationProperties.AutomationId="TunerStrings" Grid.Row="5" ItemsSource="{Binding Strings}" HorizontalAlignment="Center"
+                                  Margin="0,12,0,0" Focusable="False" Visibility="{Binding HasStrings, Converter={StaticResource BoolVis}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:TunerStringViewModel}">
+                                <Border x:Name="Box" Margin="4,0" Padding="12,5" MinWidth="58" CornerRadius="6" BorderThickness="1"
+                                        Background="{StaticResource Panel2Brush}" BorderBrush="{StaticResource BorderBrush}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock x:Name="Name" Text="{Binding Name}" FontSize="14" FontFamily="{StaticResource MonoFont}" />
+                                        <TextBlock x:Name="Tick" Text=" ✓" FontSize="14" Foreground="{StaticResource PlayBrush}" Visibility="Collapsed" />
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsTicked}" Value="True">
+                                        <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                                        <Setter TargetName="Name" Property="Foreground" Value="{StaticResource PlayBrush}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                        <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                        <Setter TargetName="Box" Property="Background" Value="#FF2A261C" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Grid.Row="6" Text="{l:T tuner.hint}" Style="{StaticResource OptionHint}" TextAlignment="Center" HorizontalAlignment="Center"
+                               MaxWidth="760" Margin="0,12,0,0" />
+                </Grid>
+            </Border>
 
             <!-- CODE panel -->
             <Border AutomationProperties.AutomationId="Amp" Grid.Column="1" Style="{StaticResource Card}" Padding="12,12,6,12">
@@ -302,7 +391,9 @@
                 </ScrollViewer>
             </Border>
             <!-- ================================================================ transport -->
-            <Border AutomationProperties.AutomationId="Transport" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="12,10">
+            <!-- out of the way while the tuner is open, so the tuner has the whole height -->
+            <Border AutomationProperties.AutomationId="Transport" Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="12,10"
+                    Visibility="{Binding Tuner.IsOpen, Converter={x:Static vm:Converters.FalseToVisible}}">
                 <WrapPanel x:Name="TransportPanel">
 
                     <!-- global transport -->
@@ -661,7 +752,8 @@
                             <Run Foreground="{StaticResource TextBrush}" Text="Delete" /> — <Run Text="{l:T keys.clear}" /><LineBreak />
                             <Run Foreground="{StaticResource TextBrush}" Text="Shift+Delete" /> — <Run Text="{l:T keys.clearAll}" /><LineBreak />
                             <Run Foreground="{StaticResource TextBrush}" Text="M" /> — <Run Text="{l:T keys.metronome}" /><LineBreak />
-                            <Run Foreground="{StaticResource TextBrush}" Text="P" /> — <Run Text="{l:T keys.performance}" />
+                            <Run Foreground="{StaticResource TextBrush}" Text="P" /> — <Run Text="{l:T keys.performance}" /><LineBreak />
+                            <Run Foreground="{StaticResource TextBrush}" Text="T" /> — <Run Text="{l:T keys.tuner}" />
                         </TextBlock>
                         <TextBlock Style="{StaticResource Muted}" LineHeight="20" FontSize="12.5">
                             <Run Foreground="{StaticResource TextBrush}" Text="1…8" /> — <Run Text="{l:T keys.select}" /><LineBreak />

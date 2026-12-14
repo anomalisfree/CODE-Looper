@@ -349,6 +349,13 @@ public sealed class LooperHost : IDisposable
 
     public void Execute(LooperAction action, int track = -1)
     {
+        if (action == LooperAction.ToggleTuner)
+        {
+            // only the screen changes: the window opens or closes the tuner
+            Journal("Command ToggleTuner");
+            ActionExecuted?.Invoke(action, -1);
+            return;
+        }
         var e = Engine;
         if (e is null) return;
         int t = track >= 0 && track < e.Tracks.Count ? track : _selected;

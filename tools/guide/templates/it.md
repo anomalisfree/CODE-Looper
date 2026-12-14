@@ -139,6 +139,24 @@ Il looper cambia il suono «dal vivo», come le manopole dell'amplificatore. Scr
 
 Manopole: trascina su e giù (con **Maiusc** per passi fini), rotella del mouse, frecce; un doppio clic imposta il valore centrale. La finestra non è modale: il looper e la pedaliera continuano a funzionare mentre è aperta.
 
+## [[main.tuner]]
+
+![Accordatore](../images/%LANG%/tuner.png)
+
+Premi **[[main.tuner]]** in alto, il tasto **T** o un pulsante della pedaliera a cui hai assegnato «[[action.tuner]]». L'accordatore si apre sopra le tracce; **T**, **Esc** o **✕** lo chiudono. I loop continuano a suonare e all'amplificatore non viene inviato nulla.
+
+| N. | Cos'è |
+|---|---|
+| 1 | La nota da raggiungere, con l'ottava; sotto, la corda, la frequenza in Hz e lo scostamento in cent (¢, un centesimo di semitono). |
+| 2 | L'ago: a sinistra del centro è calante, a destra crescente; la zona verde è ±2 cent. Sotto, lo stroboscopio: le sue strisce scorrono verso lo scostamento, tanto più veloci quanto più la corda è stonata, e si fermano quando è intonata, così si vede anche una frazione di cent. |
+| 3 | Le corde dell'accordatura: quella che stai accordando è incorniciata, e una corda rimasta intonata per mezzo secondo riceve un ✓. |
+| 4 | L'accordatura: [[tuner.t.chromatic]], [[tuner.t.standard]], [[tuner.t.dropD]], [[tuner.t.halfDown]], [[tuner.t.fullDown]], [[tuner.t.dropC]], DADGAD, [[tuner.t.openG]], [[tuner.t.openD]], [[tuner.t.sevenString]]. In un'accordatura l'accordatore indica la corda più vicina, anche se manca un tono intero; cromatico mostra qualsiasi nota. |
+| 5 | Diapason **A4**: **−** / **+** da 410 a 470 Hz; un doppio clic riporta a 440. |
+| 6 | Nomi delle note: C D E o Do Re Mi. |
+| 7 | Chiude l'accordatore. |
+
+L'accordatore sente il suono che l'amplificatore manda via USB, già dopo il modello di amplificatore e gli effetti. Misura con precisione di frazioni di cent sia sui preset puliti sia su quelli distorti, ma chorus, flanger, vibrato ed effetti di pitch fanno oscillare l'ago: per accordare scegli un preset pulito o spegni questi effetti. Suona una corda alla volta e lasciala risuonare.
+
 ## [[tabs.footswitch]]
 
 ![Pedaliera e MIDI](../images/%LANG%/footswitch.png)
@@ -216,6 +234,7 @@ Il programma misura da solo la latenza USB; Windows non vede solo il ritardo dei
 | PagSu / PagGiù | [[keys.preset]] |
 | M | [[keys.metronome]] |
 | P | [[keys.performance]] |
+| T | [[keys.tuner]] |
 | E | [[keys.editor]] |
 | Ctrl+S / Ctrl+O | [[main.save]] / [[main.open]] |
 

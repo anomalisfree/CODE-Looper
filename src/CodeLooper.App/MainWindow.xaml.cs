@@ -123,6 +123,8 @@ public partial class MainWindow : Window
                 case Key.C when !ctrl: host.Execute(LooperAction.CaptureRecent); break;
                 case Key.M: host.Execute(LooperAction.ToggleMetronome); break;
                 case Key.P: host.Execute(LooperAction.RecordPerformance); break;
+                case Key.T when !ctrl: host.Execute(LooperAction.ToggleTuner); break;
+                case Key.Escape when _vm.Tuner.IsOpen: _vm.Tuner.Close(); break;
                 case Key.E when !ctrl: OpenPresetEditor(); break;
                 case Key.Right: host.Execute(LooperAction.NextTrack); break;
                 case Key.Left: host.Execute(LooperAction.PreviousTrack); break;
@@ -137,7 +139,7 @@ public partial class MainWindow : Window
     }
 
     private static bool IsLooperKey(Key key) => DigitOf(key) > 0 || key is Key.Space or Key.O or Key.S or Key.Z or Key.Y or Key.Delete
-        or Key.Back or Key.Enter or Key.R or Key.C or Key.E or Key.M or Key.P or Key.Left or Key.Right or Key.Tab or Key.PageUp or Key.PageDown;
+        or Key.Back or Key.Enter or Key.R or Key.C or Key.E or Key.M or Key.P or Key.T or Key.Left or Key.Right or Key.Tab or Key.PageUp or Key.PageDown;
 
     private static int DigitOf(Key key) => key switch
     {

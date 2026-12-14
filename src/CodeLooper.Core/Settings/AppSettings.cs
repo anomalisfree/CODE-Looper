@@ -61,6 +61,14 @@ public sealed class AppSettings
     public Analysis.LoopTolerance LoopTolerance =>
         Analysis.LoopTolerance.For(Enum.TryParse<Analysis.PlayerAccuracy>(PlayerAccuracy, out var a) ? a : Analysis.PlayerAccuracy.Steady);
 
+    // tuner
+    /// <summary>The tuner's tuning (an id of <c>CodeLooper.Analysis.GuitarTuning</c>): standard unless chosen.</summary>
+    public string TunerTuning { get; set; } = "standard";
+    /// <summary>Concert pitch for the tuner: A4 in Hz.</summary>
+    public double TunerReferenceHz { get; set; } = 440;
+    /// <summary>The tuner names notes Do Re Mi instead of C D E.</summary>
+    public bool TunerSolfege { get; set; }
+
     // CODE
     public string CodeMidiDevice { get; set; } = "CODE";
     public int CodeMidiChannel { get; set; } = 1;

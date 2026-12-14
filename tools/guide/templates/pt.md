@@ -139,6 +139,24 @@ O looper muda o som “ao vivo”, como os botões do amplificador. Ele grava na
 
 Botões: arraste para cima e para baixo (com **Shift** para passos finos), roda do mouse, setas; um clique duplo põe o valor do meio. A janela não é modal: o looper e a pedaleira continuam funcionando enquanto ela está aberta.
 
+## [[main.tuner]]
+
+![Afinador](../images/%LANG%/tuner.png)
+
+Aperte **[[main.tuner]]** no alto, a tecla **T** ou um botão da pedaleira ao qual você atribuiu “[[action.tuner]]”. O afinador abre por cima das faixas; **T**, **Esc** ou **✕** o fecham. Os loops continuam tocando e nada é enviado ao amplificador.
+
+| N.º | O que é |
+|---|---|
+| 1 | A nota de destino, com a oitava; embaixo, a corda, a frequência em Hz e o desvio em cents (¢, um centésimo de semitom). |
+| 2 | O ponteiro: à esquerda do meio, baixa; à direita, alta; a zona verde é ±2 cents. Embaixo, o estroboscópio: as faixas correm para o lado do desvio, mais rápido quanto mais desafinada estiver a corda, e param quando ela está afinada — assim aparece até uma fração de cent. |
+| 3 | As cordas da afinação: a que você está afinando fica em destaque, e uma corda que se mantém afinada por meio segundo ganha um ✓. |
+| 4 | A afinação: [[tuner.t.chromatic]], [[tuner.t.standard]], [[tuner.t.dropD]], [[tuner.t.halfDown]], [[tuner.t.fullDown]], [[tuner.t.dropC]], DADGAD, [[tuner.t.openG]], [[tuner.t.openD]], [[tuner.t.sevenString]]. Numa afinação, o afinador indica a corda mais próxima, mesmo a um tom inteiro; cromático mostra qualquer nota. |
+| 5 | Diapasão **A4**: **−** / **+** de 410 a 470 Hz; um clique duplo volta a 440. |
+| 6 | Nomes das notas: C D E ou Dó Ré Mi. |
+| 7 | Fecha o afinador. |
+
+O afinador ouve o som que o amplificador manda pelo USB, já depois do modelo de amplificador e dos efeitos. Ele mede com precisão de frações de cent em presets limpos e distorcidos, mas chorus, flanger, vibrato e efeitos de pitch fazem o ponteiro oscilar: para afinar, escolha um preset limpo ou desligue esses efeitos. Toque uma corda de cada vez e deixe soar.
+
 ## [[tabs.footswitch]]
 
 ![Pedaleira e MIDI](../images/%LANG%/footswitch.png)
@@ -216,6 +234,7 @@ O programa mede sozinho a latência USB; o Windows só não vê o atraso dos con
 | PageUp / PageDown | [[keys.preset]] |
 | M | [[keys.metronome]] |
 | P | [[keys.performance]] |
+| T | [[keys.tuner]] |
 | E | [[keys.editor]] |
 | Ctrl+S / Ctrl+O | [[main.save]] / [[main.open]] |
 

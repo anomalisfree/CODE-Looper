@@ -139,6 +139,24 @@ The looper changes the sound “live”, like the knobs on the amp. It writes to
 
 Knobs: drag up and down (with **Shift** for fine steps), the mouse wheel, the arrow keys; a double click sets the middle value. The editor is not modal: the looper and the footswitch keep working while it is open.
 
+## [[main.tuner]]
+
+![Tuner](../images/%LANG%/tuner.png)
+
+Press **[[main.tuner]]** at the top, the **T** key, or a footswitch button you assign to “[[action.tuner]]”. The tuner opens over the tracks; **T**, **Esc** or **✕** closes it. The loops keep playing, and nothing is sent to the amp.
+
+| # | What it is |
+|---|---|
+| 1 | The note to tune to, with its octave; under it the string, the pitch in Hz and how far off it is in cents (¢, a hundredth of a semitone). |
+| 2 | The needle: left of the middle is flat, right is sharp; the green zone is ±2 cents. Under it the strobe: its stripes drift the way the string is off, faster the further it is, and stand still when it is in tune, so it shows even a fraction of a cent. |
+| 3 | The strings of the tuning: the one you are tuning is framed, and a string that has stayed in tune for half a second gets a ✓. |
+| 4 | The tuning: [[tuner.t.chromatic]], [[tuner.t.standard]], [[tuner.t.dropD]], [[tuner.t.halfDown]], [[tuner.t.fullDown]], [[tuner.t.dropC]], DADGAD, [[tuner.t.openG]], [[tuner.t.openD]], [[tuner.t.sevenString]]. In a tuning the tuner names the nearest string, even when it is a whole tone away; chromatic shows any note. |
+| 5 | Concert pitch **A4**: **−** / **+** from 410 to 470 Hz; a double click brings back 440. |
+| 6 | Note names: C D E or Do Re Mi. |
+| 7 | Closes the tuner. |
+
+The tuner hears the sound the amp sends over USB, after its own amp model and effects. It measures to a fraction of a cent on clean and distorted presets alike, but chorus, flanger, vibrato and pitch effects make the needle wander: for tuning, choose a clean preset or switch those effects off. Play one string at a time and let it ring.
+
 ## [[tabs.footswitch]]
 
 ![Footswitch & MIDI](../images/%LANG%/footswitch.png)
@@ -216,6 +234,7 @@ The program measures the USB latency itself; only the delay of the converters in
 | PageUp / PageDown | [[keys.preset]] |
 | M | [[keys.metronome]] |
 | P | [[keys.performance]] |
+| T | [[keys.tuner]] |
 | E | [[keys.editor]] |
 | Ctrl+S / Ctrl+O | [[main.save]] / [[main.open]] |
 

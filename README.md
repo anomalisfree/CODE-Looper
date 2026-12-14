@@ -33,6 +33,7 @@ It records your guitar from the amp's USB input, plays the loops back through th
 * **Loop what I just played** (key **C**): no need to press record first. Play a phrase a few times, press C, and it becomes a loop that carries on in time.
 * Metronome with clicks or simple drum grooves (rock, pop, shuffle, ballad), fixed tempo, count-in, quantized recording, fixed record length (1–16 bars) and start-on-first-note. All recording aids are off by default.
 * A **timing** report after each take: how far your notes land from the beat, whether you rush or drag, and a plot of every note.
+* A **guitar tuner** (key **T**, or a footswitch button): accurate to a fraction of a cent on clean and distorted presets alike, with a needle, a strobe, the strings of the tuning ticked off as you go, ten tunings (chromatic, standard, drop D, half and whole step down, drop C, DADGAD, open G, open D, 7-string) and an adjustable A4. The loops keep playing while you tune.
 
 **The amp**
 * Preset switching, effect blocks on and off, delay time synced to the loop tempo.
@@ -89,6 +90,7 @@ The [user guide](docs/guide/en.md) explains every control with pictures.
 * **Audio.** The CODE is a USB audio device (48 kHz). The looper uses WASAPI in shared or exclusive mode; exclusive mode with a 3–5 ms buffer gives about 2 ms in and 3 ms out on the CODE 50.
 * **What the USB input carries.** Tested on the CODE 50: the processed sound, i.e. the amp model with the preset's effects (without Bluetooth/MP3 music). Each loop therefore keeps the tone it was recorded with: record a rhythm part with gain, switch to a clean preset and play over it.
 * **Timing.** Button presses are converted to “musical time” with the input and output latency taken into account; both are measured continuously from the hardware timestamps. Calibration measures what Windows can't see: the converters inside the amp.
+* **Tuner.** YIN on the newest 40 ms of the input finds the period (the first deep dip of the normalised difference, so a low string with a weak fundamental stays in its octave); a second pass filters the sound down to its fundamental and measures the period over as many periods as fit, which cancels the pull of a real string's slightly sharp overtones, comparing a tenth of a second of sound so the beating of the mains hum against the low strings averages out. Readings are steadied by a Kalman filter that weighs each by how cleanly the fundamental repeats (it settles to a fraction of a cent while the string rings and follows a turning peg); the attack of a string picked again while it rings is left out, the in-tune state and the note named have a little hysteresis, and a new note counts once two readings agree (three while another note rings).
 * **Smart loop.** The take is reduced to 10 ms frames of band loudness, note onsets and pitch classes, so chords strummed alike still differ. Self-similarity proposes phrase lengths; each one is checked block by block, letting the later pass drift by up to ±160 ms, and (by default) a repeat must match on every 2-second stretch, not only on average. The cut is placed just before a note attack and aligned between passes to the sample, and the loop keeps the phase you were playing in.
 * **Footswitch.** In SWITCH mode the CODE sends the CC of the effect on each button (Pedal CC 75, Mod CC 85, Delay CC 103, Reverb CC 108). The looper maps those to its actions and switches the effect straight back.
 
@@ -106,12 +108,12 @@ Verified on a real CODE 50:
 ## Project layout
 
 ```
-src/CodeLooper.Core     looper engine, WASAPI audio, CODE protocol (MIDI/SysEx), sessions, loop finding, timing analysis
+src/CodeLooper.Core     looper engine, WASAPI audio, CODE protocol (MIDI/SysEx), sessions, loop finding, timing analysis, tuner
 src/CodeLooper.App      WPF application (MVVM); Diagnostics/ holds the sandbox runs for layout checks and guide pictures
 tools/CodeProbe         console diagnostics: devices, presets, MIDI monitor, latency test
 tools/guide             scripts that build the user guide and its pictures
 tests/CodeLooper.Tests  xUnit tests: sync accuracy, undo, calibration, protocol, sessions, smart loop on sloppy playing,
-                        recording aids, autosave, drums, performance recording, timing analysis, preset files, translations
+                        recording aids, autosave, drums, performance recording, timing analysis, tuner, preset files, translations
 docs/guide, docs/images the user guide in 11 languages and its pictures
 ```
 

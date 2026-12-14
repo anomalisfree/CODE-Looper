@@ -139,6 +139,24 @@ Looper 像转动音箱上的旋钮一样“实时”改变音色。**只有**在
 
 旋钮：上下拖动（按住 **Shift** 更精细）、鼠标滚轮、方向键；双击设为中间值。窗口不是模态的：打开时 Looper 和脚踏开关照常工作。
 
+## [[main.tuner]]
+
+![调音器](../images/%LANG%/tuner.png)
+
+按顶部的 **[[main.tuner]]**、**T** 键, 或分配了“[[action.tuner]]”的踏板按钮。调音器显示在音轨上方; **T**、**Esc** 或 **✕** 关闭它。循环继续播放, 不会向音箱发送任何内容。
+
+| 编号 | 说明 |
+|---|---|
+| 1 | 要调到的音及其八度; 下面是弦、频率 (Hz) 和偏差 (音分 ¢, 半音的百分之一)。 |
+| 2 | 指针: 中线左边偏低, 右边偏高; 绿色区域为 ±2 音分。下面是频闪条: 条纹朝偏差方向移动, 偏得越多移得越快, 调准时静止不动, 因此连不到一个音分的偏差也能看出。 |
+| 3 | 定弦的各根弦: 正在调的弦带边框, 保持调准半秒的弦会打上 ✓。 |
+| 4 | 定弦: [[tuner.t.chromatic]], [[tuner.t.standard]], [[tuner.t.dropD]], [[tuner.t.halfDown]], [[tuner.t.fullDown]], [[tuner.t.dropC]], DADGAD, [[tuner.t.openG]], [[tuner.t.openD]], [[tuner.t.sevenString]]。选择定弦后, 调音器会显示最近的那根弦, 即使相差一个全音; 半音阶模式显示任意音。 |
+| 5 | 标准音高 **A4**: **−** / **+** 在 410 到 470 Hz 之间调整; 双击恢复 440。 |
+| 6 | 音名: C D E 或 Do Re Mi。 |
+| 7 | 关闭调音器。 |
+
+调音器听到的是音箱通过 USB 送出的声音, 也就是经过音箱模型和效果之后的声音。无论干净还是失真的预设, 它都能精确到零点几个音分, 但合唱、镶边、颤音和变调效果会让指针摆动: 调音时请选择干净的预设, 或关闭这些效果。每次弹一根弦, 让它持续发声。
+
 ## [[tabs.footswitch]]
 
 ![脚踏开关与 MIDI](../images/%LANG%/footswitch.png)
@@ -216,6 +234,7 @@ USB 延迟由程序自己测量；Windows 唯一看不到的是音箱内部转�
 | PageUp / PageDown | [[keys.preset]] |
 | M | [[keys.metronome]] |
 | P | [[keys.performance]] |
+| T | [[keys.tuner]] |
 | E | [[keys.editor]] |
 | Ctrl+S / Ctrl+O | [[main.save]] / [[main.open]] |
 

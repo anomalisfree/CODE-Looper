@@ -105,6 +105,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         _ui = Dispatcher.CurrentDispatcher;
         Host = new LooperHost(sandbox);
+        Tuner = new TunerViewModel(Host);
         Host.Log += m => Post(() => AddLog(m));
         Host.AudioStateChanged += () => Post(OnAudioStateChanged);
         Host.SelectedTrackChanged += i => Post(() => { foreach (var t in Tracks) t.IsSelected = t.Index == i; });
@@ -114,6 +115,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Host.ActionExecuted += (a, _) =>
         {
             if (a == LooperAction.ToggleMetronome) Post(() => OnPropertyChanged(nameof(Metronome)));
+            else if (a == LooperAction.ToggleTuner) Post(Tuner.Toggle);
         };
         Host.Amp.ProgramChanged += p => Post(() => OnProgramChanged(p));
         Host.Amp.CurrentSettingsChanged += p => Post(() => LoadAmpSettings(p));
@@ -190,10 +192,14 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         UpdateAudioStats();
         if (Host.Amp.Current is { } current) LoadAmpSettings(current);
         RefreshPracticeTexts();
+        Tuner.RefreshTexts();
         OnPropertyChanged(string.Empty);
     }
 
     public LooperHost Host { get; }
+
+    /// <summary>The guitar tuner shown over the tracks.</summary>
+    public TunerViewModel Tuner { get; }
     public ObservableCollection<TrackViewModel> Tracks { get; } = new();
     public ObservableCollection<FxBlockViewModel> FxBlocks { get; } = new();
     public ObservableCollection<PresetOption> AmpPresetOptions { get; } = new();
@@ -847,6 +853,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _lastTick = now;
 
         if (Notice.Length > 0 && now > _noticeUntil) Notice = "";
+        Tuner.Tick(now);
 
         var engine = Host.Engine;
         if (engine is null) return;
