@@ -1,0 +1,8 @@
+* text=auto
+*.sln text eol=crlf
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.wav binary
+*.syx binary

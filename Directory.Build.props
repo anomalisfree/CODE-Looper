@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <Authors>anomalisfree</Authors>
+    <Copyright>Copyright (c) 2026 anomalisfree</Copyright>
+    <RepositoryUrl>https://github.com/anomalisfree/CODE-Looper</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- keep the version shown in the app plain (no "+commit" suffix) -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>

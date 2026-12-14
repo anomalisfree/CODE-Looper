@@ -1,0 +1,27 @@
+<Window x:Class="CodeLooper.App.CalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:CodeLooper.App.Localization"
+        Title="{l:T cal.title}" Width="560" SizeToContent="Height"
+        Style="{StaticResource DarkWindow}" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" ShowInTaskbar="False">
+    <StackPanel Margin="20">
+        <TextBlock Text="{l:T cal.caption}" Style="{StaticResource Caption}" Foreground="{StaticResource AccentBrush}" />
+        <TextBlock TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="20" Text="{l:T cal.intro}" />
+        <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" Style="{StaticResource Muted}" FontSize="13" Text="{l:T cal.steps}" />
+
+        <Grid Margin="0,16,0,0" Height="10">
+            <Border Background="{StaticResource Panel2Brush}" CornerRadius="5" />
+            <Border x:Name="ProgressFill" Background="{StaticResource AccentBrush}" CornerRadius="5" HorizontalAlignment="Left" Width="0" />
+        </Grid>
+        <TextBlock x:Name="StatusText" Margin="0,8,0,0"  />
+        <TextBlock x:Name="ResultText" Margin="0,4,0,0" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock x:Name="CurrentText" Margin="0,8,0,0" Style="{StaticResource Muted}" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button x:Name="StartButton" Content="{l:T cal.start}" Width="110" Click="OnStart" Margin="0,0,8,0" />
+            <Button x:Name="ApplyButton" Content="{l:T common.apply}" Width="110" Click="OnApply" IsEnabled="False" Margin="0,0,8,0" />
+            <Button x:Name="ResetButton" Content="{l:T cal.reset}" Click="OnReset" Margin="0,0,8,0" />
+            <Button Content="{l:T common.close}" Width="110" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

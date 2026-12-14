@@ -1,0 +1,231 @@
+# CODE Looper — guia de uso
+
+[English](en.md) · [Русский](ru.md) · [Українська](uk.md) · [Polski](pl.md) · [Deutsch](de.md) · [Français](fr.md) · [Español](es.md) · **Português (Brasil)** · [Italiano](it.md) · [日本語](ja.md) · [中文 (简体)](zh.md)
+
+CODE Looper é um looper multipista para Windows que trabalha diretamente com um amplificador **Marshall CODE** por um único cabo USB: grava a guitarra pela entrada USB do amplificador, toca os loops pelo alto-falante dele, recebe comandos da pedaleira CODE e troca os presets e efeitos do amplificador.
+
+## O que você precisa
+
+* Windows 10 ou 11 e o [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Um amplificador Marshall CODE (testado no CODE 50) e um cabo USB. Não é preciso driver.
+* Opcional: a pedaleira PEDL-91009 ligada ao amplificador, ou qualquer controlador MIDI.
+
+## Primeiros passos
+
+1. Baixe o programa na página [Releases](https://github.com/anomalisfree/CODE-Looper/releases) (ou compile a partir do código, veja o [README](../../README.md)), descompacte em qualquer pasta e execute `CodeLooper.exe`.
+2. Ligue o amplificador, conecte-o por USB e abra o programa. Feche o Marshall Gateway e qualquer outro programa que use a porta MIDI do amplificador.
+3. Veja os dois indicadores no alto (5 na imagem abaixo): a linha de áudio (“48 kHz · compartilhado …”) e “CODE: conectado” devem estar verdes.
+4. O idioma da interface é escolhido na lista no canto superior direito (3). Muda na hora e fica salvo.
+
+## A janela principal
+
+![Janela principal](../images/pt/main.png)
+
+| N.º | O que é |
+|---|---|
+| 1 | **Abrir**, **Salvar** — sessões (cada pista como arquivo WAV); **Exportar WAV** — todas as pistas mixadas num arquivo estéreo. |
+| 2 | **Calibrar** — mede a latência que o programa não vê sozinho (veja “Configurações e calibração”). |
+| 3 | **Configurações** e o idioma da interface. |
+| 4 | Medidores de entrada e saída; **GANHO** — ganho de entrada, **LOOPS** — volume de todos os loops. |
+| 5 | Estado: o áudio (taxa, modo, latências, uso de CPU) e o amplificador. |
+| 6 | As pistas. |
+| 7 | O painel CODE: o preset atual do amplificador e seus efeitos. |
+| 8 | Transporte e modos de gravação. |
+| 9 | Abas: **Pedaleira e MIDI**, **Regularidade**, **Monitor MIDI**, **Áudio**, **Registro**, **Teclas**. As mensagens do looper aparecem à direita das abas. |
+
+## Seu primeiro loop
+
+1. Ponha a pedaleira em **modo SWITCH** (o visor do amplificador mostra o número do preset). No modo PRESET os botões dela trocam de preset e não servem para o looper.
+2. Aperte o **botão 1** (ou a **barra de espaço**): a pista selecionada grava. Toque uma frase.
+3. Aperte o **botão 1** de novo: o loop se fecha e continua sem pausa, e você já grava um overdub por cima. Mais um toque termina o overdub e o loop simplesmente toca. (Com a outra ordem do botão, GRAV → TOCAR → OVERDUB, o loop toca primeiro e o toque seguinte começa o overdub.)
+4. O **botão 2** para a pista; dois toques rápidos a apagam (desfazer a traz de volta).
+5. O **botão 3** passa para a próxima pista: grave nela a próxima parte.
+
+O primeiro loop define o **ciclo** e o andamento. Pistas com **SYNC** ganham uma duração de ciclos inteiros (×2, ×3 …) e tocam no tempo com ele.
+
+Com **Loop inteligente** (ligado por padrão), não é preciso apertar exatamente no tempo: toque a frase **duas vezes ou mais** e feche a gravação — o looper encontra onde a frase se repetiu e deixa exatamente uma repetição.
+
+## Uma pista
+
+![Pista](../images/pt/track.png)
+
+| N.º | O que é |
+|---|---|
+| 1 | Número da pista, estado (Vazia, Gravando, Tocando, Overdub …) e duração do loop; “×2” — dois ciclos. |
+| 2 | O anel mostra onde o loop está. Um clique na pista a seleciona. |
+| 3 | O botão grande mostra o que o próximo toque fará: **● GRAVAR**, **● OVERDUB**, **▶ TOCAR**. |
+| 4 | **DUB** overdub liga/desliga, **■** parar (duas vezes: apagar), **↶** desfazer a última camada, **↷** refazê-la, **✕** apagar a pista. |
+| 5 | **VOL** volume, **PAN** pan, **FB** realimentação: quanto das camadas antigas fica a cada overdub (100% — nada some). |
+| 6 | **M** mudo, **S** solo, **REV** ao contrário, **SYNC** duração em ciclos inteiros do primeiro loop. |
+| 7 | O preset CODE da pista (**⤓** pega o atual do amplificador): o amplificador muda para ele quando você grava na pista ou a seleciona. Base no limpo e solo com drive, sem mexer no amplificador. |
+
+## Transporte e modos de gravação
+
+![Transporte](../images/pt/transport.png)
+
+| N.º | O que é |
+|---|---|
+| 1 | **▶ TUDO**, **■ TUDO**, **⟲** todos os loops do início, **✕ TUDO**. |
+| 2 | **ANDAMENTO, BPM** e **TEMPOS POR CICLO** (÷2, −, +, ×2); os pontos mostram o tempo, embaixo — a duração do ciclo. |
+| 3 | **Duração da gravação**: “ao apertar” ou 1, 2, 4, 8, 16 compassos — a gravação termina sozinha, na hora certa. O primeiro loop precisa de andamento fixo para isso. |
+| 4 | **Início pelo som**: depois do toque a pista espera sua primeira nota; a gravação começa 5 ms antes do ataque dela. |
+| 5 | **METRÔNOMO**, tempos por compasso, o som — Cliques, Rock, Pop, Shuffle, Balada — e o volume. A bateria não entra nos loops (a entrada USB do amplificador só leva a guitarra), mas entra na gravação da apresentação. |
+| 6 | **Andamento fixo**: o primeiro loop vira um número inteiro de compassos do andamento definido. |
+| 7 | **Compasso de contagem**: um compasso de cliques antes da primeira gravação (só com andamento fixo). |
+| 8 | **Loop inteligente** e o quão regular você toca (“toque: …”) — veja abaixo. |
+| 9 | **Quantizar**: a partir da pista 2 a gravação começa e termina exatamente no ciclo. |
+| 10 | **ORDEM DO BOTÃO**: GRAV → OVERDUB → TOCAR ou GRAV → TOCAR → OVERDUB. |
+| 11 | **LOOP DO QUE TOQUEI** (tecla **C**) — veja abaixo. |
+| 12 | **APRESENTAÇÃO** (tecla **P**): grava tudo o que você ouve num arquivo WAV; **Pasta** abre a pasta das gravações. |
+
+Embaixo de cada chave está escrito o que ela faz; os detalhes ficam na dica. As ajudas de gravação (3, 4) vêm desligadas: enquanto você não as ligar, a gravação funciona como antes.
+
+## Loop inteligente
+
+Aperte gravar, toque uma frase duas vezes ou mais e feche a gravação (botão 1, Parar ou Overdub). O looper encontra onde a frase se repetiu e deixa exatamente uma repetição:
+
+* o corte fica logo antes do ataque da nota com que a frase começa, e a duração do loop é a distância exata entre as repetições, então não é preciso apertar exatamente no tempo;
+* o loop continua no tempo do que você tocava, mesmo que tenha apertado antes ou depois;
+* da frase saem o número de tempos e o andamento; o metrônomo e a sincronização do delay os seguem.
+
+Se nada se repetiu, você tem um loop normal pelos seus toques. Se o looper errou, aperte **Z** logo em seguida, antes do primeiro overdub: o loop pelos seus toques volta.
+
+Com **andamento fixo** o loop continua sendo um número inteiro de compassos na grade do metrônomo: toque um riff de um compasso três vezes e fica um compasso. Nas pistas SYNC é igual, com ciclos no lugar de compassos.
+
+**O quão regular você toca.** A lista “toque: …” embaixo da chave define o rigor da comparação das repetições. Vale para o loop inteligente e para “Loop do que toquei”:
+
+| Nível | Para quem |
+|---|---|
+| **regular** (padrão) | notas a cerca de ±15 ms do tempo; a repetição precisa bater em cada trecho de 2 segundos, não só na média |
+| **livre** | toque bem irregular (cerca de ±18 ms); como nas versões anteriores |
+| **muito regular** | cerca de ±8 ms; o mais rigoroso, a segunda passada pode se afastar da primeira no máximo 60 ms |
+
+Um loop falso é pior que um perdido: é preciso notá-lo e desfazê-lo, enquanto um perdido só deixa a gravação como você apertou. Por isso “regular” é o padrão. A aba **Regularidade** avalia cada gravação com as mesmas palavras: se ela disser algo pior que “regular”, escolha “livre”.
+
+### Loop do que toquei
+
+Não é preciso apertar gravar antes: toque uma frase algumas vezes e aperte **C** (ou o botão). O looper encontra a frase nos últimos segundos do seu toque (até 12 s por frase) e faz dela um loop na pista selecionada ou na primeira livre. O loop já continua tocando no tempo. Se já há loops tocando, são pegos os últimos ciclos inteiros na grade deles. Essa ação também pode ir num botão da pedaleira ou de um controlador MIDI.
+
+## O painel CODE
+
+![Painel CODE](../images/pt/amp.png)
+
+| N.º | O que é |
+|---|---|
+| 1 | O preset atual: número, nome, modelo de amplificador, estágio de potência e gabinete. |
+| 2 | **◀ ▶** e a lista trocam de preset (também **PageUp / PageDown**). |
+| 3 | **✎ EDITOR DE PRESETS** (tecla **E**) — veja abaixo. |
+| 4 | Os botões do preset. |
+| 5 | Efeitos: um clique liga ou desliga o bloco no amplificador. |
+| 6 | **Seguir o andamento do loop**: o tempo do delay do CODE segue o andamento do loop; escolha a figura (“Nota”). |
+| 7 | **Mudar o amp para o preset da faixa**: o amplificador muda para o preset da pista quando você grava nela ou a seleciona. |
+| 8 | **⟳** reconecta ao amplificador e lê de novo os presets dele. |
+
+O looper muda o som “ao vivo”, como os botões do amplificador. Ele grava na memória do amplificador **só** quando você salva um preset no editor.
+
+## Editor de presets
+
+![Editor de presets](../images/pt/editor.png)
+
+| N.º | O que é |
+|---|---|
+| 1 | **AMP**: as 100 posições do amplificador (▶ — a que está soando); escolher uma muda o amplificador para ela. **ARQUIVO**: os presets de um arquivo aberto. |
+| 2 | Nome do preset e de onde ele veio; “● alterado, não salvo” se há alterações não salvas. |
+| 3 | **Ao vivo no amp**: cada mudança soa na hora no amplificador; nada é gravado numa posição. |
+| 4 | **💾 Para arquivo…** — salvar o preset como `.codepreset` (JSON legível) ou `.syx`. |
+| 5 | **⇧ NO AMP…** — gravar o preset numa posição do amplificador. Antes da primeira gravação os 100 presets são copiados para `%APPDATA%\CodeLooper\code-backups`; depois a posição é lida de volta e comparada byte a byte. |
+| 6 | A cadeia de sinal: um clique num bloco mostra os ajustes dele, a luz o liga e desliga. |
+| 7 | O amplificador: modelo, Gain, Bass, Middle, Treble, Volume, Gate, estágio de potência (Presence, Resonance) e gabinete. |
+| 8 | Os efeitos: tipo e todos os parâmetros com os nomes reais; o delay tem **TAP**. |
+| 9 | **⟳ Ler tudo do amp**, **⇩ Salvar os 100 em um arquivo…**, **📂 Abrir arquivo de presets…** (`.codepreset`, `.codebank`, `.syx`). Um arquivo inteiro pode ser gravado de volta no amplificador — é assim que se restaura um backup. |
+
+Botões: arraste para cima e para baixo (com **Shift** para passos finos), roda do mouse, setas; um clique duplo põe o valor do meio. A janela não é modal: o looper e a pedaleira continuam funcionando enquanto ela está aberta.
+
+## Pedaleira e MIDI
+
+![Pedaleira e MIDI](../images/pt/footswitch.png)
+
+| N.º | O que é |
+|---|---|
+| 1 | As atribuições: que botão ou mensagem MIDI faz o quê. |
+| 2 | **Padrão: pedaleira do CODE (modo SWITCH)** devolve o conjunto padrão abaixo. |
+| 3 | Nova atribuição: escolha a ação e a pista, depois **Atribuir: aperte um botão…** e aperte o botão da pedaleira ou do controlador. |
+
+O conjunto padrão, para a pedaleira em **modo SWITCH**:
+
+| Botão | Efeito nele (padrão) | MIDI do CODE | Ação do looper |
+|---|---|---|---|
+| 1 | Pedal | CC 75 | Gravar / Overdub / Tocar |
+| 2 | Mod | CC 85 | Parar (duas vezes rápido — apagar a pista) |
+| 3 | Delay | CC 103 | Próxima faixa (e o preset CODE dela) |
+| — | Reverb, se estiver num botão | CC 108 | Desfazer / Refazer |
+
+O quarto botão não envia nada pelo USB: ele troca de banco e sai do modo SWITCH.
+
+O looper reconhece um botão pelo efeito que ele liga. Como o toque também liga esse efeito no amplificador, o looper o volta na hora (“Restaurar o efeito do CODE”, dá para desligar em cada atribuição); o efeito pode piscar por alguns milissegundos. Se o seu preset tem outros efeitos nos botões, atribua-os com **Atribuir: aperte um botão…**. A aba **Monitor MIDI** mostra tudo o que o amplificador envia.
+
+## Regularidade
+
+![Regularidade](../images/pt/timing.png)
+
+Depois de cada gravação (um primeiro loop ou um overdub) o looper analisa o quão regular ela foi.
+
+| N.º | O que é |
+|---|---|
+| 1 | As gravações (as últimas 30, até fechar o programa). |
+| 2 | **±N ms** — quanto as notas costumam se afastar do tempo: até 8 ms “muito regular”, até 15 “regular”, até 25 “um pouco irregular”, até 40 “irregular”, acima disso “muito irregular”. Embaixo: se você corre ou atrasa, se o andamento escorrega, se o primeiro tempo do compasso e as notas entre os tempos chegam antes ou depois. |
+| 3 | Cada ponto é uma nota: em cima — atrasada, embaixo — adiantada; a cor mostra a distância do tempo. A linha azul é o seu próprio tempo; se ela inclina, o andamento escorrega. |
+
+O tempo é o metrônomo ou os loops com que você tocava; sem eles, as notas são comparadas com o seu próprio andamento. Gravações com menos de 2,5 s ou menos de 8 notas não são avaliadas. A análise roda em segundo plano e não muda nada nos loops; dá para desligá-la nas configurações.
+
+## Configurações e calibração
+
+![Configurações](../images/pt/settings.png)
+
+* **Entrada (gravação da guitarra)** e **Saída (reprodução dos loops)** — o áudio USB do amplificador (o Windows o chama de “Interface de áudio digital (CODE)” ou algo parecido).
+* **Modo WASAPI**: **Compartilhado** ou **Exclusivo**. A menor latência é o modo exclusivo com **Buffer** de 3–5 ms (no CODE 50: entrada ≈2 ms, saída ≈3 ms); outros programas então não conseguem tocar pelo CODE.
+* **Correção de latência, ms** é definida pela calibração; **Monitoração da entrada por software** quase nunca é preciso — o CODE soa sozinho.
+* **Faixas** (até 8), **Duração máx. do loop** (até 8 min), **Níveis de desfazer**.
+* **Stop duas vezes apaga a faixa**, **Salvamento automático dos loops**, **Analisar a regularidade de cada gravação** — ligados por padrão.
+* **Porta MIDI do CODE**, **Canal MIDI do CODE**, **Latência da pedaleira, ms**, **Controlador MIDI extra**.
+
+![Calibração](../images/pt/calibration.png)
+
+O programa mede sozinho a latência USB; o Windows só não vê o atraso dos conversores dentro do amplificador. Aperte **Calibrar**, abafe as cordas com a palma da mão do braço, aperte **Iniciar** e bata nas cordas no tempo dos 14 cliques altos. Depois **Aplicar**. A correção fica salva separadamente para cada dispositivo e modo.
+
+## Sessões, gravações, salvamento automático
+
+* **Salvar** grava cada pista como WAV (32-bit float) mais `session.json` (andamento, volumes, presets CODE) em `Documentos\CODE Looper\Sessions`. **Abrir** carrega uma sessão.
+* **Exportar WAV** mixa todas as pistas num arquivo WAV estéreo.
+* **APRESENTAÇÃO** (**P**) grava tudo o que soa — a guitarra com os loops e a bateria — num WAV de 24 bits em `Documentos\CODE Looper\Recordings`. Os cliques do metrônomo não são gravados.
+* **Salvamento automático**: os loops são salvos em segundo plano. Depois de uma falha ou de um fechamento acidental, uma linha acima das abas oferece recuperá-los: **Restaurar** ou **Ocultar**.
+* **Apagar pode ser desfeito**: **Z** traz de volta uma pista apagada com suas camadas, enquanto nada novo for gravado nela.
+
+## Teclas
+
+| Tecla | Ação |
+|---|---|
+| Espaço | gravar / tocar / overdub |
+| O | overdub liga/desliga |
+| S / Shift+S | parar a faixa / parar tudo |
+| Enter | tocar / parar tudo |
+| R | todos os loops do início |
+| C | loop do que toquei |
+| Z, Y (Ctrl+Z, Ctrl+Y) | desfazer camada / refazer camada |
+| Delete / Shift+Delete | apagar a faixa / apagar tudo |
+| 1…8 / Shift+1…8 | selecionar uma faixa / gravar na faixa N |
+| ← → Tab | faixa vizinha |
+| PageUp / PageDown | preset do CODE |
+| M | metrônomo |
+| P | gravar a apresentação |
+| E | editor de presets do CODE |
+| Ctrl+S / Ctrl+O | Salvar / Abrir |
+
+## Se algo não funcionar
+
+* **“CODE: não conectado”** — confira o cabo USB, feche o Marshall Gateway e outros programas que usem a porta MIDI do amplificador, aperte **⟳** no painel CODE.
+* **Sem som ou erro de áudio** — nas configurações escolha o CODE como entrada e saída; tente o modo **Compartilhado**; aba **Áudio** → **Reiniciar o áudio**.
+* **Os loops não ficam no tempo com o seu toque** — faça a calibração.
+* **A pedaleira não faz nada** — ponha-a no modo SWITCH; olhe a aba **Monitor MIDI**; aperte **Padrão: pedaleira do CODE (modo SWITCH)**.
+* **O loop inteligente cortou o trecho errado** — aperte **Z** na hora; se acontece com frequência, escolha em “toque: …” um nível mais rigoroso; se repetições reais são perdidas, um mais flexível.
+* **Registros** para relatar um problema: `%APPDATA%\CodeLooper\looper.log` (comandos e cada decisão do loop inteligente), `midi-monitor.log`, `error.log`; as últimas gravações do loop inteligente ficam em `%APPDATA%\CodeLooper\smart-takes`.
