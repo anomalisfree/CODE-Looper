@@ -24,3 +24,51 @@ public enum StatusLevel
     /// <summary>Not working (red).</summary>
     Error,
 }
+
+/// <summary>The colour role of a looper state (a track, its main button); the theme picks the colour.</summary>
+public enum Tone
+{
+    /// <summary>Empty, stopped, a note (grey).</summary>
+    Muted,
+    /// <summary>Armed, waiting to record (blue).</summary>
+    Armed,
+    /// <summary>Recording (red).</summary>
+    Recording,
+    /// <summary>Overdubbing (amber).</summary>
+    Overdub,
+    /// <summary>Playing (green).</summary>
+    Playing,
+    /// <summary>The theme's accent (gold).</summary>
+    Accent,
+}
+
+/// <summary>What a file dialog is for: the file types it offers.</summary>
+public enum FileKind
+{
+    /// <summary>A saved session: its <c>session.json</c>.</summary>
+    Session,
+    /// <summary>A WAV file.</summary>
+    Wav,
+}
+
+/// <summary>
+/// Messages, questions, file dialogs and folders, for view models that know no UI framework. In the app: dialogs in
+/// the dark theme and the system's file dialogs (<c>Views/AvaloniaDialogs.cs</c>).
+/// </summary>
+public interface IDialogs
+{
+    /// <summary>A message with an OK button; <paramref name="error"/> marks it as an error.</summary>
+    Task Message(string text, bool error = false);
+
+    /// <summary>A yes/no question; true for yes.</summary>
+    Task<bool> Ask(string question);
+
+    /// <summary>The path chosen to save to, or null when cancelled.</summary>
+    Task<string?> SaveFile(string title, string folder, string fileName, FileKind kind);
+
+    /// <summary>The file chosen to open, or null when cancelled.</summary>
+    Task<string?> OpenFile(string title, string folder, FileKind kind);
+
+    /// <summary>Shows <paramref name="folder"/> in the system's file manager (Finder, Explorer).</summary>
+    void ShowFolder(string folder);
+}

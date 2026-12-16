@@ -43,6 +43,8 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
     private int _lastFrames;
     private volatile int _extraInputFrames;
     private int _failed;
+    private Timer? _watchTimer;
+    private CallbackWatch? _watch;
 
     public PortAudioDuplex(AudioOptions options)
     {
@@ -172,10 +174,13 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
             _running = false;
             throw new InvalidOperationException(L.F("audio.renderError", Pa.Error(err)));
         }
+        _watch = new CallbackWatch(_bufferFrames, SampleRate);
+        _watchTimer = new Timer(static s => ((PortAudioDuplex)s!).Watch(), this, WatchPeriodMs, WatchPeriodMs);
     }
 
     public void Stop()
     {
+        StopWatch();
         if (!_running) return;
         _running = false;
         if (_stream != IntPtr.Zero) Pa.Pa_StopStream(_stream);
@@ -347,6 +352,20 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
         if (_engine is not null && !double.IsNaN(_emaIn))
             _engine.InputLatencyFrames = Math.Max(0, (int)Math.Round(_emaIn) + frames);
     }
+
+    private const int WatchPeriodMs = 250;
+
+    /// <summary>On a timer: a stream whose callbacks stopped (device lost, the Mac asleep) is reported once as an
+    /// error, as a lost device is on Windows; the looper then waits for the player to restart the audio.</summary>
+    private void Watch()
+    {
+        if (!_running || _watch is not { } watch) return;
+        if (!watch.Stalled(Interlocked.Read(ref _callbacks), Stopwatch.GetTimestamp())) return;
+        StopWatch();
+        if (Interlocked.Exchange(ref _failed, 1) == 0) Fail(L.T("audio.deviceLost"));
+    }
+
+    private void StopWatch() => Interlocked.Exchange(ref _watchTimer, null)?.Dispose();
 
     private void Fail(string message)
     {

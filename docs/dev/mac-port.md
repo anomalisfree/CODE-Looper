@@ -6,7 +6,8 @@ audio and MIDI moved unchanged into their own project, and a Mac back end ran th
 see [Step 2 results](#step-2-results). On Windows the owner's check found the app unchanged from 1.1. The app's
 window does not run on macOS yet: that is step 3, the Avalonia UI; its plan is agreed with the owner, see
 [Step 3 plan](#step-3-plan-the-avalonia-ui). Part 1 of step 3 (the skeleton) is done and the owner checked it on
-the Mac; it waits for the check on Windows (the WPF app moved onto the shared host): see
+the Mac; it waits for the check on Windows (the WPF app moved onto the shared host). Part 2 (the main window's
+core) is built and tested without the amp and waits for the owner's check on the Mac: see
 [Step 3 progress](#step-3-progress).
 
 ## Goal
@@ -265,7 +266,8 @@ License) bundled with the app.
 - Default buffer on the Mac: 20 ms, as on Windows; smaller buffers in the settings. Final after a long run.
 - The CODE unplugged while running: as on Windows. Watch that the stream keeps calling back; when it stops, show the
   error and wait for the player's restart. No automatic reconnect for now. To test it the owner pulls the cable
-  during a silent run (safe for the amp).
+  during a silent run (safe for the amp). Done in the driver (`CallbackWatch`, see
+  [GC pauses](#garbage-collection-pauses-on-the-audio-thread)); not tried with the cable yet.
 - Garbage collection pauses on the real-time thread: measure first (30 minutes silent with memory pressure at 20,
   10 and 3 ms, counting dropouts), decide after the figures. See [GC pauses](#garbage-collection-pauses-on-the-audio-thread).
 
@@ -309,6 +311,47 @@ Windows is still to come.
 - A pitfall: inside `CodeLooper.*` namespaces the Core namespace `CodeLooper.Control` hides Avalonia's `Control`
   type; write `Avalonia.Controls.Control`.
 
+**Part 2, the main window's core** (16 December 2026, built and tested without the amp; not yet run on a screen).
+
+- **What is there:** the whole main window of WPF 1.1 except what later parts bring. The header (input and output
+  meters, input gain and loop volume, the status, Open, Save, Export WAV, the language list); the tracks (ring,
+  state and length, Rec/Play, DUB, stop, undo, redo, clear, level, volume, pan, feedback, M/S/REV/SYNC, the track's
+  CODE preset with ⤓); the CODE panel (preset number, name, amp and cabinet, the preset list with ◀ ▶, the knobs as
+  bars, the effects on and off, delay in loop tempo, track presets); the whole transport; the offer to restore the
+  last loops and the looper's notices. Still missing: the Tuner, Calibrate, Settings and Preset editor buttons with
+  their windows (parts 3 and 5) and the tabs at the bottom (part 4).
+- **View models:** `MainViewModel`, `TrackViewModel`, `PracticeViewModel` and `TextOption` are now whole copies of
+  the WPF ones, without WPF: colours are a `Tone` that the theme turns into a brush, and dialogs go through
+  `IDialogs` (`ViewModels/Ui.cs`: a message, a yes/no question, save or open a file, show a folder). On the screen
+  `Views/AvaloniaDialogs.cs`: messages and questions in a small window of the app's own (new texts `common.ok`,
+  `common.yes`, `common.no` in all 11 languages), the file dialogs and Finder from the system.
+- **Keys** as in the WPF window (`MainWindow.axaml.cs`): digits select a track, Shift+digit records it, Space,
+  O, S, Shift+S, Z, Y, Delete, Shift+Delete, Enter, R, C, M, P, the arrows, Tab, Page Up/Down. On the Mac Cmd stands
+  for Ctrl: Cmd+S saves, Cmd+O opens. A held key acts once (Avalonia does not mark repeats: the window remembers
+  which keys are down). Enter or Escape in the tempo box takes the text and gives the keys back to the looper; a
+  list that is open keeps its keys. T and E come with the tuner and the editor. The Mac's menu bar has a File menu
+  (Open, Save, Export WAV); Quit is in the app menu.
+- **A click on a track card** selects the track, as in WPF; a click on one of its buttons or sliders is theirs only.
+- **On purpose different from WPF 1.1** (layout only):
+  - The captions IN, OUT, GAIN, LOOPS take the width of the longest word. WPF cuts them at a fixed width in five
+    languages ("ENTRAD", "GANANCI" in the Spanish guide picture; also French, Portuguese, Polish, Russian).
+  - Avalonia cuts a text at its line, WPF does not: the accent of a capital (METRÓNOMO, ACTUACIÓN) was lost. The
+    theme switches that off for all texts.
+  - Kept as WPF shows it: the texts of Rec/Play and of the transport buttons are white. The WPF window asks for the
+    state's colour there, but its text style overrides it; colouring them is a one-line change if the owner wants it.
+- **Pictures:** `--snapshot` now also takes `--demo` (three silent loops; with `--demo-wait` / `--demo-bars` track 4
+  records), `--amp` (the CODE panel with made-up presets), `--offer` (the restore offer) and `--relang de` (a live
+  language switch, second picture, the track presets compared), and writes a report next to the picture with the
+  transport's rows (2, also while the performance recording shows "1:02:03"). `DemoData` is a copy of the WPF one.
+- **Tests** (`tests/CodeLooper.Desktop.Tests`, 36; the fake audio now runs the real engine on silence when a test
+  asks): track states and rings; a click on a card; the keys (selection, Shift+digit, Space through REC → OVERDUB →
+  PLAY, stop, clear, a held key, Cmd+S and Cmd+O, the tempo box); Clear all asks only when there is a loop; the
+  message window's buttons; the CODE panel; a language switch keeps the track presets; and in all 11 languages the
+  whole window with loops, the CODE panel and the offer: no text cut or rising out of its line, nothing out of its
+  card, the transport in two rows also with the hour-long performance text.
+- **Not checked yet:** the window on a real screen (Claude's shell cannot open one), the system's file dialogs,
+  Finder and the menu bar, and playing with the amp. The first sound through the amp is with the owner.
+
 ### Garbage collection pauses on the audio thread
 
 On the Mac the looper runs inside CoreAudio's I/O callback: while the .NET garbage collector has the threads stopped,
@@ -334,7 +377,28 @@ Found while building it:
 - Heavy load (125 MB/s, a quarter of the long-lived graph replaced every second) gives pauses of 20–46 ms and
   dropouts even at 20 ms. App-like load (5–20 MB/s, 200 objects/s) gives pauses of 2–4 ms, rarely up to 13 ms.
 
-The 30-minute runs (20 MB/s, 200 objects/s, at 20, 10 and 3 ms) are running; results below when done.
+**The long runs** (16 December 2026; 20 MB/s, 200 objects/s; the MacBook on battery). Each was cut short when the
+lid was closed and the Mac went to sleep, so these are the minutes before that:
+
+| Buffer | Minutes | Dropouts | Longest gap | Longest callback | Longest wait to enter | Least time left | Collector pauses |
+|---|---|---|---|---|---|---|---|
+| 20 ms | 18½ | 0 | 23.8 ms | 8.2 ms at record start, then ≤ 0.8 ms | 3.8 ms | 33.8 ms (38 ms after the first minute) | ~188 a minute; the longest of a minute 3.8–4.5 ms, once 9.4 ms |
+| 10 ms | 11 | 0 | 13.6 ms | 4.4 ms at loop close, once 3.2 ms, else ≤ 0.2 ms | 3.6 ms | 17.6 ms | the longest of a minute 3.9–4.4 ms |
+| 3 ms | not run yet | | | | | | |
+
+So far: with an app-like load the collector holds the audio thread for about 4 ms, rarely up to 9 ms; at 20 and 10 ms
+that fits easily in the 38 and 18 ms left before the output is due. At 3 ms only a few milliseconds are left, so
+the 3 ms run decides whether anything needs doing. To finish: the 10 ms run in full and the 3 ms run, with the CODE,
+the lid open (`caffeinate -i` does not keep a closed MacBook awake), best on power.
+
+**The Mac's sleep kills the stream.** When the Mac slept, the stream stopped calling back and did not start again
+after it woke, although the CODE was still there (a new process opened it at once); PortAudio reported nothing and
+the engine still said "playing". The driver now watches the callbacks (`Audio/CallbackWatch.cs`, checked every
+250 ms): none for a second (or ten buffers, when they are longer) and it reports the audio error "Audio stopped: the
+device no longer responds (unplugged, switched off, or the computer was asleep)" (`audio.deviceLost`, 11
+languages), stops the engine's audio and waits for the player to restart it: the owner's decision for an unplugged
+CODE, which looks the same to the driver. `Stopwatch` on the Mac stands still while it sleeps, so only the time
+awake counts. `tools/mac-looper-check` reported such a run as "all fine" before; it now reports the error.
 
 ## Setting up the Mac
 

@@ -20,6 +20,42 @@ public class MacBackEndTests
         new(4, "Динамики MacBook Pro", 0, 2, 48000, false, true),
     ];
 
+    private static long Seconds(double s) => (long)(s * System.Diagnostics.Stopwatch.Frequency);
+
+    [Fact]
+    public void A_stream_whose_callbacks_stop_for_a_second_counts_as_lost()
+    {
+        var watch = new CallbackWatch(960, 48000); // 20 ms buffers
+        Assert.Equal(Seconds(1), watch.Limit);
+        Assert.False(watch.Stalled(0, Seconds(0)));    // the first look only starts the watch
+        Assert.False(watch.Stalled(0, Seconds(0.9)));  // CoreAudio may take a moment before the first callback
+        Assert.False(watch.Stalled(12, Seconds(1.2))); // calling back
+        Assert.False(watch.Stalled(50, Seconds(2.0)));
+        Assert.False(watch.Stalled(50, Seconds(2.9)));
+        Assert.True(watch.Stalled(50, Seconds(3.1)));  // nothing for 1.1 s: unplugged, or the Mac slept
+    }
+
+    [Fact]
+    public void Callbacks_that_come_back_in_time_restart_the_watch()
+    {
+        var watch = new CallbackWatch(960, 48000);
+        watch.Stalled(10, Seconds(0));
+        Assert.False(watch.Stalled(10, Seconds(0.8)));
+        Assert.False(watch.Stalled(11, Seconds(0.95)));
+        Assert.False(watch.Stalled(11, Seconds(1.9)));
+        Assert.True(watch.Stalled(11, Seconds(2.0)));
+    }
+
+    [Fact]
+    public void Long_buffers_get_ten_buffers_before_the_stream_counts_as_lost()
+    {
+        var watch = new CallbackWatch(8192, 48000); // 170.7 ms buffers
+        Assert.Equal(10L * 8192 * System.Diagnostics.Stopwatch.Frequency / 48000, watch.Limit);
+        watch.Stalled(3, Seconds(0));
+        Assert.False(watch.Stalled(3, Seconds(1.5)));
+        Assert.True(watch.Stalled(3, Seconds(1.8)));
+    }
+
     private static byte[] Bytes(string hex) => hex.Split(' ').Select(h => Convert.ToByte(h, 16)).ToArray();
 
     [Fact]

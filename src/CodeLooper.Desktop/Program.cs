@@ -8,7 +8,7 @@ internal static class Program
     /// <summary>
     /// <code>
     /// CodeLooper.Desktop [--lang en]
-    /// CodeLooper.Desktop --snapshot shots/en.png [--lang en] [--scale 2]     (see Diagnostics/Snapshots.cs)
+    /// CodeLooper.Desktop --snapshot shots/en.png [--lang en] [--scale 2] [--demo] [--amp] …   (Diagnostics/Snapshots.cs)
     /// </code>
     /// </summary>
     [STAThread]

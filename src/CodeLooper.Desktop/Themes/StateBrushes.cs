@@ -16,6 +16,19 @@ public static class StateBrushes
         _ => Brushes.Gray,
     });
 
+    /// <summary>A track's state and its buttons: <c>Foreground="{Binding StateTone, Converter={x:Static t:StateBrushes.Tone}}"</c>.</summary>
+    public static IValueConverter Tone { get; } = new FuncValueConverter<Tone, IBrush>(ToneBrush);
+
+    public static IBrush ToneBrush(Tone tone) => tone switch
+    {
+        ViewModels.Tone.Armed => Find("ArmBrush"),
+        ViewModels.Tone.Recording => Find("RecBrush"),
+        ViewModels.Tone.Overdub => Find("DubBrush"),
+        ViewModels.Tone.Playing => Find("PlayBrush"),
+        ViewModels.Tone.Accent => Find("AccentBrush"),
+        _ => Find("MutedBrush"),
+    };
+
     private static IBrush Find(string key) =>
         Application.Current is { } app && app.TryGetResource(key, app.ActualThemeVariant, out var value) && value is IBrush brush
             ? brush

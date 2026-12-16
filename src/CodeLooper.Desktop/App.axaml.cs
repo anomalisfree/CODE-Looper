@@ -36,13 +36,15 @@ public partial class App : Application
         if (Arg("--snapshot") is string shot)
         {
             double scale = double.TryParse(Arg("--scale"), System.Globalization.CultureInfo.InvariantCulture, out double s) ? s : 1;
-            _vm = Snapshots.Start(desktop, shot, scale);
+            _vm = Snapshots.Start(desktop, shot, scale, args);
             desktop.Exit += (_, _) => _vm?.Dispose();
             return;
         }
 
-        _vm = new MainViewModel(Platforms.Current(), new AvaloniaUi());
-        desktop.MainWindow = new MainWindow { DataContext = _vm };
+        var window = new MainWindow();
+        _vm = new MainViewModel(Platforms.Current(), new AvaloniaUi(), new AvaloniaDialogs(() => window));
+        window.DataContext = _vm;
+        desktop.MainWindow = window;
         desktop.Exit += (_, _) => _vm?.Dispose();
         _vm.Start();
     }

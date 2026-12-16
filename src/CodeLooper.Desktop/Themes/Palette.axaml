@@ -70,6 +70,17 @@
     <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="AccentBrush" />
     <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="AccentBrush" />
 
+    <StaticResource x:Key="TextControlBackground" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="TextControlForeground" ResourceKey="TextBrush" />
+    <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="TextBrush" />
+    <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="TextBrush" />
+    <StaticResource x:Key="TextControlBorderBrush" ResourceKey="BorderBrush" />
+    <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="AccentBrush" />
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+
     <StaticResource x:Key="ToolTipBackground" ResourceKey="Panel2Brush" />
     <StaticResource x:Key="ToolTipForeground" ResourceKey="TextBrush" />
     <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="BorderBrush" />
