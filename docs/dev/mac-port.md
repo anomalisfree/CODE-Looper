@@ -7,8 +7,9 @@ see [Step 2 results](#step-2-results). On Windows the owner's check found the ap
 window does not run on macOS yet: that is step 3, the Avalonia UI; its plan is agreed with the owner, see
 [Step 3 plan](#step-3-plan-the-avalonia-ui). Part 1 of step 3 (the skeleton) is done and the owner checked it on
 the Mac; it waits for the check on Windows (the WPF app moved onto the shared host). Part 2 (the main window's
-core) is committed; part 4 (the tabs at the bottom and the tuner) is built and tested without the amp. Both wait
-for the owner's check on the Mac: see [Step 3 progress](#step-3-progress).
+core) and part 4 (the tabs at the bottom and the tuner) are committed; part 3 (settings and calibration) is built
+and tested without the amp. All three wait for the owner's check on the Mac: see
+[Step 3 progress](#step-3-progress).
 
 ## Goal
 
@@ -318,8 +319,8 @@ Windows is still to come.
   state and length, Rec/Play, DUB, stop, undo, redo, clear, level, volume, pan, feedback, M/S/REV/SYNC, the track's
   CODE preset with ⤓); the CODE panel (preset number, name, amp and cabinet, the preset list with ◀ ▶, the knobs as
   bars, the effects on and off, delay in loop tempo, track presets); the whole transport; the offer to restore the
-  last loops and the looper's notices. Still missing: the Calibrate, Settings and Preset editor buttons with
-  their windows (parts 3 and 5); the tabs at the bottom and the tuner came in part 4.
+  last loops and the looper's notices. Still missing then: the Calibrate, Settings and Preset editor buttons with
+  their windows (parts 3 and 5), the tabs at the bottom and the tuner (part 4).
 - **View models:** `MainViewModel`, `TrackViewModel`, `PracticeViewModel` and `TextOption` are now whole copies of
   the WPF ones, without WPF: colours are a `Tone` that the theme turns into a brush, and dialogs go through
   `IDialogs` (`ViewModels/Ui.cs`: a message, a yes/no question, save or open a file, show a folder). On the screen
@@ -351,6 +352,42 @@ Windows is still to come.
   card, the transport in two rows also with the hour-long performance text.
 - **Not checked yet:** the window on a real screen (Claude's shell cannot open one), the system's file dialogs,
   Finder and the menu bar, and playing with the amp. The first sound through the amp is with the owner.
+
+**Part 3, settings and calibration** (16 December 2026, built and tested without the amp; not yet run on a screen).
+
+- **Settings** (`Views/SettingsWindow.axaml`, `ViewModels/SettingsViewModel.cs`), from the header and the Audio tab,
+  as in WPF 1.1: language; input and output device, buffer (3 to 50 ms), input channel, latency correction,
+  software monitoring; tracks, loop length, undo levels, the three switches; the CODE's MIDI port and channel,
+  footswitch latency, the extra controller. Apply restarts only what changed (the audio for devices, buffer,
+  channel and the looper's sizes, which delete the loops after a question; the CODE's MIDI; the extra controller).
+  The logic moved from the WPF window's code into a view model, so the tests can drive it.
+- **Device lists** come from the platform now (`IPlatform.CaptureDevices`, `RenderDevices`, `HasExclusiveMode`;
+  the Mac's from `MacAudioDevices`, Windows' from `AudioDevices`), as the step 3 plan says; the WPF app does not
+  use them. On the Mac the WASAPI row is not shown and the note under the audio is about the buffer (new text
+  `settings.bufferNote`, 11 languages). Two things differ from WPF on purpose:
+  - A device the player did not touch is not written to the settings. WPF writes the device it found, so opening
+    the settings once without the CODE plugged in would keep the Mac on its microphone afterwards.
+  - The device shown at first is the saved one, else the one the audio runs on (WPF: the saved one, else one named
+    CODE), so the list shows what plays.
+- **Calibration** (`Views/CalibrationWindow.axaml`, `ViewModels/CalibrationViewModel.cs`), as in WPF: 2 count-in
+  clicks and 14 to hit, progress, hits found, the offset, Apply, Reset, Again; closing calls a run off. The intro
+  says macOS where WPF says Windows (new text `cal.introMac`). Start plays clicks through the amp: only the owner
+  presses it.
+- **Dialogs over dialogs:** a question from the settings (fewer tracks delete the loops) opens over the settings
+  window, not behind it.
+- **Pictures:** `--dialogs` adds the settings and the calibration after a made-up run (14 hits, +6.4 ms); nothing
+  is applied and no click is played.
+- **Tests** (21 more, 88 in all; the fake platform has two made-up devices each way and can loop its output back
+  into its input): Cancel changes nothing; a new buffer restarts the audio with it and leaves an untouched device
+  unsaved; another input brings its channels; the WASAPI row only where the platform has it; fewer tracks ask, No
+  keeps the loops and the window, Yes rebuilds 2 tracks; offset, footswitch latency and switches apply without a
+  restart; the language; calibration with the output coming back 25 ms late finds 24 to 26 ms, all hits, Apply
+  takes it and a second run finds about 0; it refuses while recording or with the audio off; silence gives no
+  result; closing stops the clicks; both windows (the settings also with the WASAPI row) in 11 languages.
+- **Found on the way:** with the Mac's lid closed the built-in microphone stops delivering. The stream opened and
+  the stream watch of part 2 reported "the device no longer responds" a second later, as it should.
+- **Not checked yet:** a real screen, the real device lists with the CODE plugged in, and a calibration with the
+  amp and a guitar (with the owner: it plays clicks through the amp).
 
 **Part 4, the tabs and the tuner** (16 December 2026, built and tested without the amp; not yet run on a screen).
 

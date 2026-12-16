@@ -1,0 +1,33 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:CodeLooper.Desktop.Localization"
+        xmlns:vm="using:CodeLooper.Desktop.ViewModels"
+        xmlns:c="using:CodeLooper.Desktop.Controls"
+        x:Class="CodeLooper.Desktop.Views.CalibrationWindow"
+        x:DataType="vm:CalibrationViewModel"
+        Title="{l:T cal.title}" Width="560" SizeToContent="Height"
+        CanResize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <!-- The latency calibration, as in the WPF window (CodeLooper.App/CalibrationWindow.xaml). Start sends clicks
+         through the amp: only the player presses it. -->
+    <StackPanel Margin="20">
+        <TextBlock Text="{l:T cal.caption}" Classes="Caption" Foreground="{DynamicResource AccentBrush}" />
+        <TextBlock AutomationProperties.AutomationId="CalibrationIntro" TextWrapping="Wrap" Margin="0,10,0,0" LineHeight="20"
+                   Text="{Binding Source={x:Static vm:CalibrationViewModel.Intro}}" />
+        <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20" Classes="Muted" FontSize="13" Text="{l:T cal.steps}" />
+
+        <c:FractionBar AutomationProperties.AutomationId="CalibrationProgress" Margin="0,16,0,0" Height="10" Fraction="{Binding Progress}" />
+        <TextBlock AutomationProperties.AutomationId="CalibrationStatus" Text="{Binding Status}" Margin="0,8,0,0" TextWrapping="Wrap" />
+        <TextBlock AutomationProperties.AutomationId="CalibrationResult" Text="{Binding ResultText}" Margin="0,4,0,0" FontSize="15" FontWeight="SemiBold"
+                   TextWrapping="Wrap" />
+        <TextBlock AutomationProperties.AutomationId="CalibrationCurrent" Text="{Binding Current}" Margin="0,8,0,0" Classes="Muted" TextWrapping="Wrap" />
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button AutomationProperties.AutomationId="CalibrationStart" Content="{Binding StartText}" Command="{Binding StartCommand}" MinWidth="110"
+                    Margin="0,0,8,0" />
+            <Button AutomationProperties.AutomationId="CalibrationApply" Content="{l:T common.apply}" Command="{Binding ApplyCommand}" MinWidth="110"
+                    Margin="0,0,8,0" />
+            <Button AutomationProperties.AutomationId="CalibrationReset" Content="{l:T cal.reset}" Command="{Binding ResetCommand}" Margin="0,0,8,0" />
+            <Button AutomationProperties.AutomationId="CalibrationClose" Content="{l:T common.close}" MinWidth="110" IsCancel="True" Click="OnClose" />
+        </StackPanel>
+    </StackPanel>
+</Window>

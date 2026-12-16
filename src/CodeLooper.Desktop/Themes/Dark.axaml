@@ -201,6 +201,14 @@
 
     <!-- Slider: a thin line, gold up to the value, a round gold thumb. ":horizontal", as the Fluent theme's own rule
          that sets its template: a plain "Slider" would lose to it. -->
+    <!-- RadioButton (the WASAPI mode in the settings, Windows only): as in WPF, the text colour, no focus -->
+    <Style Selector="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+
     <Style Selector="Slider:horizontal">
         <Setter Property="Focusable" Value="False" />
         <Setter Property="VerticalAlignment" Value="Center" />

@@ -52,12 +52,23 @@ internal sealed class Looper : IDisposable
         Run();
     }
 
+    /// <summary>A click on <paramref name="visual"/>, in whatever window it is (the main one or a dialog over it).</summary>
     public void Click(Visual visual, Point? at = null)
     {
-        var point = visual.TranslatePoint(at ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), Window)!.Value;
-        Window.MouseDown(point, MouseButton.Left);
-        Window.MouseUp(point, MouseButton.Left);
+        var window = TopLevel.GetTopLevel(visual) as Window ?? Window;
+        var point = visual.TranslatePoint(at ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
         Run();
+    }
+
+    /// <summary>The dialog of type <typeparamref name="T"/> open over the window.</summary>
+    public T Dialog<T>() where T : Window
+    {
+        Dispatcher.UIThread.RunJobs();
+        var dialog = Window.OwnedWindows.OfType<T>().Single();
+        dialog.UpdateLayout();
+        return dialog;
     }
 
     public void Dispose()

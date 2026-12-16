@@ -102,7 +102,9 @@
                         ToolTip.Tip="{l:T main.tunerTip}" />
                 <Button AutomationProperties.AutomationId="Open" Content="{l:T main.open}" Command="{Binding LoadSessionCommand}" Margin="0,0,6,0" ToolTip.Tip="{l:T main.openTip}" />
                 <Button AutomationProperties.AutomationId="Save" Content="{l:T main.save}" Command="{Binding SaveSessionCommand}" Margin="0,0,6,0" ToolTip.Tip="{l:T main.saveTip}" />
-                <Button AutomationProperties.AutomationId="Export" Content="{l:T main.export}" Command="{Binding ExportMixCommand}" Margin="0,0,10,0" ToolTip.Tip="{l:T main.exportTip}" />
+                <Button AutomationProperties.AutomationId="Export" Content="{l:T main.export}" Command="{Binding ExportMixCommand}" Margin="0,0,6,0" ToolTip.Tip="{l:T main.exportTip}" />
+                <Button AutomationProperties.AutomationId="Calibrate" Content="{l:T main.calibrate}" Click="OnCalibrate" Margin="0,0,6,0" ToolTip.Tip="{l:T main.calibrateTip}" />
+                <Button AutomationProperties.AutomationId="Settings" Content="{l:T main.settings}" Click="OnSettings" Margin="0,0,10,0" />
                 <ComboBox AutomationProperties.AutomationId="Language" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
                           Width="118" ToolTip.Tip="{l:T main.languageTip}" />
             </StackPanel>
@@ -722,7 +724,8 @@
                     <DockPanel Margin="0,8,0,0">
                         <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" Width="200">
                             <Button AutomationProperties.AutomationId="RestartAudio" Content="{l:T audio.restart}" Command="{Binding RestartAudioCommand}" Margin="0,0,0,6" />
-                            <!-- Calibrate and Settings come with their windows (step 3, part 3) -->
+                            <Button AutomationProperties.AutomationId="AudioCalibrate" Content="{l:T audio.calibrate}" Click="OnCalibrate" Margin="0,0,0,6" />
+                            <Button AutomationProperties.AutomationId="AudioSettings" Content="{l:T audio.settings}" Click="OnSettings" />
                         </StackPanel>
                         <StackPanel>
                             <TextBlock AutomationProperties.AutomationId="AudioTabStatus" Text="{Binding AudioStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />

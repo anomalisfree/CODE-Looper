@@ -18,13 +18,14 @@ namespace CodeLooper.Desktop.Diagnostics;
 /// setting is saved.
 /// <code>
 /// CodeLooper.Desktop --snapshot shots/en.png [--lang en] [--scale 2] [--demo] [--demo-wait] [--demo-bars]
-///                    [--amp] [--offer] [--timing] [--tuner] [--tab 3] [--relang de]
+///                    [--amp] [--offer] [--timing] [--tuner] [--dialogs] [--tab 3] [--relang de]
 /// </code>
 /// <c>--demo</c> plays three silent loops (with <c>--demo-wait</c> / <c>--demo-bars</c> track 4 records, waiting for
 /// the first note / for 8 bars); <c>--amp</c> fills the CODE panel with made-up presets; <c>--offer</c> shows the
 /// offer to restore the last loops; <c>--timing</c> adds a picture of the timing tab with made-up takes;
 /// <c>--tuner</c> pictures of the tuner with a made-up reading (standard tuning, chromatic, seven strings);
-/// <c>--tab</c> opens a bottom tab first (0 footswitch, 1 timing, 2 MIDI monitor, 3 audio, 4 log, 5 keys);
+/// <c>--dialogs</c> pictures of the settings and of the calibration with a made-up result (nothing is applied,
+/// no click is played); <c>--tab</c> opens a bottom tab first (0 footswitch, 1 timing, 2 MIDI monitor, 3 audio, 4 log, 5 keys);
 /// <c>--relang</c> switches the language live and takes a second picture.
 /// </summary>
 internal static class Snapshots
@@ -36,7 +37,8 @@ internal static class Snapshots
         string? relang = relangAt >= 0 && relangAt + 1 < args.Length ? args[relangAt + 1] : null;
 
         var window = new MainWindow();
-        var vm = new MainViewModel(Platforms.Current(), new AvaloniaUi(), new AvaloniaDialogs(() => window), Sandbox(L.Language));
+        var platform = Platforms.Current();
+        var vm = new MainViewModel(platform, new AvaloniaUi(), new AvaloniaDialogs(() => window), Sandbox(platform, L.Language));
         window.DataContext = vm;
         desktop.MainWindow = window;
         window.Show();
@@ -48,12 +50,12 @@ internal static class Snapshots
         if (Has("--timing")) vm.ShowTimingDemo();
         int tabAt = Array.IndexOf(args, "--tab");
         if (tabAt >= 0 && tabAt + 1 < args.Length && int.TryParse(args[tabAt + 1], out int tab)) window.Tabs.SelectedIndex = tab;
-        _ = RunAsync(desktop, vm, window, path, scale, relang, Has("--timing"), Has("--tuner"));
+        _ = RunAsync(desktop, vm, window, path, scale, relang, Has("--timing"), Has("--tuner"), Has("--dialogs"));
         return vm;
     }
 
     private static async Task RunAsync(IClassicDesktopStyleApplicationLifetime desktop, MainViewModel vm, MainWindow window,
-                                       string path, double scale, string? relang, bool timing, bool tuner)
+                                       string path, double scale, string? relang, bool timing, bool tuner, bool dialogs)
     {
         try
         {
@@ -87,6 +89,22 @@ internal static class Snapshots
                 }
                 vm.Tuner.TuningIndex = tuning;
                 vm.Tuner.Close();
+            }
+            if (dialogs)
+            {
+                // the settings as they are, then the calibration after a made-up run; both closed without applying
+                var settings = new SettingsWindow { DataContext = vm.CreateSettings() };
+                _ = settings.ShowDialog<bool>(window);
+                await Task.Delay(900);
+                Save(settings, Sibling(path, "settings"), scale);
+                settings.Close(false);
+                var calibration = vm.CreateCalibration();
+                calibration.ShowDemo();
+                var calWindow = new CalibrationWindow { DataContext = calibration };
+                _ = calWindow.ShowDialog(window);
+                await Task.Delay(700);
+                Save(calWindow, Sibling(path, "calibration"), scale);
+                calWindow.Close();
             }
 
             if (relang is not null)
@@ -151,7 +169,7 @@ internal static class Snapshots
     /// The settings of a first start in <paramref name="language"/>, on the system's default audio devices rather
     /// than the CODE, so a developer run never competes with a looper that is playing through the amp.
     /// </summary>
-    public static AppSettings Sandbox(string language)
+    public static AppSettings Sandbox(IPlatform platform, string language)
     {
         static string? DefaultId(Func<IReadOnlyList<AudioDeviceInfo>> list)
         {
@@ -160,8 +178,8 @@ internal static class Snapshots
         }
         var settings = AppSettings.Fresh();
         settings.Language = language;
-        settings.CaptureDeviceId = DefaultId(Platforms.CaptureDevices);
-        settings.RenderDeviceId = DefaultId(Platforms.RenderDevices);
+        settings.CaptureDeviceId = DefaultId(platform.CaptureDevices);
+        settings.RenderDeviceId = DefaultId(platform.RenderDevices);
         return settings;
     }
 

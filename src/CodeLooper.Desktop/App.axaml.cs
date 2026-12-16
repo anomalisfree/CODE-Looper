@@ -65,11 +65,7 @@ internal static class Platforms
 {
 #if WINDOWS
     public static IPlatform Current() => new WindowsPlatform();
-    public static IReadOnlyList<Audio.AudioDeviceInfo> CaptureDevices() => Audio.AudioDevices.Capture();
-    public static IReadOnlyList<Audio.AudioDeviceInfo> RenderDevices() => Audio.AudioDevices.Render();
 #else
     public static IPlatform Current() => new Mac.MacPlatform();
-    public static IReadOnlyList<Audio.AudioDeviceInfo> CaptureDevices() => Mac.Audio.MacAudioDevices.Capture();
-    public static IReadOnlyList<Audio.AudioDeviceInfo> RenderDevices() => Mac.Audio.MacAudioDevices.Render();
 #endif
 }

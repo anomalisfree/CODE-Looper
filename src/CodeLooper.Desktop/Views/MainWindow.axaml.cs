@@ -69,6 +69,18 @@ public partial class MainWindow : Window
         }
     }
 
+    private void OnSettings(object? sender, RoutedEventArgs e) => _ = OpenSettings();
+
+    private void OnCalibrate(object? sender, RoutedEventArgs e) => _ = OpenCalibration();
+
+    /// <summary>The settings over the window, until Apply or Cancel; true when they were applied.</summary>
+    internal Task<bool> OpenSettings() =>
+        Vm is { } vm ? new SettingsWindow { DataContext = vm.CreateSettings() }.ShowDialog<bool>(this) : Task.FromResult(false);
+
+    /// <summary>The latency calibration over the window, until it is closed.</summary>
+    internal Task OpenCalibration() =>
+        Vm is { } vm ? new CalibrationWindow { DataContext = vm.CreateCalibration() }.ShowDialog(this) : Task.CompletedTask;
+
     /// <summary>A double click on the tuner's concert pitch sets it back to 440 Hz.</summary>
     private void OnReferenceDoubleTapped(object? sender, TappedEventArgs e) => Vm?.Tuner.ReferenceResetCommand.Execute(null);
 

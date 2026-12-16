@@ -87,7 +87,8 @@ public sealed class ActionOption(LooperAction action)
 /// The main window's view model, a copy of the WPF one (CodeLooper.App/ViewModels/MainViewModel.cs) that knows no UI
 /// framework: states and colour roles instead of brushes, <see cref="IUiThread"/> instead of WPF's dispatcher,
 /// <see cref="IDialogs"/> instead of message boxes and file dialogs. Keep the texts and the logic the same as in the
-/// WPF one. Not here yet (they come with the tabs, docs/dev/mac-port.md, step 3): the tuner.
+/// WPF one. The settings and calibration windows get their own view models (<see cref="CreateSettings"/>,
+/// <see cref="CreateCalibration"/>); the WPF app has that code in its windows.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
@@ -112,6 +113,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         _ui = ui;
         _dialogs = dialogs;
+        Platform = platform;
         Host = new LooperHost(platform, sandbox);
         Tuner = new TunerViewModel(Host);
         Host.Log += m => Post(() => AddLog(m));
@@ -205,6 +207,15 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     public LooperHost Host { get; }
+
+    /// <summary>The system's devices: the settings list them.</summary>
+    internal IPlatform Platform { get; }
+
+    /// <summary>The settings window's model, filled from the settings as they are now.</summary>
+    public SettingsViewModel CreateSettings() => new(this, _dialogs);
+
+    /// <summary>The calibration window's model.</summary>
+    public CalibrationViewModel CreateCalibration() => new(Host);
 
     public TunerViewModel Tuner { get; }
 

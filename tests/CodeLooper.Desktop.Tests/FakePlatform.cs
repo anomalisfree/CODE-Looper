@@ -6,8 +6,8 @@ using CodeLooper.Midi;
 namespace CodeLooper.Desktop.Tests;
 
 /// <summary>
-/// Devices that are not there: an audio stream that calls the engine only when a test pumps it (with silence), no
-/// MIDI ports.
+/// Devices that are not there: an audio stream that calls the engine only when a test pumps it, two made-up devices
+/// each way, no MIDI ports.
 /// </summary>
 internal sealed class FakePlatform : IPlatform
 {
@@ -15,7 +15,30 @@ internal sealed class FakePlatform : IPlatform
 
     public FakeAudio? Audio { get; private set; }
 
-    public IAudioDuplex OpenAudio(AudioOptions options) => Audio = new FakeAudio();
+    /// <summary>The options of the last stream opened.</summary>
+    public AudioOptions? Options { get; private set; }
+
+    /// <summary>How many streams were opened.</summary>
+    public int Opened { get; private set; }
+
+    public List<AudioDeviceInfo> Captures { get; } =
+        [new("in-1", "Test input", 1, 48000, true), new("in-2", "Interface", 4, 48000, false)];
+
+    public List<AudioDeviceInfo> Renders { get; } =
+        [new("out-1", "Test output", 2, 48000, true), new("out-2", "Interface", 4, 48000, false)];
+
+    public bool HasExclusiveMode { get; set; }
+
+    public IAudioDuplex OpenAudio(AudioOptions options)
+    {
+        Options = options;
+        Opened++;
+        return Audio = new FakeAudio();
+    }
+
+    public IReadOnlyList<AudioDeviceInfo> CaptureDevices() => Captures;
+
+    public IReadOnlyList<AudioDeviceInfo> RenderDevices() => Renders;
 
     private sealed class NoMidi : IMidiPorts
     {
@@ -45,8 +68,17 @@ internal sealed class FakeAudio : IAudioDuplex
     public void Start(LooperEngine engine)
     {
         _engine = engine;
+        engine.InputLatencyFrames = ExtraInputLatencyFrames;
         IsRunning = true;
     }
+
+    /// <summary>
+    /// The output comes back into the input this many frames later (at least a block), as through the amp and a
+    /// microphone; 0 for none.
+    /// </summary>
+    public int LoopbackFrames { get; set; }
+
+    private readonly float[] _played = new float[1 << 20];
 
     public void Stop() => IsRunning = false;
 
@@ -61,14 +93,26 @@ internal sealed class FakeAudio : IAudioDuplex
         if (_engine is null || !IsRunning) return;
         var samples = new float[960];
         var output = new float[960 * 2];
+        int mask = _played.Length - 1;
         for (int i = 0; i < blocks; i++)
         {
-            for (int f = 0; f < samples.Length; f++) samples[f] = input?.Invoke(_frames + f) ?? 0f;
-            _frames += samples.Length;
+            for (int f = 0; f < samples.Length; f++)
+            {
+                long frame = _frames + f;
+                samples[f] = (input?.Invoke(frame) ?? 0f) + (LoopbackFrames > 0 && frame >= LoopbackFrames ? _played[(frame - LoopbackFrames) & mask] : 0f);
+            }
             _engine.Process(samples, output);
+            for (int f = 0; f < samples.Length; f++) _played[(_frames + f) & mask] = (output[2 * f] + output[2 * f + 1]) / 2;
+            _frames += samples.Length;
         }
     }
-    public void ApplyExtraInputLatency(int frames) => ExtraInputLatencyFrames = frames;
+
+    /// <summary>As the real drivers: the calibration's correction is added to the input latency at once.</summary>
+    public void ApplyExtraInputLatency(int frames)
+    {
+        ExtraInputLatencyFrames = frames;
+        if (_engine is not null) _engine.InputLatencyFrames = frames;
+    }
 
     /// <summary>As the real drivers do on a lost device: stop, then report.</summary>
     public void Fail(string message)

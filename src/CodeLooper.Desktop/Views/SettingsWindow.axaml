@@ -1,0 +1,143 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="using:CodeLooper.Desktop.Localization"
+        xmlns:vm="using:CodeLooper.Desktop.ViewModels"
+        x:Class="CodeLooper.Desktop.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="{l:T settings.title}" Width="760" SizeToContent="Height"
+        CanResize="False" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+    <!-- The settings, as in the WPF window (CodeLooper.App/SettingsWindow.xaml): audio on the left, the looper and
+         the CODE's MIDI on the right. The WASAPI row is there only where the system has the mode (not on the Mac). -->
+    <Window.Styles>
+        <Style Selector="TextBlock.Label">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,0,12,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="DockPanel.Row">
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="TextBlock.Head">
+            <Setter Property="Margin" Value="0,4,0,10" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="Grid#Columns ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="Grid#Columns ComboBox.Short">
+            <Setter Property="Width" Value="110" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button AutomationProperties.AutomationId="SettingsApply" Content="{l:T common.apply}" MinWidth="110" IsDefault="True"
+                    Click="OnApply" Margin="0,0,8,0" />
+            <Button AutomationProperties.AutomationId="SettingsCancel" Content="{l:T common.cancel}" MinWidth="110" IsCancel="True"
+                    Click="OnCancel" />
+        </StackPanel>
+
+        <Grid Name="Columns" ColumnDefinitions="*,22,*">
+            <!-- audio -->
+            <StackPanel>
+                <DockPanel Classes="Row" Margin="0,0,0,14">
+                    <TextBlock Text="{l:T settings.language}" Classes="Label" Width="150" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsLanguage" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}"
+                              Width="180" HorizontalAlignment="Left" />
+                </DockPanel>
+                <TextBlock Text="{l:T settings.audio}" Classes="Caption Head" />
+                <TextBlock Text="{l:T settings.input}" Classes="Label" Margin="0,0,0,3" />
+                <ComboBox AutomationProperties.AutomationId="SettingsCapture" ItemsSource="{Binding Captures}" SelectedItem="{Binding Capture}" Margin="0,0,0,8" />
+                <TextBlock Text="{l:T settings.output}" Classes="Label" Margin="0,0,0,3" />
+                <ComboBox AutomationProperties.AutomationId="SettingsRender" ItemsSource="{Binding Renders}" SelectedItem="{Binding Render}" Margin="0,0,0,8" />
+
+                <DockPanel Classes="Row" IsVisible="{Binding HasExclusiveMode}">
+                    <TextBlock Text="{l:T settings.wasapi}" Classes="Label" Width="150" />
+                    <WrapPanel VerticalAlignment="Center">
+                        <RadioButton AutomationProperties.AutomationId="SettingsShared" Content="{l:T settings.shared}" Margin="0,3,14,3" GroupName="mode"
+                                     IsChecked="{Binding Shared}" />
+                        <RadioButton AutomationProperties.AutomationId="SettingsExclusive" Content="{l:T settings.exclusive}" GroupName="mode"
+                                     IsChecked="{Binding Exclusive}" />
+                    </WrapPanel>
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.buffer}" Classes="Label" Width="150" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsBuffer" ItemsSource="{Binding Buffers}" SelectedItem="{Binding Buffer}" Classes="Short" />
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.channel}" Classes="Label" Width="150" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsChannel" ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" />
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.offset}" Classes="Label" Width="150" />
+                    <TextBox AutomationProperties.AutomationId="SettingsOffset" Text="{Binding OffsetText}" Width="80" HorizontalAlignment="Left" />
+                </DockPanel>
+                <CheckBox AutomationProperties.AutomationId="SettingsMonitor" IsChecked="{Binding Monitor}" Margin="0,4,0,4">
+                    <StackPanel>
+                        <TextBlock Text="{l:T settings.monitor}" Classes="OptionTitle" />
+                        <TextBlock Text="{l:T settings.monitorHint}" Classes="OptionHint" />
+                    </StackPanel>
+                </CheckBox>
+                <TextBlock AutomationProperties.AutomationId="SettingsAudioNote" Classes="Muted" TextWrapping="Wrap" Margin="0,6,0,0" Text="{Binding AudioNote}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="{l:T settings.looper}" Classes="Caption Head" />
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.tracks}" Classes="Label" Width="170" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsTracks" ItemsSource="{Binding TrackCounts}" SelectedItem="{Binding TrackCount}" Classes="Short" />
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.maxLoop}" Classes="Label" Width="170" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsMaxLoop" ItemsSource="{Binding MaxLoops}" SelectedItem="{Binding MaxLoop}" Classes="Short" />
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.undo}" Classes="Label" Width="170" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsUndo" ItemsSource="{Binding UndoLevels}" SelectedItem="{Binding UndoLevel}" Classes="Short" />
+                </DockPanel>
+                <CheckBox AutomationProperties.AutomationId="SettingsDoubleStop" IsChecked="{Binding DoubleStop}" Margin="0,2,0,6">
+                    <StackPanel>
+                        <TextBlock Text="{l:T settings.doubleStop}" Classes="OptionTitle" />
+                        <TextBlock Text="{l:T settings.doubleStopHint}" Classes="OptionHint" />
+                    </StackPanel>
+                </CheckBox>
+                <CheckBox AutomationProperties.AutomationId="SettingsAutosave" IsChecked="{Binding Autosave}" Margin="0,0,0,6">
+                    <StackPanel>
+                        <TextBlock Text="{l:T settings.autosave}" Classes="OptionTitle" />
+                        <TextBlock Text="{l:T settings.autosaveHint}" Classes="OptionHint" />
+                    </StackPanel>
+                </CheckBox>
+                <CheckBox AutomationProperties.AutomationId="SettingsTiming" IsChecked="{Binding Timing}" Margin="0,0,0,4">
+                    <StackPanel>
+                        <TextBlock Text="{l:T settings.timing}" Classes="OptionTitle" />
+                        <TextBlock Text="{l:T settings.timingHint}" Classes="OptionHint" />
+                    </StackPanel>
+                </CheckBox>
+
+                <TextBlock Text="MARSHALL CODE / MIDI" Classes="Caption Head" Margin="0,14,0,10" />
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.midiPort}" Classes="Label" Width="170" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsMidiPort" ItemsSource="{Binding MidiPorts}" SelectedItem="{Binding MidiPort}" />
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.midiChannel}" Classes="Label" Width="170" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsMidiChannel" ItemsSource="{Binding MidiChannels}" SelectedItem="{Binding MidiChannel}"
+                              Classes="Short" />
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.footLatency}" Classes="Label" Width="170" />
+                    <TextBox AutomationProperties.AutomationId="SettingsFootLatency" Text="{Binding FootLatencyText}" Width="80" HorizontalAlignment="Left"
+                             ToolTip.Tip="{l:T settings.footLatencyTip}" />
+                </DockPanel>
+                <DockPanel Classes="Row">
+                    <TextBlock Text="{l:T settings.extraMidi}" Classes="Label" Width="170" />
+                    <ComboBox AutomationProperties.AutomationId="SettingsExtraMidi" ItemsSource="{Binding ExtraMidiPorts}" SelectedItem="{Binding ExtraMidi}" />
+                </DockPanel>
+                <TextBlock Classes="Muted" TextWrapping="Wrap" Margin="0,6,0,0" Text="{l:T settings.ampNote}" />
+            </StackPanel>
+        </Grid>
+    </DockPanel>
+</Window>

@@ -10,19 +10,27 @@ namespace CodeLooper.Desktop.Views;
 
 /// <summary>
 /// The dialogs of the app: messages and questions in the dark theme (<see cref="MessageWindow"/>), the system's file
-/// dialogs, and Finder or Explorer for folders. All of them belong to the window <paramref name="owner"/> gives.
+/// dialogs, and Finder or Explorer for folders. All of them belong to the window <paramref name="main"/> gives, or to
+/// the dialog open over it (the settings window asks its question over itself).
 /// </summary>
-internal sealed class AvaloniaDialogs(Func<Window?> owner) : IDialogs
+internal sealed class AvaloniaDialogs(Func<Window?> main) : IDialogs
 {
+    private Window? Owner()
+    {
+        var window = main();
+        while (window?.OwnedWindows.LastOrDefault(w => w.IsVisible) is { } over) window = over;
+        return window;
+    }
+
     public Task Message(string text, bool error = false) =>
-        owner() is { } window ? MessageWindow.Show(window, text, error, question: false) : Task.CompletedTask;
+        Owner() is { } window ? MessageWindow.Show(window, text, error, question: false) : Task.CompletedTask;
 
     public Task<bool> Ask(string question) =>
-        owner() is { } window ? MessageWindow.Show(window, question, error: false, question: true) : Task.FromResult(false);
+        Owner() is { } window ? MessageWindow.Show(window, question, error: false, question: true) : Task.FromResult(false);
 
     public async Task<string?> SaveFile(string title, string folder, string fileName, FileKind kind)
     {
-        if (owner() is not { } window) return null;
+        if (Owner() is not { } window) return null;
         var storage = window.StorageProvider;
         var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
@@ -39,7 +47,7 @@ internal sealed class AvaloniaDialogs(Func<Window?> owner) : IDialogs
 
     public async Task<string?> OpenFile(string title, string folder, FileKind kind)
     {
-        if (owner() is not { } window) return null;
+        if (Owner() is not { } window) return null;
         var storage = window.StorageProvider;
         var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -53,7 +61,7 @@ internal sealed class AvaloniaDialogs(Func<Window?> owner) : IDialogs
 
     public void ShowFolder(string folder)
     {
-        if (owner() is { } window) _ = window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+        if (Owner() is { } window) _ = window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
     }
 
     private static readonly FilePickerFileType Wav = new("WAV")

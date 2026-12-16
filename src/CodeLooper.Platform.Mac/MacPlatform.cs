@@ -11,4 +11,10 @@ public sealed class MacPlatform : IPlatform
     public IMidiPorts Midi { get; } = new MacMidiPorts();
 
     public IAudioDuplex OpenAudio(AudioOptions options) => new PortAudioDuplex(options);
+
+    public IReadOnlyList<AudioDeviceInfo> CaptureDevices() => MacAudioDevices.Capture();
+
+    public IReadOnlyList<AudioDeviceInfo> RenderDevices() => MacAudioDevices.Render();
+
+    public bool HasExclusiveMode => false;
 }
