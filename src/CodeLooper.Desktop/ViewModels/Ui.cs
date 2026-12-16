@@ -40,6 +40,8 @@ public enum Tone
     Playing,
     /// <summary>The theme's accent (gold).</summary>
     Accent,
+    /// <summary>The plain text colour (a note being tuned).</summary>
+    Text,
 }
 
 /// <summary>What a file dialog is for: the file types it offers.</summary>

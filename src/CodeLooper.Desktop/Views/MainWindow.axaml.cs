@@ -69,6 +69,9 @@ public partial class MainWindow : Window
         }
     }
 
+    /// <summary>A double click on the tuner's concert pitch sets it back to 440 Hz.</summary>
+    private void OnReferenceDoubleTapped(object? sender, TappedEventArgs e) => Vm?.Tuner.ReferenceResetCommand.Execute(null);
+
     // ------------------------------------------------------------------ the Mac's menu bar
 
     /// <summary>
@@ -170,7 +173,9 @@ public partial class MainWindow : Window
                 case Key.Tab: host.Execute(LooperAction.NextTrack); break;
                 case Key.PageDown: host.Execute(LooperAction.NextPreset); break;
                 case Key.PageUp: host.Execute(LooperAction.PreviousPreset); break;
-                // T (tuner), E (preset editor) and Escape (close the tuner) come with their windows
+                case Key.T when !command: host.Execute(LooperAction.ToggleTuner); break;
+                case Key.Escape when vm.Tuner.IsOpen: vm.Tuner.Close(); break;
+                // E (preset editor) comes with the editor
                 default: handled = false; break;
             }
         }

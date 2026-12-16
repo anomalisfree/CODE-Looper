@@ -113,6 +113,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _ui = ui;
         _dialogs = dialogs;
         Host = new LooperHost(platform, sandbox);
+        Tuner = new TunerViewModel(Host);
         Host.Log += m => Post(() => AddLog(m));
         Host.AudioStateChanged += () => Post(OnAudioStateChanged);
         Host.SelectedTrackChanged += i => Post(() => { foreach (var t in Tracks) t.IsSelected = t.Index == i; });
@@ -122,7 +123,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Host.ActionExecuted += (a, _) =>
         {
             if (a == LooperAction.ToggleMetronome) Post(() => OnPropertyChanged(nameof(Metronome)));
-            // ToggleTuner: the tuner comes with the tabs
+            else if (a == LooperAction.ToggleTuner) Post(Tuner.Toggle);
         };
         Host.Amp.ProgramChanged += p => Post(() => OnProgramChanged(p));
         Host.Amp.CurrentSettingsChanged += p => Post(() => LoadAmpSettings(p));
@@ -193,6 +194,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         foreach (var b in Host.Settings.MidiBindings) Bindings.Add(b);
         foreach (var f in FxBlocks) f.RefreshTexts();
         foreach (var k in Knobs) k.RefreshText();
+        Tuner.RefreshTexts();
         _lastCycle = -1;
         _lastSyncedDelayMs = -1;
         UpdateAmpStatus();
@@ -203,6 +205,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     public LooperHost Host { get; }
+
+    public TunerViewModel Tuner { get; }
 
     public ObservableCollection<TrackViewModel> Tracks { get; } = new();
     public ObservableCollection<FxBlockViewModel> FxBlocks { get; } = new();
@@ -841,6 +845,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         _lastTick = now;
 
         if (Notice.Length > 0 && now > _noticeUntil) Notice = "";
+        Tuner.Tick(now);
 
         var engine = Host.Engine;
         if (engine is null) return;

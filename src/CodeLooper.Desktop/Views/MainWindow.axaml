@@ -4,6 +4,8 @@
         xmlns:c="using:CodeLooper.Desktop.Controls"
         xmlns:l="using:CodeLooper.Desktop.Localization"
         xmlns:t="using:CodeLooper.Desktop.Themes"
+        xmlns:v="using:CodeLooper.Desktop.Views"
+        xmlns:ctl="using:CodeLooper.Control"
         x:Class="CodeLooper.Desktop.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="CODE Looper" Width="1440" Height="920" MinWidth="1080" MinHeight="720"
@@ -12,8 +14,8 @@
          are the looper's again -->
 
     <!-- The WPF window (CodeLooper.App/MainWindow.xaml) moves over part by part (docs/dev/mac-port.md, step 3).
-         Here: the header, the tracks, the CODE panel and the transport. Still to come: the tuner, settings,
-         calibration and the preset editor buttons, and the tabs at the bottom. -->
+         Here: the header, the tracks, the tuner, the CODE panel, the transport and the tabs. Still to come: the
+         settings, calibration and preset editor buttons with their windows. -->
     <Window.Resources>
         <!-- items whose text follows the language; a bound template, so the closed combo box follows it too -->
         <DataTemplate x:Key="TextOptionTemplate" x:DataType="vm:TextOption">
@@ -42,6 +44,37 @@
             <Setter Property="Width" Value="50" />
             <Setter Property="FontSize" Value="11" />
         </Style>
+        <!-- a string of the tuning under the tuner: gold when it is the one played, green with a tick when done -->
+        <Style Selector="Border.TunerString">
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="MinWidth" Value="58" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        </Style>
+        <Style Selector="Border.TunerString.Active">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Background" Value="#FF2A261C" />
+        </Style>
+        <Style Selector="Border.TunerString TextBlock.Tick">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.TunerString.Ticked TextBlock.Tick">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border.TunerString.Ticked TextBlock.Name">
+            <Setter Property="Foreground" Value="{DynamicResource PlayBrush}" />
+        </Style>
+        <Style Selector="TextBlock.KeyList">
+            <Setter Property="LineHeight" Value="20" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style Selector="Run.Key">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
         <Style Selector="ToggleButton.Small">
             <Setter Property="Padding" Value="2,4" />
             <Setter Property="FontSize" Value="11" />
@@ -65,6 +98,8 @@
             </StackPanel>
 
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button AutomationProperties.AutomationId="TunerButton" Content="{l:T main.tuner}" Command="{Binding Tuner.ToggleCommand}" Margin="0,0,10,0"
+                        ToolTip.Tip="{l:T main.tunerTip}" />
                 <Button AutomationProperties.AutomationId="Open" Content="{l:T main.open}" Command="{Binding LoadSessionCommand}" Margin="0,0,6,0" ToolTip.Tip="{l:T main.openTip}" />
                 <Button AutomationProperties.AutomationId="Save" Content="{l:T main.save}" Command="{Binding SaveSessionCommand}" Margin="0,0,6,0" ToolTip.Tip="{l:T main.saveTip}" />
                 <Button AutomationProperties.AutomationId="Export" Content="{l:T main.export}" Command="{Binding ExportMixCommand}" Margin="0,0,10,0" ToolTip.Tip="{l:T main.exportTip}" />
@@ -217,6 +252,82 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- the guitar tuner, over the tracks while it is open (the loops play on) -->
+            <Border AutomationProperties.AutomationId="Tuner" Classes="Card" Padding="22,16,22,16" Margin="0,0,10,0"
+                    DataContext="{Binding Tuner}" x:DataType="vm:TunerViewModel" IsVisible="{Binding IsOpen}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" MinHeight="60" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel>
+                        <Button AutomationProperties.AutomationId="TunerClose" DockPanel.Dock="Right" Classes="Icon" Content="✕"
+                                Command="{Binding CloseCommand}" Margin="10,0,0,0" ToolTip.Tip="{l:T tuner.closeTip}" />
+                        <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <ComboBox AutomationProperties.AutomationId="TunerTuning" ItemsSource="{Binding TuningOptions}" SelectedIndex="{Binding TuningIndex}"
+                                      ItemTemplate="{StaticResource TextOptionTemplate}" MinWidth="200" MaxDropDownHeight="420" ToolTip.Tip="{l:T tuner.tuningTip}" />
+                            <StackPanel AutomationProperties.AutomationId="TunerReference" Orientation="Horizontal" Margin="10,0,0,0" ToolTip.Tip="{l:T tuner.referenceTip}">
+                                <Button Classes="Icon" Content="−" Command="{Binding ReferenceDownCommand}" />
+                                <!-- a double click goes back to 440 Hz -->
+                                <TextBlock Text="{Binding ReferenceText}" Margin="8,0" FontFamily="{DynamicResource MonoFont}" Background="Transparent"
+                                           DoubleTapped="OnReferenceDoubleTapped" />
+                                <Button Classes="Icon" Content="+" Command="{Binding ReferenceUpCommand}" />
+                            </StackPanel>
+                            <ComboBox AutomationProperties.AutomationId="TunerNaming" ItemsSource="{Binding NamingOptions}" SelectedIndex="{Binding NamingIndex}"
+                                      Width="96" Margin="10,0,0,0" ToolTip.Tip="{l:T tuner.namingTip}" />
+                        </WrapPanel>
+                        <TextBlock Text="{l:T tuner.title}" Classes="Caption" FontSize="13" VerticalAlignment="Center" Margin="0" />
+                    </DockPanel>
+
+                    <!-- the note: big, with its octave, as large as the room allows; under it the string, the pitch and the cents -->
+                    <Viewbox AutomationProperties.AutomationId="TunerNote" Grid.Row="1" MaxHeight="160" StretchDirection="DownOnly" Margin="0,4,0,0"
+                             VerticalAlignment="Bottom">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding NoteText}" FontSize="128" FontWeight="SemiBold"
+                                       Foreground="{Binding NoteTone, Converter={x:Static t:StateBrushes.Tone}}" />
+                            <TextBlock Text="{Binding OctaveText}" FontSize="44" Foreground="{Binding NoteTone, Converter={x:Static t:StateBrushes.Tone}}"
+                                       VerticalAlignment="Bottom" Margin="6,0,0,22" />
+                        </StackPanel>
+                    </Viewbox>
+                    <TextBlock AutomationProperties.AutomationId="TunerDetail" Grid.Row="2" Text="{Binding DetailText}" Classes="Muted" FontSize="14"
+                               HorizontalAlignment="Center" FontFamily="{DynamicResource MonoFont}" Margin="0,0,0,8" MinHeight="18" />
+
+                    <c:TunerMeter AutomationProperties.AutomationId="TunerMeter" Grid.Row="3" Cents="{Binding Cents}" Live="{Binding Live}"
+                                  InTune="{Binding InTune}" InTuneCents="{Binding InTuneCents}" MaxWidth="900" Margin="0,4,0,0" />
+
+                    <TextBlock AutomationProperties.AutomationId="TunerStatus" Grid.Row="4" Text="{Binding StatusText}" FontSize="17" FontWeight="SemiBold"
+                               Foreground="{Binding StatusTone, Converter={x:Static t:StateBrushes.Tone}}" HorizontalAlignment="Center" Margin="0,10,0,0" />
+
+                    <ItemsControl AutomationProperties.AutomationId="TunerStrings" Grid.Row="5" ItemsSource="{Binding Strings}" HorizontalAlignment="Center"
+                                  Margin="0,12,0,0" Focusable="False" IsVisible="{Binding HasStrings}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TunerStringViewModel">
+                                <Border Classes="TunerString" Classes.Active="{Binding IsActive}" Classes.Ticked="{Binding IsTicked}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Classes="Name" Text="{Binding Name}" FontSize="14" FontFamily="{DynamicResource MonoFont}" />
+                                        <TextBlock Classes="Tick" Text=" ✓" FontSize="14" Foreground="{DynamicResource PlayBrush}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Grid.Row="6" Text="{l:T tuner.hint}" Classes="OptionHint" TextAlignment="Center" HorizontalAlignment="Center"
+                               MaxWidth="760" Margin="0,12,0,0" />
+                </Grid>
+            </Border>
 
             <!-- CODE panel -->
             <Border AutomationProperties.AutomationId="Amp" Grid.Column="1" Classes="Card" Padding="12,12,6,12">
@@ -467,7 +578,7 @@
             </GridSplitter.Template>
         </GridSplitter>
 
-        <!-- ================================================================ bottom: the tabs come later -->
+        <!-- ================================================================ bottom tabs -->
         <DockPanel Grid.Row="3" AutomationProperties.AutomationId="Bottom">
             <!-- loops of last time (autosave), until restored or hidden -->
             <Border AutomationProperties.AutomationId="RestoreOffer" DockPanel.Dock="Top" Margin="0,0,0,8" Padding="12,5" CornerRadius="7" BorderThickness="1"
@@ -482,12 +593,182 @@
                     <TextBlock Text="{Binding RestoreOffer}" TextWrapping="Wrap" />
                 </DockPanel>
             </Border>
-            <!-- messages of the looper (notices): in WPF right of the tab headers -->
-            <TextBlock AutomationProperties.AutomationId="Notice" DockPanel.Dock="Top" Text="{Binding Notice}" ToolTip.Tip="{Binding Notice}"
-                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="32" FontSize="11.5" Foreground="{DynamicResource AccentBrush}"
-                       TextAlignment="Right" HorizontalAlignment="Right" Margin="16,0,4,0"
-                       IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <Panel />
+
+            <!-- messages of the looper (notices) sit right of the tab headers: always on screen, never pushing the layout -->
+            <TabControl Name="Tabs" AutomationProperties.AutomationId="Tabs" Padding="0,6,0,0">
+                <TabControl.Template>
+                    <ControlTemplate>
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top">
+                                <ItemsPresenter Name="PART_ItemsPresenter" DockPanel.Dock="Left" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                                <TextBlock AutomationProperties.AutomationId="Notice" Text="{Binding Notice}" ToolTip.Tip="{Binding Notice}"
+                                           TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="32" FontSize="11.5"
+                                           Foreground="{DynamicResource AccentBrush}" TextAlignment="Right" HorizontalAlignment="Right" Margin="16,0,4,0"
+                                           IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                            </DockPanel>
+                            <ContentPresenter Name="PART_SelectedContentHost" Margin="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding SelectedContent}" ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                        </DockPanel>
+                    </ControlTemplate>
+                </TabControl.Template>
+
+                <!-- footswitch and MIDI: the bindings, and a new one learnt from the next button pressed -->
+                <TabItem Header="{l:T tabs.footswitch}">
+                    <Grid Margin="0,8,0,0" ColumnDefinitions="*,16,420">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                <Button Content="{l:T foot.remove}" Command="{Binding RemoveBindingCommand}" CommandParameter="{Binding SelectedBinding}" Margin="0,0,6,0" />
+                                <Button AutomationProperties.AutomationId="StandardScheme" Content="{l:T foot.standard}" Command="{Binding LoadFxModePresetCommand}"
+                                        HorizontalAlignment="Left" ToolTip.Tip="{l:T foot.standardTip}" />
+                            </DockPanel>
+                            <ListBox AutomationProperties.AutomationId="Bindings" ItemsSource="{Binding Bindings}" SelectedItem="{Binding SelectedBinding}">
+                                <ListBox.KeyBindings>
+                                    <!-- the Mac's delete key is Back -->
+                                    <KeyBinding Gesture="Delete" Command="{Binding RemoveBindingCommand}" CommandParameter="{Binding SelectedBinding}" />
+                                    <KeyBinding Gesture="Back" Command="{Binding RemoveBindingCommand}" CommandParameter="{Binding SelectedBinding}" />
+                                </ListBox.KeyBindings>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="ctl:MidiBinding">
+                                        <Grid ColumnDefinitions="260,*,Auto">
+                                            <TextBlock Text="{Binding TriggerText}" FontFamily="{DynamicResource MonoFont}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="1" Text="{Binding ActionText, StringFormat='→  {0}'}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Grid.Column="2" Text="{l:T foot.reverts}" Classes="Muted" Margin="8,0,0,0" IsVisible="{Binding RevertAmp}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+
+                        <StackPanel AutomationProperties.AutomationId="NewBinding" Grid.Column="2">
+                            <TextBlock Text="{l:T foot.newBinding}" Classes="Caption" />
+                            <DockPanel Margin="0,6,0,0">
+                                <ComboBox DockPanel.Dock="Right" MinWidth="150" Margin="6,0,0,0" ItemsSource="{Binding LearnTrackOptions}" SelectedIndex="{Binding LearnTrackIndex}" />
+                                <ComboBox ItemsSource="{Binding LearnActions}" SelectedItem="{Binding LearnAction}" HorizontalAlignment="Stretch" />
+                            </DockPanel>
+                            <CheckBox Margin="0,10,0,0" IsChecked="{Binding LearnRevert}">
+                                <StackPanel>
+                                    <TextBlock Text="{l:T foot.revert}" Classes="OptionTitle" />
+                                    <TextBlock Text="{l:T foot.revertHint}" Classes="OptionHint" />
+                                </StackPanel>
+                            </CheckBox>
+                            <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                <Button AutomationProperties.AutomationId="Learn" Content="{l:T foot.learn}" Command="{Binding StartLearnCommand}" Margin="0,0,6,0" />
+                                <Button Content="{l:T common.cancel}" Command="{Binding CancelLearnCommand}" IsVisible="{Binding IsLearning}" />
+                            </StackPanel>
+                            <TextBlock AutomationProperties.AutomationId="LearnStatus" Text="{Binding LearnStatus}" Foreground="{DynamicResource AccentBrush}"
+                                       TextWrapping="Wrap" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- timing: how evenly each take was played -->
+                <TabItem Header="{l:T tabs.timing}">
+                    <Grid Margin="0,8,0,0" ColumnDefinitions="300,16,*">
+                        <TextBlock Grid.ColumnSpan="3" Text="{l:T timing.empty}" Classes="Muted" TextWrapping="Wrap" MaxWidth="760" VerticalAlignment="Top"
+                                   HorizontalAlignment="Left" IsVisible="{Binding !HasTimingItems}" />
+                        <DockPanel IsVisible="{Binding HasTimingItems}">
+                            <Button DockPanel.Dock="Bottom" Content="{l:T common.clear}" Command="{Binding ClearTimingCommand}" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                            <ListBox AutomationProperties.AutomationId="TimingList" ItemsSource="{Binding TimingItems}" SelectedItem="{Binding SelectedTiming}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:TimingItemViewModel">
+                                        <DockPanel Margin="0,1">
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding SpreadText}" FontFamily="{DynamicResource MonoFont}" Margin="10,0,0,0"
+                                                       Foreground="{Binding VerdictTone, Converter={x:Static t:StateBrushes.Tone}}" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" />
+                                                <TextBlock Text="{Binding Subtitle}" Classes="Muted" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                        <DockPanel Grid.Column="2" DataContext="{Binding SelectedTiming}" x:DataType="vm:TimingItemViewModel"
+                                   IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <StackPanel AutomationProperties.AutomationId="TimingSummary" DockPanel.Dock="Left" Width="330" Margin="0,0,16,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding SpreadText}" FontSize="24" FontFamily="{DynamicResource MonoFont}"
+                                               Foreground="{Binding VerdictTone, Converter={x:Static t:StateBrushes.Tone}}" />
+                                    <TextBlock Text="{Binding Verdict}" FontSize="14" Foreground="{Binding VerdictTone, Converter={x:Static t:StateBrushes.Tone}}"
+                                               VerticalAlignment="Bottom" Margin="10,0,0,4" />
+                                </StackPanel>
+                                <ItemsControl ItemsSource="{Binding Lines}" Margin="0,4,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12.5" Margin="0,2,0,0" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Bottom" Text="{l:T timing.legend}" Classes="Muted" TextWrapping="Wrap" Margin="44,4,0,0" />
+                            <c:TimingPlot AutomationProperties.AutomationId="TimingPlot" Notes="{Binding Notes}" Seconds="{Binding Seconds}" MinHeight="90" />
+                        </DockPanel>
+                    </Grid>
+                </TabItem>
+
+                <!-- what came in on MIDI (the amp and the footswitch) -->
+                <TabItem Header="{l:T tabs.midi}">
+                    <DockPanel Margin="0,8,0,0">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="{l:T common.clear}" Command="{Binding ClearMidiLogCommand}" />
+                            <TextBlock Classes="Muted" TextWrapping="Wrap" Text="{Binding MidiLogHint}" />
+                        </DockPanel>
+                        <ListBox AutomationProperties.AutomationId="MidiLog" ItemsSource="{Binding MidiLog}" FontFamily="{DynamicResource MonoFont}" FontSize="12" />
+                    </DockPanel>
+                </TabItem>
+
+                <!-- the audio: what runs, and a restart after a lost device or a change of devices -->
+                <TabItem Header="{l:T tabs.audio}">
+                    <DockPanel Margin="0,8,0,0">
+                        <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" Width="200">
+                            <Button AutomationProperties.AutomationId="RestartAudio" Content="{l:T audio.restart}" Command="{Binding RestartAudioCommand}" Margin="0,0,0,6" />
+                            <!-- Calibrate and Settings come with their windows (step 3, part 3) -->
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock AutomationProperties.AutomationId="AudioTabStatus" Text="{Binding AudioStatus}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding AudioDetails}" Classes="Muted" Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12.5" />
+                        </StackPanel>
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem Header="{l:T tabs.log}">
+                    <ListBox AutomationProperties.AutomationId="AppLog" ItemsSource="{Binding AppLog}" Margin="0,8,0,0" FontSize="12" />
+                </TabItem>
+
+                <!-- the keys; Cmd in place of Ctrl on the Mac -->
+                <TabItem Header="{l:T tabs.keys}">
+                    <ScrollViewer Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
+                        <UniformGrid AutomationProperties.AutomationId="KeyList" Columns="3">
+                            <TextBlock Classes="Muted KeyList">
+                                <Run Classes="Key" Text="{l:T keys.space}" /> — <Run Text="{l:T keys.recPlay}" /><LineBreak />
+                                <Run Classes="Key" Text="O" /> — <Run Text="{l:T keys.overdub}" /><LineBreak />
+                                <Run Classes="Key" Text="S" /> — <Run Text="{l:T keys.stopTrack}" /><LineBreak />
+                                <Run Classes="Key" Text="Shift+S" /> — <Run Text="{l:T keys.stopAll}" /><LineBreak />
+                                <Run Classes="Key" Text="Enter" /> — <Run Text="{l:T keys.playStopAll}" /><LineBreak />
+                                <Run Classes="Key" Text="R" /> — <Run Text="{l:T keys.restart}" /><LineBreak />
+                                <Run Classes="Key" Text="C" /> — <Run Text="{l:T keys.capture}" />
+                                <!-- E (keys.editor) comes back with the preset editor -->
+                            </TextBlock>
+                            <TextBlock Classes="Muted KeyList">
+                                <Run Classes="Key" Text="{x:Static v:KeyNames.Undo}" /> — <Run Text="{l:T keys.undo}" /><LineBreak />
+                                <Run Classes="Key" Text="{x:Static v:KeyNames.Redo}" /> — <Run Text="{l:T keys.redo}" /><LineBreak />
+                                <Run Classes="Key" Text="{x:Static v:KeyNames.Delete}" /> — <Run Text="{l:T keys.clear}" /><LineBreak />
+                                <Run Classes="Key" Text="{x:Static v:KeyNames.ShiftDelete}" /> — <Run Text="{l:T keys.clearAll}" /><LineBreak />
+                                <Run Classes="Key" Text="M" /> — <Run Text="{l:T keys.metronome}" /><LineBreak />
+                                <Run Classes="Key" Text="P" /> — <Run Text="{l:T keys.performance}" /><LineBreak />
+                                <Run Classes="Key" Text="T" /> — <Run Text="{l:T keys.tuner}" />
+                            </TextBlock>
+                            <TextBlock Classes="Muted KeyList">
+                                <Run Classes="Key" Text="1…8" /> — <Run Text="{l:T keys.select}" /><LineBreak />
+                                <Run Classes="Key" Text="Shift+1…8" /> — <Run Text="{l:T keys.recordOn}" /><LineBreak />
+                                <Run Classes="Key" Text="← / → / Tab" /> — <Run Text="{l:T keys.neighbour}" /><LineBreak />
+                                <Run Classes="Key" Text="PageUp / PageDown" /> — <Run Text="{l:T keys.preset}" /><LineBreak />
+                                <Run Classes="Key" Text="Esc" /> — <Run Text="{l:T keys.esc}" />
+                            </TextBlock>
+                        </UniformGrid>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
         </DockPanel>
     </Grid>
 </Window>

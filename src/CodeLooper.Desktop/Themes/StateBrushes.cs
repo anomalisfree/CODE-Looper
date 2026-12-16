@@ -26,6 +26,7 @@ public static class StateBrushes
         ViewModels.Tone.Overdub => Find("DubBrush"),
         ViewModels.Tone.Playing => Find("PlayBrush"),
         ViewModels.Tone.Accent => Find("AccentBrush"),
+        ViewModels.Tone.Text => Find("TextBrush"),
         _ => Find("MutedBrush"),
     };
 

@@ -50,16 +50,23 @@ internal sealed class FakeAudio : IAudioDuplex
 
     public void Stop() => IsRunning = false;
 
+    private long _frames;
+
     /// <summary>
-    /// <paramref name="blocks"/> blocks of 20 ms of silence through the engine, as the audio thread would: the
-    /// commands posted so far take effect.
+    /// <paramref name="blocks"/> blocks of 20 ms through the engine, as the audio thread would: the commands posted so
+    /// far take effect. The input is silence, or <paramref name="input"/> of the frame's number since the start.
     /// </summary>
-    public void Pump(int blocks = 1)
+    public void Pump(int blocks = 1, Func<long, float>? input = null)
     {
         if (_engine is null || !IsRunning) return;
-        var input = new float[960];
+        var samples = new float[960];
         var output = new float[960 * 2];
-        for (int i = 0; i < blocks; i++) _engine.Process(input, output);
+        for (int i = 0; i < blocks; i++)
+        {
+            for (int f = 0; f < samples.Length; f++) samples[f] = input?.Invoke(_frames + f) ?? 0f;
+            _frames += samples.Length;
+            _engine.Process(samples, output);
+        }
     }
     public void ApplyExtraInputLatency(int frames) => ExtraInputLatencyFrames = frames;
 

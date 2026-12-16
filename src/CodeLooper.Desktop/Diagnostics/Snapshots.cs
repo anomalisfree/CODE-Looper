@@ -18,11 +18,14 @@ namespace CodeLooper.Desktop.Diagnostics;
 /// setting is saved.
 /// <code>
 /// CodeLooper.Desktop --snapshot shots/en.png [--lang en] [--scale 2] [--demo] [--demo-wait] [--demo-bars]
-///                    [--amp] [--offer] [--relang de]
+///                    [--amp] [--offer] [--timing] [--tuner] [--tab 3] [--relang de]
 /// </code>
 /// <c>--demo</c> plays three silent loops (with <c>--demo-wait</c> / <c>--demo-bars</c> track 4 records, waiting for
 /// the first note / for 8 bars); <c>--amp</c> fills the CODE panel with made-up presets; <c>--offer</c> shows the
-/// offer to restore the last loops; <c>--relang</c> switches the language live and takes a second picture.
+/// offer to restore the last loops; <c>--timing</c> adds a picture of the timing tab with made-up takes;
+/// <c>--tuner</c> pictures of the tuner with a made-up reading (standard tuning, chromatic, seven strings);
+/// <c>--tab</c> opens a bottom tab first (0 footswitch, 1 timing, 2 MIDI monitor, 3 audio, 4 log, 5 keys);
+/// <c>--relang</c> switches the language live and takes a second picture.
 /// </summary>
 internal static class Snapshots
 {
@@ -42,12 +45,15 @@ internal static class Snapshots
         if (Has("--demo")) DemoData.PlaySilentLoops(vm, Has("--demo-wait"), Has("--demo-bars"));
         if (Has("--amp")) vm.ShowAmpDemo(DemoData.Presets(), 3);
         if (Has("--offer")) vm.ShowOfferDemo();
-        _ = RunAsync(desktop, vm, window, path, scale, relang);
+        if (Has("--timing")) vm.ShowTimingDemo();
+        int tabAt = Array.IndexOf(args, "--tab");
+        if (tabAt >= 0 && tabAt + 1 < args.Length && int.TryParse(args[tabAt + 1], out int tab)) window.Tabs.SelectedIndex = tab;
+        _ = RunAsync(desktop, vm, window, path, scale, relang, Has("--timing"), Has("--tuner"));
         return vm;
     }
 
     private static async Task RunAsync(IClassicDesktopStyleApplicationLifetime desktop, MainViewModel vm, MainWindow window,
-                                       string path, double scale, string? relang)
+                                       string path, double scale, string? relang, bool timing, bool tuner)
     {
         try
         {
@@ -55,6 +61,33 @@ internal static class Snapshots
             vm.Tick();
             Save(window.Picture, path, scale);
             File.WriteAllText(Path.ChangeExtension(path, ".txt"), Report(window, vm));
+
+            if (timing)
+            {
+                // the timing tab with the made-up takes; then the tab that was open
+                int open = window.Tabs.SelectedIndex;
+                window.Tabs.SelectedIndex = 1;
+                await Task.Delay(800);
+                Save(window.Picture, Sibling(path, "timing"), scale);
+                window.Tabs.SelectedIndex = open;
+            }
+            if (tuner)
+            {
+                // the tuner over the tracks with a made-up reading: standard tuning, then chromatic and 7 strings
+                vm.Tuner.ShowDemo();
+                await Task.Delay(900);
+                Save(window.Picture, Sibling(path, "tuner"), scale);
+                int tuning = vm.Tuner.TuningIndex;
+                foreach (var (name, id) in new[] { ("tuner-chromatic", "chromatic"), ("tuner-seven", "sevenString") })
+                {
+                    vm.Tuner.TuningIndex = vm.Tuner.TuningOptions.ToList().FindIndex(o => o.Tuning.Id == id);
+                    vm.Tuner.ShowDemo();
+                    await Task.Delay(700);
+                    Save(window.Picture, Sibling(path, name), scale);
+                }
+                vm.Tuner.TuningIndex = tuning;
+                vm.Tuner.Close();
+            }
 
             if (relang is not null)
             {

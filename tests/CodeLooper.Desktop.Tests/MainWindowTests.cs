@@ -20,6 +20,8 @@ using CodeLooper.Localization;
 using CodeLooper.Looper;
 using CodeLooper.Settings;
 
+using static CodeLooper.Desktop.Tests.TestWindow;
+
 namespace CodeLooper.Desktop.Tests;
 
 /// <summary>The main window drawn without a screen, on fake devices and sandbox settings (nothing is saved).</summary>
@@ -30,69 +32,6 @@ public sealed class MainWindowTests : IDisposable
     public void Dispose() => L.SetLanguage(_language);
 
     public static TheoryData<string> Languages => [.. L.Languages.Select(l => l.Code)];
-
-    /// <summary>The window open on fake devices, the audio started; disposing closes it.</summary>
-    private sealed class Looper : IDisposable
-    {
-        public MainWindow Window { get; }
-        public MainViewModel Vm { get; }
-        public FakePlatform Platform { get; } = new();
-        public FakeDialogs Dialogs { get; } = new();
-
-        public Looper(string language)
-        {
-            L.SetLanguage(language);
-            var settings = AppSettings.Fresh();
-            settings.Language = language;
-            Vm = new MainViewModel(Platform, new AvaloniaUi(), Dialogs, settings);
-            Window = new MainWindow { DataContext = Vm };
-            Window.Show();
-            Vm.Start();
-            Window.UpdateLayout();
-        }
-
-        public FakeAudio Audio => Platform.Audio!;
-
-        /// <summary>The engine runs a few blocks, then the window shows what it did.</summary>
-        public void Run(int blocks = 3)
-        {
-            Audio.Pump(blocks);
-            Dispatcher.UIThread.RunJobs();
-            Vm.Tick();
-            Dispatcher.UIThread.RunJobs();
-            Window.UpdateLayout();
-        }
-
-        public void Press(Key key, PhysicalKey physical, RawInputModifiers modifiers = RawInputModifiers.None, bool release = true)
-        {
-            Window.KeyPress(key, modifiers, physical, null);
-            if (release) Window.KeyRelease(key, modifiers, physical, null);
-            Run();
-        }
-
-        public void Click(Visual visual, Point? at = null)
-        {
-            var point = visual.TranslatePoint(at ?? new Point(visual.Bounds.Width / 2, visual.Bounds.Height / 2), Window)!.Value;
-            Window.MouseDown(point, MouseButton.Left);
-            Window.MouseUp(point, MouseButton.Left);
-            Run();
-        }
-
-        public void Dispose()
-        {
-            Window.Close();
-            Vm.Dispose();
-        }
-    }
-
-    private static T Find<T>(Visual root, string automationId) where T : Avalonia.Controls.Control =>
-        FindAll<T>(root, automationId).Single();
-
-    private static IEnumerable<T> FindAll<T>(Visual root, string automationId) where T : Avalonia.Controls.Control =>
-        root.GetVisualDescendants().OfType<T>().Where(c => AutomationProperties.GetAutomationId(c) == automationId);
-
-    private static Rect InWindow(Window window, Visual visual) =>
-        new(visual.TranslatePoint(default, window) ?? default, visual.Bounds.Size);
 
     /// <summary>A track with a two-second loop of silence, playing.</summary>
     private static void LoadLoop(Looper looper, int track)
@@ -436,22 +375,7 @@ public sealed class MainWindowTests : IDisposable
         looper.Run(5);
 
         Assert.Equal("transport rows: 2, while recording: 2\n", Snapshots.Report(window, vm));
-        var problems = new List<string>();
-        foreach (var text in window.GetVisualDescendants().OfType<TextBlock>())
-        {
-            if (!text.IsEffectivelyVisible || string.IsNullOrEmpty(text.Text) || text.Bounds.Width <= 0) continue;
-            // Avalonia cuts a text at its line unless told not to: the accents of capitals (Ó) rise above it
-            if (text.ClipToBounds) problems.Add($"«{text.Text}» loses what rises above its line");
-            if (text.TextTrimming != TextTrimming.None) continue; // an ellipsis is meant there; the tooltip has it all
-            var whole = Whole(text);
-            if (whole.Width > text.Bounds.Width + 0.5 || whole.Height > text.Bounds.Height + 0.5)
-                problems.Add($"«{text.Text}» needs {whole.Width:0}×{whole.Height:0}, has {text.Bounds.Width:0}×{text.Bounds.Height:0}");
-            // inside its card or group (the CODE panel scrolls instead)
-            var box = text.GetVisualAncestors().TakeWhile(a => a is not ScrollViewer).OfType<Border>()
-                .FirstOrDefault(b => b.Classes.Contains("Card") || b.Classes.Contains("OptionGroup"));
-            if (box is not null && !InWindow(window, box).Inflate(0.5).Contains(InWindow(window, text)))
-                problems.Add($"«{text.Text}» sticks out of its {(box.Classes.Contains("Card") ? "card" : "group")}");
-        }
+        var problems = TextProblems(window, window);
         foreach (var card in FindAll<Border>(window, "Track"))
         {
             var preset = Find<DockPanel>(card, "TrackPreset");
@@ -465,15 +389,6 @@ public sealed class MainWindowTests : IDisposable
         Assert.True(problems.Count == 0, $"{code}:\n" + string.Join("\n", problems.Distinct()));
     }
 
-    /// <summary>
-    /// The size <paramref name="text"/> needs to show all of it, at its width when it wraps: from the text's own layout,
-    /// as it is drawn (a copy out of the window can pick other fallback fonts for ■ or →).
-    /// </summary>
-    private static Size Whole(TextBlock text)
-    {
-        var layout = text.TextLayout;
-        return new Size(layout.Width + text.Padding.Left + text.Padding.Right, layout.Height + text.Padding.Top + text.Padding.Bottom);
-    }
 
     // ------------------------------------------------------------------ pictures
 

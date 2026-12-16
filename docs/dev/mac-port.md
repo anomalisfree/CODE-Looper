@@ -7,8 +7,8 @@ see [Step 2 results](#step-2-results). On Windows the owner's check found the ap
 window does not run on macOS yet: that is step 3, the Avalonia UI; its plan is agreed with the owner, see
 [Step 3 plan](#step-3-plan-the-avalonia-ui). Part 1 of step 3 (the skeleton) is done and the owner checked it on
 the Mac; it waits for the check on Windows (the WPF app moved onto the shared host). Part 2 (the main window's
-core) is built and tested without the amp and waits for the owner's check on the Mac: see
-[Step 3 progress](#step-3-progress).
+core) is committed; part 4 (the tabs at the bottom and the tuner) is built and tested without the amp. Both wait
+for the owner's check on the Mac: see [Step 3 progress](#step-3-progress).
 
 ## Goal
 
@@ -318,8 +318,8 @@ Windows is still to come.
   state and length, Rec/Play, DUB, stop, undo, redo, clear, level, volume, pan, feedback, M/S/REV/SYNC, the track's
   CODE preset with ⤓); the CODE panel (preset number, name, amp and cabinet, the preset list with ◀ ▶, the knobs as
   bars, the effects on and off, delay in loop tempo, track presets); the whole transport; the offer to restore the
-  last loops and the looper's notices. Still missing: the Tuner, Calibrate, Settings and Preset editor buttons with
-  their windows (parts 3 and 5) and the tabs at the bottom (part 4).
+  last loops and the looper's notices. Still missing: the Calibrate, Settings and Preset editor buttons with
+  their windows (parts 3 and 5); the tabs at the bottom and the tuner came in part 4.
 - **View models:** `MainViewModel`, `TrackViewModel`, `PracticeViewModel` and `TextOption` are now whole copies of
   the WPF ones, without WPF: colours are a `Tone` that the theme turns into a brush, and dialogs go through
   `IDialogs` (`ViewModels/Ui.cs`: a message, a yes/no question, save or open a file, show a folder). On the screen
@@ -351,6 +351,39 @@ Windows is still to come.
   card, the transport in two rows also with the hour-long performance text.
 - **Not checked yet:** the window on a real screen (Claude's shell cannot open one), the system's file dialogs,
   Finder and the menu bar, and playing with the amp. The first sound through the amp is with the owner.
+
+**Part 4, the tabs and the tuner** (16 December 2026, built and tested without the amp; not yet run on a screen).
+
+- **The tabs at the bottom**, as in WPF 1.1, with the looper's notice on the right of the tab row:
+  - *Footswitch & MIDI*: the button assignments (Delete or the Mac's delete key removes the selected one; the
+    standard CODE scheme comes back with one button) and a new assignment: action, track, "put the CODE effect
+    back", Assign, then a press on the footswitch. Cancel stops the waiting.
+  - *Timing*: the takes with their spread, and the selected one in detail: summary, lines, legend and the plot of
+    every note (`Controls/TimingPlot.cs`, moved one to one).
+  - *MIDI monitor* with Clear, *Log*, and *Audio*: the stream's state and figures and **Restart audio**, the way
+    back after a lost device (the stream watch of part 2 reports it). Calibrate and Settings come with part 3.
+  - *Keys*: the key list, with the Mac's names: Cmd+Z, Cmd+Y, delete, Shift+delete (`Views/KeyNames.cs`). The line
+    for E is left out until the preset editor exists.
+- **The tuner** over the tracks, as in WPF: the Tuner button in the header, T (not Cmd+T), a footswitch
+  assignment; Escape or ✕ closes it. The note with its octave, string, pitch and cents; the meter with needle and
+  strobe (`Controls/TunerMeter.cs`, moved one to one, driven by the window's frames); flat, sharp, in tune; the
+  strings of the tuning with a tick once tuned; the tuning list, A4 from 410 to 470 Hz (a double click goes back to
+  440) and C D E or Do Re Mi. `TunerViewModel` is a copy of the WPF one with a `Tone` (new: `Text`) for each colour.
+  It only reads the input the looper keeps anyway; the loops play on, the amp is not touched.
+- **Layout:** the track list of a new assignment widens to its text: at 150 pixels "Traccia selezionata" and
+  "Выбранная дорожка" were cut (the tests found it).
+- **Pictures:** `--timing` (made-up takes, a picture of the timing tab), `--tuner` (the tuner with a made-up
+  reading in standard tuning, chromatic and seven strings), `--tab N` (a tab open in the main picture).
+- **Tests** (31 more, 67 in all; the helpers moved to `TestWindow.cs`, and the fake audio can feed a made-up
+  input): Restart audio after a lost device gives a running stream and the looper records again; removing an
+  assignment with delete leaves the tracks alone, the standard scheme comes back; learning starts and is cancelled;
+  the timing list, its detail and plot follow the selection; the MIDI monitor clears, the log shows; the keys tab
+  names Cmd on the Mac; T, Escape, the button and Cmd+T for the tuner; a made-up A string 10 cents flat through the
+  input reads as A2, string 5, about −10 ¢, flat, with the A string marked; the strings' marks; and in all 11
+  languages every tab (with takes) and the tuner in three tunings: no text cut, nothing out of its card, the tab
+  headers in one row.
+- **Not checked yet:** a real screen, a real footswitch learning an assignment, a real guitar on the tuner, and a
+  real lost device brought back with Restart audio (the cable test is with the owner).
 
 ### Garbage collection pauses on the audio thread
 
