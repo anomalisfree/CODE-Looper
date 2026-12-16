@@ -4,7 +4,10 @@ Status (16 December 2026): **step 1 is done**: the CODE works with a Mac over on
 [Step 1 results](#step-1-results). **Step 2 is done on the Mac**: Core is a portable `net9.0` library, the Windows
 audio and MIDI moved unchanged into their own project, and a Mac back end ran the real looper with the amp, silently;
 see [Step 2 results](#step-2-results). On Windows the owner's check found the app unchanged from 1.1. The app's
-window does not run on macOS yet: that is step 3.
+window does not run on macOS yet: that is step 3, the Avalonia UI; its plan is agreed with the owner, see
+[Step 3 plan](#step-3-plan-the-avalonia-ui). Part 1 of step 3 (the skeleton) is done and the owner checked it on
+the Mac; it waits for the check on Windows (the WPF app moved onto the shared host): see
+[Step 3 progress](#step-3-progress).
 
 ## Goal
 
@@ -23,20 +26,23 @@ Session, Settings, Localization) that use no Windows API. What is not:
 | Audio in/out (WASAPI, shared or exclusive, event-driven threads) | `Core/Audio/WasapiDuplex.cs`, `AudioDevices.cs`, `NativeAudio.cs` (MMCSS via avrt.dll, QPC clock), `InputConverter.cs` | CoreAudio: PortAudio (see below) or direct AUHAL P/Invoke |
 | MIDI ports (winmm via NAudio.Midi) | `Core/Midi/MidiPorts.cs` | CoreMIDI: DryWetMIDI, or direct P/Invoke |
 | WAV files | `NAudio.Wave` in `Session/SessionStore.cs`, `PerformanceRecorder.cs`, `App/Services/SmartLoop.cs` | NAudio.Core's WAV reader/writer is portable; or a small own writer |
-| UI (WPF) | `App/*.xaml` (~2,100 lines with code-behind), `Themes/Dark.xaml`, `Controls/*` (custom-drawn rings, tuner needle and strobe), `Diagnostics/*` (snapshots, guide pictures) | Avalonia 11 (XAML + the same MVVM; builds for macOS from any OS) |
+| UI (WPF) | `App/*.xaml` (~2,100 lines with code-behind), `Themes/Dark.xaml`, `Controls/*` (custom-drawn rings, tuner needle and strobe), `Diagnostics/*` (snapshots, guide pictures) | Avalonia 12 (XAML + the same MVVM; builds for macOS from any OS) |
 | WPF types in view models | `System.Windows`, `Media`, `Threading`, `Data` in 5 view models; `Microsoft.Win32` file dialogs in `MainViewModel`, `PresetEditorWindow` | Avalonia dispatcher, brushes, storage provider |
 
 Before step 2 all projects targeted `net9.0-windows`, and Core referenced NAudio.Wasapi.
 
-## Project layout (after step 2)
+## Project layout (after step 2, with step 3 part 1)
 
 | Project | Target | What |
 |---|---|---|
 | `src/CodeLooper.Core` | `net9.0` | the looper, analysis, CODE protocol, session, settings, texts; the driver interfaces `IAudioDuplex` (`Audio/AudioDuplex.cs`) and `IMidiPorts` / `IMidiInput` / `IMidiOutput` (`Midi/MidiPortTypes.cs`); NAudio.Core only, for WAV files and sample formats |
 | `src/CodeLooper.Platform.Windows` | `net9.0-windows` | `WasapiDuplex`, `AudioDevices`, MMCSS and QPC (`NativeAudio.cs`), WinMM MIDI (`MidiPorts.cs`, plus `WindowsMidiPorts`) through NAudio.Wasapi / NAudio.Midi |
 | `src/CodeLooper.Platform.Mac` | `net9.0` | `PortAudioDuplex`, `MacAudioDevices`, `MacMidiPorts` through libportaudio and DryWetMIDI |
-| `src/CodeLooper.App` | `net9.0-windows` (WPF) | the Windows app, on `CodeLooper.Platform.Windows` |
+| `src/CodeLooper.Host` | `net9.0` | (step 3) `LooperHost`, `SmartLoop`, `TakeWatcher`, `PresetBackup`, namespace `CodeLooper.Services`; the devices come from an `IPlatform` (`Core/Platform.cs`): `WindowsPlatform` in Platform.Windows, `MacPlatform` in Platform.Mac |
+| `src/CodeLooper.App` | `net9.0-windows` (WPF) | the Windows app, on `CodeLooper.Host` with `WindowsPlatform` |
+| `src/CodeLooper.Desktop` | `net9.0` (`net9.0-windows` when built on Windows) | (step 3) the Avalonia app, on `CodeLooper.Host` with the platform it is built for |
 | `tests/CodeLooper.Tests` | `net9.0` | runs on both systems; `MacBackEndTests` covers the Mac parts that need no device |
+| `tests/CodeLooper.Desktop.Tests` | `net9.0` (as Desktop) | (step 3) the Avalonia window without a screen (Avalonia.Headless, drawn by Skia) on fake devices; xunit v3, which Avalonia.Headless.XUnit needs |
 | `tools/CodeProbe` | `net9.0-windows` | the Windows diagnostics |
 | `tools/mac-probe` | `net9.0` | the step 1 check, standalone (links a few Core files) |
 | `tools/mac-looper-check` | `net9.0` | a silent check of the looper with the amp on a Mac (below) |
@@ -45,7 +51,7 @@ Before step 2 all projects targeted `net9.0-windows`, and Core referenced NAudio
 Both platform projects are in `CodeLooper.sln`; on a Mac the Windows ones build with
 `-p:EnableWindowsTargeting=true` (they cannot run there).
 
-## Proposed approach (steps 1 and 2 agreed with the owner and done; 3 and 4 not yet agreed in detail)
+## Approach (steps 1 to 3 agreed with the owner, 1 and 2 done; 4 not yet agreed in detail)
 
 1. **Check the amp on a Mac first** with `tools/mac-probe` (below). Forum reports about the CODE on macOS are mixed:
    some see it as a USB audio interface and record, others see it but get no sound. Done: it works, see
@@ -56,6 +62,7 @@ Both platform projects are in `CodeLooper.sln`; on a Mac the Windows ones build 
    Windows one), and CoreAudio's I/O thread is already real-time, so the Mac needs no MMCSS counterpart.
 3. One Avalonia UI for both systems (otherwise every feature is built twice). Windows switches to it only after it
    passes the existing snapshot/layout checks and the owner's test; until then the WPF app stays the Windows release.
+   Agreed in detail: see [Step 3 plan](#step-3-plan-the-avalonia-ui).
 4. macOS app bundle: `Info.plist` with `NSMicrophoneUsageDescription` (needed for any audio input, also USB),
    ad-hoc signing (Apple Silicon runs only signed code). Without a paid Apple Developer ID, users allow the first
    start in System Settings → Privacy & Security; notarization would need one.
@@ -186,7 +193,148 @@ dotnet run -c Release --project tools/mac-looper-check -- [seconds] [--buffer-ms
 **Open for later steps:** managed code on the real-time thread (a garbage collection pause longer than the buffer
 would be a dropout; the Mac's default buffer is for the owner to choose); what happens when the CODE is unplugged
 while running (not tried); PortAudio reads the device list once per `Pa_Initialize`; no sound through the amp yet
-(calibration, hearing a loop): that needs the owner.
+(calibration, hearing a loop): that needs the owner. The owner's decisions on these are in the
+[Step 3 plan](#step-3-plan-the-avalonia-ui).
+
+## Step 3 plan: the Avalonia UI
+
+Agreed with the owner on 16 December 2026. Avalonia 12 (12.2.2 is the current release); the WPF app is about
+8,000 lines: 4 windows, 5 custom-drawn controls, the dark theme, 5 view models, the snapshot and guide-picture runs.
+
+**Projects.** One UI for Windows and the Mac from the start; the Mac runs it first, Windows keeps the WPF app until
+the switch.
+
+| Project | Target | What |
+|---|---|---|
+| `src/CodeLooper.Host` (new) | `net9.0` | `LooperHost`, `SmartLoop`, `TakeWatcher`, `PresetBackup`, moved from the WPF app; the audio stream, device lists and MIDI ports come from a small platform interface |
+| `src/CodeLooper.Desktop` (new) | `net9.0`, Avalonia | the windows, the custom-drawn controls, the theme and the view models; builds for macOS and Windows |
+| `src/CodeLooper.App` | `net9.0-windows`, WPF | the Windows release until the switch, moved onto `CodeLooper.Host` |
+
+Moving the host is the only change step 3 makes to the WPF app, and a mechanical one like step 2 (`LooperHost` gets
+its `IAudioDuplex` from the platform instead of creating `WasapiDuplex`); the Windows check of step 2 is repeated
+after it.
+
+**View models.** The WPF ones are frozen (bug fixes only). `Desktop` gets copies that do not depend on any UI
+framework: a state ("recording", "playing", "overdub", "dimmed") instead of a brush, the theme picks the colour; a
+small UI-thread and timer interface instead of `Dispatcher`; one dialog service for messages, questions, opening and
+saving files and showing a folder (Finder on the Mac; dialogs of our own, in the dark theme); plain `bool` instead
+of `Visibility`. The two copies live only until the switch: then the WPF project is deleted. (The alternative,
+reworking the shared view models and plugging them into WPF too, was turned down: every change would also have to
+be checked in WPF, which is deleted anyway.)
+
+**Custom-drawn controls** (`LoopRing`, `TunerMeter`, `Knob`, `TimingPlot`, `BeatIndicator`): Avalonia draws almost
+the same way (`Render(DrawingContext)`, `Pen`, `StreamGeometry`, `FormattedText`), so they move one to one:
+`DependencyProperty` becomes a `StyledProperty` that re-renders, the per-frame updates of the tuner and the play
+heads (`CompositionTarget.Rendering`) use Avalonia's `RequestAnimationFrame`. The drawing maths is not changed; each
+control is compared with the WPF one in a snapshot of the same state.
+
+**Order.** Each part ends with the owner's check and a commit on their word.
+
+1. Skeleton: the app starts on the Mac; the theme (`Dark.xaml` into Avalonia styles, which have no triggers); the
+   `{l:T …}` texts; the shared `Host`, with the Windows check repeated; the snapshot runs.
+2. Main window, core: tracks with rings, transport, amp panel, status line, keys (Cmd instead of Ctrl on the Mac,
+   the app menu). Then the looper can be played on the Mac; the first try with sound through the amp is with the
+   owner.
+3. Settings and calibration: devices from `MacAudioDevices`, the buffer; there is no exclusive mode on the Mac.
+   Calibration sends clicks through the amp: only with the owner.
+4. Main window, tabs: footswitch and MIDI with button assignments, timing, MIDI monitor, audio, log, keys, tuner.
+5. Preset editor, last: the only path that writes to the amp. The Store logic (backup of all 100 slots, read-back)
+   moves as it is; only the owner presses Store.
+6. Developer runs: `--snapshot`, `--snapshot-editor`, `--guide`.
+
+**Checks.** The 213 tests stay; the UI-free view models can be tested too. Avalonia.Headless opens the windows with
+the demo data (`DemoData`) inside `dotnet test`, on both systems, and runs the `LayoutChecks` checks in all 11
+languages: no clipped text, the transport row does not jump, elements found by `AutomationId`. The `--snapshot …`
+flags stay; the new UI is compared by pixels, with a tolerance, with reference pictures of its own. It cannot match
+WPF 1.1 pixel for pixel (text is drawn differently): side-by-side pictures are for the owner's eye. With the amp the
+owner checks each window; sound through the amp only on their yes.
+
+**The Windows switch.** 1.1 is tagged `v1.1.0`; a Windows fix needed before the switch goes on a branch from that
+tag, untouched by step 3. Until the switch the new UI builds for Windows beside WPF as a trial build, on the same
+WASAPI back end as 1.1. Windows switches when all 1.1 features are there, the layout checks pass in 11 languages,
+1.1's settings file is read unchanged from the same folder, exclusive mode works, latencies and dropouts are no
+worse, and the owner has tried it with the amp on Windows. The first release for both systems is 2.0; the WPF
+project is deleted after it.
+
+**Mac details.** The settings go to `~/Library/Application Support/CodeLooper` (where .NET puts `ApplicationData`
+on macOS). Segoe UI and Cascadia Mono are not on the Mac: the system font there, and Cascadia Mono (SIL Open Font
+License) bundled with the app.
+
+**The step 2 open points, decided by the owner:**
+
+- Default buffer on the Mac: 20 ms, as on Windows; smaller buffers in the settings. Final after a long run.
+- The CODE unplugged while running: as on Windows. Watch that the stream keeps calling back; when it stops, show the
+  error and wait for the player's restart. No automatic reconnect for now. To test it the owner pulls the cable
+  during a silent run (safe for the amp).
+- Garbage collection pauses on the real-time thread: measure first (30 minutes silent with memory pressure at 20,
+  10 and 3 ms, counting dropouts), decide after the figures. See [GC pauses](#garbage-collection-pauses-on-the-audio-thread).
+
+## Step 3 progress
+
+**Part 1, the skeleton** (16 December 2026). The owner ran it on the Mac with the CODE: the window as described
+below, the status of the audio and the amp, the language list switches the texts and the next start keeps the
+choice; the journal shows the CODE opened for recording and playback (48 kHz, 20 ms) and no errors. The check on
+Windows is still to come.
+
+- **The shared host.** `LooperHost` and its helpers moved unchanged from the WPF app into `src/CodeLooper.Host`
+  (namespace `CodeLooper.Services`). The only differences: the host takes an `IPlatform` and asks it for the audio
+  stream (`OpenAudio`, on Windows `new WasapiDuplex(options)` as before) and the MIDI ports (on Windows
+  `WindowsMidiPorts`, as before, also for the extra MIDI input); `LooperHost.Audio` is an `IAudioDuplex`. In the WPF
+  app only the `using` lines changed and `new LooperHost(new WindowsPlatform(), sandbox)`. To check on Windows: the
+  same as for step 2 (build, tests, snapshots, a try with the amp).
+- **The Avalonia app** (`src/CodeLooper.Desktop`, Avalonia 12.2.2 with its Fluent theme set to the WPF colours):
+  so far the header of the main window: the title, the language list (texts in all 11 languages through
+  `{l:T key}`, as in WPF) and the status of the audio and the amp, with the same texts and logic as the WPF window
+  (`ViewModels/MainViewModel.cs` is the UI-free copy, growing part by part; `StatusLevel` instead of brushes,
+  `IUiThread` instead of the dispatcher, the theme's `StateBrushes` pick the colours). The theme
+  (`Themes/Palette.axaml`, `Themes/Dark.axaml`) has the window, texts, cards, buttons, combo boxes and tooltips;
+  WPF's keyed styles are classes there (`Classes="Muted"`). The other controls follow with the windows that use them.
+  Run on the Mac: `dotnet run --project src/CodeLooper.Desktop`. Like the WPF app it opens the CODE for audio and
+  reads the amp; the footswitch already works through the host (a recorded loop plays through the amp), but there
+  is nothing else on the window yet.
+- **Pictures** (`Diagnostics/Snapshots.cs`): `dotnet run --project src/CodeLooper.Desktop -- --snapshot shots/en.png
+  [--lang en] [--scale 2]`, a silent sandbox run as in WPF (system default devices, the amp left alone, nothing
+  saved). It draws with Skia without a screen (Avalonia.Headless), so it also works where no window can be opened:
+  Claude's shell on the Mac cannot reach the screen (Avalonia stops with "not able to start the RenderTimer",
+  -6661).
+- **Tests** (`tests/CodeLooper.Desktop.Tests`, 14): the status of fake devices (and amber after a dropout), the
+  texts following a language change (`{l:T}` bindings and the view model's texts), the header fitting in all 11
+  languages (no text cut, the status clear of the language list), pictures on the theme's background at the asked
+  scale.
+- **Avalonia's build statistics.** Avalonia's build task sends statistics about each build (project name, versions,
+  settings) to AvaloniaUI. `Directory.Build.targets` replaces that target with an empty one, so building CODE Looper
+  sends nothing; checked with `dotnet msbuild -pp` (our empty target comes after the package's).
+- **Fonts.** The monospaced texts use Cascadia Mono where it is installed, else Menlo (always on a Mac). Bundling
+  Cascadia Mono (SIL Open Font License, from Microsoft's GitHub releases) needs the owner's go-ahead to download it.
+- A pitfall: inside `CodeLooper.*` namespaces the Core namespace `CodeLooper.Control` hides Avalonia's `Control`
+  type; write `Avalonia.Controls.Control`.
+
+### Garbage collection pauses on the audio thread
+
+On the Mac the looper runs inside CoreAudio's I/O callback: while the .NET garbage collector has the threads stopped,
+a callback that is in managed code, or enters it, waits. If the wait is longer than the time left before the
+converter needs the buffer, CoreAudio skips a cycle: a dropout.
+
+`tools/mac-looper-check` measures it (the real engine and amp, silent, as above):
+`--gc-load MB/s` allocates on another thread (short-lived texts and lists at that rate; a long-lived graph of
+200,000 objects of which `--gc-churn` per second are replaced, 200 by default; mid-sized buffers; now and then a
+large array), and the driver reports per callback (`PortAudioDuplex.TakeCallbackTimes`) the longest gap between
+callbacks, the longest callback, the longest wait between CoreAudio's call and the first managed line, the shortest
+time left before the output is due, and **jumps in the output timestamps**. Every collector pause comes from the
+runtime's own events.
+
+Found while building it:
+
+- **PortAudio's flags miss the dropouts on the Mac.** With heavy load the output time jumped by a whole buffer (a
+  skipped cycle) while PortAudio raised no underflow flag. The timestamp jumps catch them; the driver should count
+  them as dropouts in its `Stats` (not done yet: it changes what the status line shows on the Mac).
+- **The first recording takes 8 ms on the audio thread** (the first callback after record starts, and the one that
+  closes the loop): code compiled on first use. Harmless at 20 ms, a likely click at 3 ms; ReadyToRun or a warm-up
+  at start would remove it.
+- Heavy load (125 MB/s, a quarter of the long-lived graph replaced every second) gives pauses of 20–46 ms and
+  dropouts even at 20 ms. App-like load (5–20 MB/s, 200 objects/s) gives pauses of 2–4 ms, rarely up to 13 ms.
+
+The 30-minute runs (20 MB/s, 200 objects/s, at 20, 10 and 3 ms) are running; results below when done.
 
 ## Setting up the Mac
 

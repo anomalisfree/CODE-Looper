@@ -1,0 +1,6 @@
+<Project>
+  <!-- Avalonia's build task (Avalonia.BuildServices, AvaloniaStatsTask) sends statistics about each build of an
+       Avalonia project (project name, versions, build settings) to AvaloniaUI. CODE Looper's builds send nothing:
+       the target that runs it is replaced here with an empty one (this file is imported after the packages' own). -->
+  <Target Name="AvaloniaStats" />
+</Project>

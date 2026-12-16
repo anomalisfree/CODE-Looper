@@ -37,6 +37,10 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
     private double _emaOut = double.NaN;
     private long _startTicks;
     private long _underruns, _overruns;
+    private long _lastCallbackStart, _longestGap, _longestCallback, _longestEntryDelay, _shortestSlack = long.MaxValue;
+    private long _callbacks, _timeJumps;
+    private double _lastDacTime;
+    private int _lastFrames;
     private volatile int _extraInputFrames;
     private int _failed;
 
@@ -119,6 +123,33 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
     /// <summary>PortAudio's figures for the open stream (seconds): what the system reports, not a measurement.</summary>
     public (double Input, double Output) StreamLatency => (_streamInLatency, _streamOutLatency);
 
+    /// <summary>How the audio thread kept its deadlines since the last call (see <see cref="TakeCallbackTimes"/>).</summary>
+    /// <param name="Gap">The longest time between the starts of two callbacks.</param>
+    /// <param name="Callback">The longest callback, from its first line to its last.</param>
+    /// <param name="EntryDelay">The longest wait between CoreAudio's call and the first line of managed code (a garbage
+    /// collection in progress holds the thread there).</param>
+    /// <param name="Slack">The shortest time left, when a callback was done, before its first output sample was due at
+    /// the converter.</param>
+    /// <param name="Count">Callbacks so far.</param>
+    /// <param name="TimeJumps">Callbacks so far whose output time did not follow on from the one before: CoreAudio
+    /// skipped a cycle, a dropout even when PortAudio raises no flag.</param>
+    public readonly record struct CallbackTimes(TimeSpan Gap, TimeSpan Callback, TimeSpan EntryDelay, TimeSpan Slack, long Count, long TimeJumps);
+
+    /// <summary>
+    /// How close the audio thread came to its deadlines since the last call (then the longest and shortest figures start
+    /// again). A garbage collection pause that holds the thread shows here.
+    /// </summary>
+    public CallbackTimes TakeCallbackTimes()
+    {
+        long gap = Interlocked.Exchange(ref _longestGap, 0);
+        long callback = Interlocked.Exchange(ref _longestCallback, 0);
+        long entry = Interlocked.Exchange(ref _longestEntryDelay, 0);
+        long slack = Interlocked.Exchange(ref _shortestSlack, long.MaxValue);
+        static TimeSpan Span(long ticks) => Stopwatch.GetElapsedTime(0, ticks);
+        return new(Span(gap), Span(callback), Span(entry), slack == long.MaxValue ? TimeSpan.Zero : Span(slack),
+                   Interlocked.Read(ref _callbacks), Interlocked.Read(ref _timeJumps));
+    }
+
     /// <summary>The buffer length in frames, from <see cref="AudioOptions.BufferMs"/>.</summary>
     public static int FramesFor(int bufferMs, int sampleRate) => Math.Clamp((int)Math.Round(bufferMs * sampleRate / 1000.0), 32, 8192);
 
@@ -131,6 +162,8 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
             throw new InvalidOperationException($"Engine runs at {engine.SampleRate} Hz, device at {SampleRate} Hz.");
         _engine = engine;
         _startTicks = Stopwatch.GetTimestamp();
+        _lastCallbackStart = 0;
+        _lastDacTime = 0;
         _failed = 0;
         _running = true;
         int err = Pa.Pa_StartStream(_stream);
@@ -173,6 +206,25 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
 
     private void Process(float* input, float* output, int frames, Pa.CallbackTimeInfo* time, nuint status)
     {
+        long start = Stopwatch.GetTimestamp();
+        if (_lastCallbackStart != 0 && start - _lastCallbackStart > Volatile.Read(ref _longestGap))
+            Volatile.Write(ref _longestGap, start - _lastCallbackStart);
+        _lastCallbackStart = start;
+        // PortAudio's times on the Mac are the host clock in seconds, the clock Stopwatch reads
+        bool timed = time != null && time->CurrentTime > 0 && time->OutputBufferDacTime > 0;
+        if (timed)
+        {
+            long entry = start - (long)(time->CurrentTime * Stopwatch.Frequency);
+            if (entry > Volatile.Read(ref _longestEntryDelay)) Volatile.Write(ref _longestEntryDelay, entry);
+            if (_lastDacTime > 0)
+            {
+                double step = time->OutputBufferDacTime - _lastDacTime, expected = _lastFrames / (double)SampleRate;
+                if (Math.Abs(step - expected) > expected / 2) Interlocked.Increment(ref _timeJumps);
+            }
+            _lastDacTime = time->OutputBufferDacTime;
+            _lastFrames = frames;
+        }
+
         if ((status & (Pa.InputUnderflow | Pa.OutputUnderflow)) != 0) Interlocked.Increment(ref _underruns);
         if ((status & (Pa.InputOverflow | Pa.OutputOverflow)) != 0) Interlocked.Increment(ref _overruns);
 
@@ -197,6 +249,15 @@ public sealed unsafe class PortAudioDuplex : IAudioDuplex
             engine.Process(mono, stereo);
         }
         WriteOutput(stereo, output, frames);
+
+        long end = Stopwatch.GetTimestamp();
+        if (end - start > Volatile.Read(ref _longestCallback)) Volatile.Write(ref _longestCallback, end - start);
+        if (timed)
+        {
+            long slack = (long)(time->OutputBufferDacTime * Stopwatch.Frequency) - end;
+            if (slack < Volatile.Read(ref _shortestSlack)) Volatile.Write(ref _shortestSlack, slack);
+        }
+        Interlocked.Increment(ref _callbacks);
     }
 
     private void ReadInput(float* input, Span<float> mono)

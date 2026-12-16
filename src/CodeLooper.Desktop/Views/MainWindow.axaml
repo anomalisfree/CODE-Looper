@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CodeLooper.Desktop.ViewModels"
+        xmlns:l="using:CodeLooper.Desktop.Localization"
+        xmlns:t="using:CodeLooper.Desktop.Themes"
+        x:Class="CodeLooper.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="CODE Looper" Width="1440" Height="920" MinWidth="1080" MinHeight="720"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- The WPF window (CodeLooper.App/MainWindow.xaml) moves over part by part; so far the header. -->
+    <Grid Margin="14" RowDefinitions="Auto,*">
+
+        <!-- ================================================================ header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="CODE" FontSize="24" FontWeight="Black" Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Text=" LOOPER" FontSize="24" FontWeight="Light" />
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox AutomationProperties.AutomationId="Language" ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}"
+                          Width="118" ToolTip.Tip="{l:T main.languageTip}" />
+            </StackPanel>
+
+            <DockPanel VerticalAlignment="Center" Margin="28,0,12,0">
+                <StackPanel AutomationProperties.AutomationId="Status" VerticalAlignment="Center">
+                    <DockPanel ToolTip.Tip="{Binding AudioDetails}">
+                        <Ellipse Width="8" Height="8" Fill="{Binding AudioLevel, Converter={x:Static t:StateBrushes.Status}}" Margin="0,0,7,0" />
+                        <TextBlock Text="{Binding AudioStatus}" Classes="Muted" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <DockPanel Margin="0,3,0,0" ToolTip.Tip="{Binding AmpStatus}">
+                        <Ellipse Width="8" Height="8" Fill="{Binding AmpLevel, Converter={x:Static t:StateBrushes.Status}}" Margin="0,0,7,0" />
+                        <TextBlock Text="{Binding AmpStatus}" Classes="Muted" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                </StackPanel>
+            </DockPanel>
+        </DockPanel>
+    </Grid>
+</Window>

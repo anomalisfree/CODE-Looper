@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the looper app does apart from its window: the engine and the amp, footswitch and MIDI actions, smart
+       loop, the journal, preset backups. Shared by the Windows (WPF) app and the Avalonia app; the devices come
+       from an IPlatform (CodeLooper.Platform.Windows or CodeLooper.Platform.Mac). -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CodeLooper.Services</RootNamespace>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CodeLooper.Core\CodeLooper.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the WPF app's assembly is named CodeLooper -->
+    <InternalsVisibleTo Include="CodeLooper" />
+    <InternalsVisibleTo Include="CodeLooper.Desktop" />
+    <InternalsVisibleTo Include="CodeLooper.Tests" />
+  </ItemGroup>
+
+</Project>

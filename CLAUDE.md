@@ -3,7 +3,8 @@
 A multitrack looper for the Marshall CODE amps (USB audio + MIDI, PEDL-91009 footswitch). C# / .NET 9.
 Today the app is Windows-only (WPF, NAudio WASAPI and MIDI); a macOS port is under way: see
 [docs/dev/mac-port.md](docs/dev/mac-port.md). `CodeLooper.Core` is portable; audio and MIDI devices are in
-`CodeLooper.Platform.Windows` and `CodeLooper.Platform.Mac`.
+`CodeLooper.Platform.Windows` and `CodeLooper.Platform.Mac`; `CodeLooper.Host` (the looper app without its window)
+is shared by the WPF app and the Avalonia app `CodeLooper.Desktop`, which is being built (step 3).
 
 ## Working with the owner
 
@@ -42,6 +43,11 @@ macOS (the Windows projects compile there but cannot run; the tests run in full)
 ```
 dotnet build CodeLooper.sln -p:EnableWindowsTargeting=true -p:EnforceCodeStyleInBuild=true
 dotnet test tests/CodeLooper.Tests -c Release
+dotnet test tests/CodeLooper.Desktop.Tests
 ```
 
 In Debug on a slower Mac the 80-second case of `LoopFinderSpeedTests` can miss its time limit.
+
+The Avalonia app: `dotnet run --project src/CodeLooper.Desktop`; silent pictures without a screen:
+`dotnet run --project src/CodeLooper.Desktop -- --snapshot shots/en.png --lang en`. Avalonia's build would send
+build statistics to AvaloniaUI; `Directory.Build.targets` turns that off: keep it.

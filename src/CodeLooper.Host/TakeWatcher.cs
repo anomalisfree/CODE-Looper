@@ -1,7 +1,7 @@
 using CodeLooper.Analysis;
 using CodeLooper.Looper;
 
-namespace CodeLooper.App.Services;
+namespace CodeLooper.Services;
 
 /// <summary>A take and how evenly it was played.</summary>
 public sealed record TimingEntry(FinishedTake Take, TimingReport Report, DateTime When, int SampleRate);

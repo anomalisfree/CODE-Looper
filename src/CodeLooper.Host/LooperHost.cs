@@ -9,17 +9,18 @@ using CodeLooper.Midi;
 using CodeLooper.Session;
 using CodeLooper.Settings;
 
-namespace CodeLooper.App.Services;
+namespace CodeLooper.Services;
 
 /// <summary>
-/// Owns the audio engine, the WASAPI driver and the CODE connection, and turns footswitch / MIDI /
-/// keyboard input into looper actions. MIDI is handled on the driver thread so commands keep their
+/// Owns the audio engine, the audio driver and the CODE connection, and turns footswitch / MIDI /
+/// keyboard input into looper actions. The devices come from the <see cref="IPlatform"/> the app passes in. MIDI is handled on the driver thread so commands keep their
 /// exact timing; UI notifications are raised through the events below (any thread).
 /// </summary>
 public sealed class LooperHost : IDisposable
 {
     private readonly object _learnLock = new();
-    private MidiInputPort? _extraMidi;
+    private readonly IPlatform _platform;
+    private IMidiInput? _extraMidi;
     private (LooperAction action, int track, bool revert)? _learn;
     private int _selected;
     private readonly SmartLoop _smart;
@@ -28,8 +29,10 @@ public sealed class LooperHost : IDisposable
     /// Settings to run with instead of the saved ones (developer pictures and checks): nothing is saved, no journal
     /// is kept and the amp is left alone.
     /// </param>
-    public LooperHost(AppSettings? sandbox = null)
+    public LooperHost(IPlatform platform, AppSettings? sandbox = null)
     {
+        _platform = platform;
+        Amp = new CodeAmp(platform.Midi);
         _smart = new SmartLoop(this);
         Takes = new TakeWatcher(this);
         Settings = sandbox ?? AppSettings.Load();
@@ -51,8 +54,8 @@ public sealed class LooperHost : IDisposable
     /// <summary>Output muted regardless of settings (developer snapshot runs).</summary>
     public bool Silent { get; set; }
     public LooperEngine? Engine { get; private set; }
-    public WasapiDuplex? Audio { get; private set; }
-    public CodeAmp Amp { get; } = new(new WindowsMidiPorts());
+    public IAudioDuplex? Audio { get; private set; }
+    public CodeAmp Amp { get; }
     public string? AudioError { get; private set; }
 
     public int SelectedTrack
@@ -134,7 +137,7 @@ public sealed class LooperHost : IDisposable
         AudioError = null;
         try
         {
-            var audio = new WasapiDuplex(new AudioOptions
+            var audio = _platform.OpenAudio(new AudioOptions
             {
                 CaptureDeviceId = Settings.CaptureDeviceId,
                 RenderDeviceId = Settings.RenderDeviceId,
@@ -255,11 +258,11 @@ public sealed class LooperHost : IDisposable
         _extraMidi = null;
         var name = Settings.ExtraMidiInput;
         if (string.IsNullOrWhiteSpace(name)) return;
-        int idx = MidiDevices.Find(MidiDevices.Inputs(), name);
+        int idx = MidiNames.Find(_platform.Midi.Inputs(), name);
         if (idx < 0) { Log?.Invoke(L.F("log.midiNotFound", name)); return; }
         try
         {
-            _extraMidi = new MidiInputPort(idx);
+            _extraMidi = _platform.Midi.OpenInput(idx);
             _extraMidi.MessageReceived += m => OnMidi(m, fromAmp: false, echo: false);
             Log?.Invoke(L.F("log.midiConnected", _extraMidi.Name));
         }

@@ -2,7 +2,7 @@ using System.IO;
 using CodeLooper.Marshall;
 using CodeLooper.Settings;
 
-namespace CodeLooper.App.Services;
+namespace CodeLooper.Services;
 
 /// <summary>
 /// Backups before anything is written into the amp: on the first store of a run, all 100 slots as they were

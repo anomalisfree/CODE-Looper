@@ -4,7 +4,7 @@ using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using CodeLooper.Analysis;
-using CodeLooper.App.Services;
+using CodeLooper.Services;
 using CodeLooper.Localization;
 
 namespace CodeLooper.App.ViewModels;

@@ -7,7 +7,7 @@ using CodeLooper.Localization;
 using CodeLooper.Looper;
 using NAudio.Wave;
 
-namespace CodeLooper.App.Services;
+namespace CodeLooper.Services;
 
 /// <summary>What the track does once the smart loop is cut.</summary>
 public enum SmartNext { Play, Dub, Stop }
