@@ -3,8 +3,8 @@
 Status (16 December 2026): **step 1 is done**: the CODE works with a Mac over one USB cable, see
 [Step 1 results](#step-1-results). **Step 2 is done on the Mac**: Core is a portable `net9.0` library, the Windows
 audio and MIDI moved unchanged into their own project, and a Mac back end ran the real looper with the amp, silently;
-see [Step 2 results](#step-2-results). It waits for the owner's check on Windows. The app's window does not run on
-macOS yet: that is step 3.
+see [Step 2 results](#step-2-results). On Windows the owner's check found the app unchanged from 1.1. The app's
+window does not run on macOS yet: that is step 3.
 
 ## Goal
 
@@ -137,7 +137,20 @@ with `git mv`. The only edits: `AudioOptions`, `AudioStats` and `AudioDeviceInfo
 `MidiDevices.Find` calls the same code in Core (`MidiNames.Find`); `CodeAmp` gets the ports in its constructor
 (`new CodeAmp(new WindowsMidiPorts())` in `LooperHost` and `CodeProbe`) and `FindDevice` is no longer static. The
 whole solution builds on the Mac with `-p:EnableWindowsTargeting=true -p:EnforceCodeStyleInBuild=true`, no warnings.
-**Not run on Windows yet**: the owner's check there is `dotnet build`, `dotnet test` and a short try with the amp.
+**Checked on Windows** (16 December 2026, Windows 11, the CODE 50 on USB with the footswitch):
+
+- `dotnet build CodeLooper.sln -p:EnforceCodeStyleInBuild=true`: no errors, no warnings. `dotnet test`: 213 of 213
+  passed (Debug, 1 min 58 s).
+- The silent snapshots (`--snapshot --demo --tuner`) match those of the 1.1 release: 0.01–0.04 % of the pixels
+  differ, all in the latency figures of the status line and the play heads of the loop rings.
+- `CodeProbe devices` lists MIDI `CODE` in and out and the WASAPI devices `Cyfrowy interfejs audio (CODE)` (1 channel)
+  and `Głośniki (CODE)` (2 channels), 48 kHz. `CodeProbe status` read the live settings through `WindowsMidiPorts`
+  (only the read request was sent).
+- The app (Release) opened the CODE for recording and playback (48 kHz, shared mode, 20 ms buffer) and read the live
+  settings and all 100 presets. The owner then tried it with the amp and found nothing different from 1.1. The logs
+  show two tracks recorded and looped, the footswitch (CC 75 record/play, CC 103 next track), the amp switched to
+  each track's preset, stop all and play all; no errors. Each track change reads the live settings twice, about
+  70 ms apart, exactly as in a 1.1 session.
 
 **The Mac driver** (`PortAudioDuplex`): one PortAudio duplex stream, float samples; the stream's callback runs on
 CoreAudio's real-time I/O thread and calls `LooperEngine.Process` directly. The input is made mono (the chosen
