@@ -22,6 +22,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CodeLooper.Core\CodeLooper.Core.csproj" />
+    <ProjectReference Include="..\CodeLooper.Platform.Windows\CodeLooper.Platform.Windows.csproj" />
   </ItemGroup>
 
 </Project>

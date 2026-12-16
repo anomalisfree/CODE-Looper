@@ -52,7 +52,7 @@ public sealed class LooperHost : IDisposable
     public bool Silent { get; set; }
     public LooperEngine? Engine { get; private set; }
     public WasapiDuplex? Audio { get; private set; }
-    public CodeAmp Amp { get; } = new();
+    public CodeAmp Amp { get; } = new(new WindowsMidiPorts());
     public string? AudioError { get; private set; }
 
     public int SelectedTrack

@@ -18,11 +18,15 @@ public sealed class CodeAmp : IDisposable
     private readonly SemaphoreSlim _requestGate = new(1, 1);
     private readonly ConcurrentDictionary<(bool current, int preset), TaskCompletionSource<CodeSysExReply>> _pending = new();
     private readonly ConcurrentQueue<(MidiMessage msg, long ticks)> _sentRecently = new();
-    private MidiInputPort? _in;
-    private MidiOutputPort? _out;
+    private readonly IMidiPorts _ports;
+    private IMidiInput? _in;
+    private IMidiOutput? _out;
     private CodePreset? _current;
     private int _program = -1;
     private int _channel = 1;
+
+    /// <param name="ports">The system's MIDI ports (WinMM on Windows, CoreMIDI on macOS).</param>
+    public CodeAmp(IMidiPorts ports) => _ports = ports;
 
     public bool IsConnected => _in is not null && _out is not null;
     public string? InputName => _in?.Name;
@@ -55,8 +59,8 @@ public sealed class CodeAmp : IDisposable
     public event Action<string>? Log;
     public event Action? ConnectionChanged;
 
-    public static (int input, int output) FindDevice(string name = DefaultDeviceName)
-        => (MidiDevices.Find(MidiDevices.Inputs(), name), MidiDevices.Find(MidiDevices.Outputs(), name));
+    public (int input, int output) FindDevice(string name = DefaultDeviceName)
+        => (MidiNames.Find(_ports.Inputs(), name), MidiNames.Find(_ports.Outputs(), name));
 
     public bool TryConnect(string deviceName = DefaultDeviceName)
     {
@@ -74,8 +78,8 @@ public sealed class CodeAmp : IDisposable
         Disconnect();
         try
         {
-            _out = new MidiOutputPort(outputIndex);
-            _in = new MidiInputPort(inputIndex);
+            _out = _ports.OpenOutput(outputIndex);
+            _in = _ports.OpenInput(inputIndex);
             _in.MessageReceived += OnMessage;
             _in.Error += e => Log?.Invoke(e);
             Log?.Invoke(L.F("amp.connected", _in.Name, _out.Name));

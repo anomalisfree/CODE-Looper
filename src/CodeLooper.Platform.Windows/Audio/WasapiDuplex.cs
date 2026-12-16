@@ -6,41 +6,13 @@ using NAudio.Wave;
 
 namespace CodeLooper.Audio;
 
-public sealed class AudioOptions
-{
-    public string? CaptureDeviceId { get; set; }
-    public string? RenderDeviceId { get; set; }
-
-    /// <summary>Exclusive mode: lowest latency, the device is reserved for the looper.</summary>
-    public bool Exclusive { get; set; }
-
-    /// <summary>Shared mode: buffer length. Exclusive mode: device period.</summary>
-    public int BufferMs { get; set; } = 20;
-
-    /// <summary>Input channel to record (-1 = mix of all channels).</summary>
-    public int InputChannel { get; set; } = -1;
-}
-
-public sealed record AudioStats(
-    int SampleRate,
-    string CaptureFormat,
-    string RenderFormat,
-    int BufferFrames,
-    double InputLatencyMs,
-    double OutputLatencyMs,
-    double CpuLoad,
-    long Underruns,
-    long Overruns,
-    long Drops,
-    bool Exclusive);
-
 /// <summary>
 /// Event-driven WASAPI duplex driver: one capture thread feeding a lock-free ring, one render thread
 /// running the looper. Input and output latencies are measured continuously from the hardware
 /// timestamps (capture QPC position and render audio clock) and handed to the engine, so recordings
 /// line up with playback without manual tuning; calibration only removes the converter delay.
 /// </summary>
-public sealed class WasapiDuplex : IDisposable
+public sealed class WasapiDuplex : IAudioDuplex
 {
     private const int AudclntEBufferSizeNotAligned = unchecked((int)0x88890019);
 

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CodeLooper.Core\CodeLooper.Core.csproj" />
+    <ProjectReference Include="..\..\src\CodeLooper.Platform.Mac\CodeLooper.Platform.Mac.csproj" />
   </ItemGroup>
 
   <ItemGroup>

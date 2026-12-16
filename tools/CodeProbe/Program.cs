@@ -40,7 +40,7 @@ static void Devices()
 
 static CodeAmp? Open()
 {
-    var amp = new CodeAmp();
+    var amp = new CodeAmp(new WindowsMidiPorts());
     amp.Log += m => Console.WriteLine("[log] " + m);
     return amp.TryConnect() ? amp : null;
 }
@@ -94,9 +94,9 @@ static void Raw(string[] messages)
 {
     using var amp = Open();
     if (amp is null) return;
-    var (_, outIdx) = CodeAmp.FindDevice();
+    var (_, outIdx) = amp.FindDevice();
     amp.Disconnect();
-    var (inIdx, _) = CodeAmp.FindDevice();
+    var (inIdx, _) = amp.FindDevice();
     using var input = new MidiInputPort(inIdx);
     using var output = new MidiOutputPort(outIdx);
     var sw = Stopwatch.StartNew();

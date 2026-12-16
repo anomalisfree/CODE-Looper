@@ -2,7 +2,8 @@
 
 A multitrack looper for the Marshall CODE amps (USB audio + MIDI, PEDL-91009 footswitch). C# / .NET 9.
 Today the app is Windows-only (WPF, NAudio WASAPI and MIDI); a macOS port is under way: see
-[docs/dev/mac-port.md](docs/dev/mac-port.md).
+[docs/dev/mac-port.md](docs/dev/mac-port.md). `CodeLooper.Core` is portable; audio and MIDI devices are in
+`CodeLooper.Platform.Windows` and `CodeLooper.Platform.Mac`.
 
 ## Working with the owner
 
@@ -27,9 +28,20 @@ Today the app is Windows-only (WPF, NAudio WASAPI and MIDI); a macOS port is und
   new option, off by default. Safety nets that do not change recording may be on by default, each with a switch.
 - A default changes only when the owner decides so.
 
-## Build and test (Windows)
+## Build and test
+
+Windows:
 
 ```
 dotnet build CodeLooper.sln -p:EnforceCodeStyleInBuild=true
 dotnet test
 ```
+
+macOS (the Windows projects compile there but cannot run; the tests run in full):
+
+```
+dotnet build CodeLooper.sln -p:EnableWindowsTargeting=true -p:EnforceCodeStyleInBuild=true
+dotnet test tests/CodeLooper.Tests -c Release
+```
+
+In Debug on a slower Mac the 80-second case of `LoopFinderSpeedTests` can miss its time limit.

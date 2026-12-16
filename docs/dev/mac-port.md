@@ -1,8 +1,10 @@
 # Porting CODE Looper to macOS
 
-Status: **step 1 of the plan below is done** (16 December 2026): the CODE works with a Mac over one USB cable, see
-[Step 1 results](#step-1-results). Nothing of the app runs on macOS yet. Next is step 2; its details are not yet
-agreed with the owner.
+Status (16 December 2026): **step 1 is done**: the CODE works with a Mac over one USB cable, see
+[Step 1 results](#step-1-results). **Step 2 is done on the Mac**: Core is a portable `net9.0` library, the Windows
+audio and MIDI moved unchanged into their own project, and a Mac back end ran the real looper with the amp, silently;
+see [Step 2 results](#step-2-results). It waits for the owner's check on Windows. The app's window does not run on
+macOS yet: that is step 3.
 
 ## Goal
 
@@ -12,7 +14,8 @@ the new version passes the same checks and the owner has tried it with the amp.
 
 ## What is tied to Windows
 
-The looper itself is portable: `src/CodeLooper.Core` holds ~6,500 portable lines (Looper, Analysis, Marshall protocol,
+As it was before step 2 (the audio and MIDI rows are now in `src/CodeLooper.Platform.Windows`, see
+[Project layout](#project-layout-after-step-2)). The looper itself is portable: `src/CodeLooper.Core` holds ~6,500 portable lines (Looper, Analysis, Marshall protocol,
 Session, Settings, Localization) that use no Windows API. What is not:
 
 | Part | Where | macOS replacement |
@@ -23,15 +26,34 @@ Session, Settings, Localization) that use no Windows API. What is not:
 | UI (WPF) | `App/*.xaml` (~2,100 lines with code-behind), `Themes/Dark.xaml`, `Controls/*` (custom-drawn rings, tuner needle and strobe), `Diagnostics/*` (snapshots, guide pictures) | Avalonia 11 (XAML + the same MVVM; builds for macOS from any OS) |
 | WPF types in view models | `System.Windows`, `Media`, `Threading`, `Data` in 5 view models; `Microsoft.Win32` file dialogs in `MainViewModel`, `PresetEditorWindow` | Avalonia dispatcher, brushes, storage provider |
 
-All projects target `net9.0-windows` today; Core references NAudio.Wasapi.
+Before step 2 all projects targeted `net9.0-windows`, and Core referenced NAudio.Wasapi.
 
-## Proposed approach (not yet agreed with the owner in detail)
+## Project layout (after step 2)
+
+| Project | Target | What |
+|---|---|---|
+| `src/CodeLooper.Core` | `net9.0` | the looper, analysis, CODE protocol, session, settings, texts; the driver interfaces `IAudioDuplex` (`Audio/AudioDuplex.cs`) and `IMidiPorts` / `IMidiInput` / `IMidiOutput` (`Midi/MidiPortTypes.cs`); NAudio.Core only, for WAV files and sample formats |
+| `src/CodeLooper.Platform.Windows` | `net9.0-windows` | `WasapiDuplex`, `AudioDevices`, MMCSS and QPC (`NativeAudio.cs`), WinMM MIDI (`MidiPorts.cs`, plus `WindowsMidiPorts`) through NAudio.Wasapi / NAudio.Midi |
+| `src/CodeLooper.Platform.Mac` | `net9.0` | `PortAudioDuplex`, `MacAudioDevices`, `MacMidiPorts` through libportaudio and DryWetMIDI |
+| `src/CodeLooper.App` | `net9.0-windows` (WPF) | the Windows app, on `CodeLooper.Platform.Windows` |
+| `tests/CodeLooper.Tests` | `net9.0` | runs on both systems; `MacBackEndTests` covers the Mac parts that need no device |
+| `tools/CodeProbe` | `net9.0-windows` | the Windows diagnostics |
+| `tools/mac-probe` | `net9.0` | the step 1 check, standalone (links a few Core files) |
+| `tools/mac-looper-check` | `net9.0` | a silent check of the looper with the amp on a Mac (below) |
+
+`LooperEngine.IsWritingAudio` and `IsPlaybackSilent` stay internal; Core lets the two platform assemblies see them.
+Both platform projects are in `CodeLooper.sln`; on a Mac the Windows ones build with
+`-p:EnableWindowsTargeting=true` (they cannot run there).
+
+## Proposed approach (steps 1 and 2 agreed with the owner and done; 3 and 4 not yet agreed in detail)
 
 1. **Check the amp on a Mac first** with `tools/mac-probe` (below). Forum reports about the CODE on macOS are mixed:
    some see it as a USB audio interface and record, others see it but get no sound. Done: it works, see
    [Step 1 results](#step-1-results).
 2. Split Core into a portable `net9.0` library plus platform back ends behind small interfaces (audio duplex, MIDI
-   ports, device lists, real-time thread priority). Windows keeps WASAPI/NAudio unchanged.
+   ports, device lists, real-time thread priority). Windows keeps WASAPI/NAudio unchanged. Done on the Mac, see
+   [Step 2 results](#step-2-results); the device lists stay per platform for now (the WPF settings window uses the
+   Windows one), and CoreAudio's I/O thread is already real-time, so the Mac needs no MMCSS counterpart.
 3. One Avalonia UI for both systems (otherwise every feature is built twice). Windows switches to it only after it
    passes the existing snapshot/layout checks and the owner's test; until then the WPF app stays the Windows release.
 4. macOS app bundle: `Info.plist` with `NSMicrophoneUsageDescription` (needed for any audio input, also USB),
@@ -104,6 +126,54 @@ footswitch; the owner ran the probe (version 1, then 2) from a terminal.
 
 Not checked yet: the real round-trip latency (it needs a sound through the amp, as the looper's calibration does),
 runs longer than 8 s, 44.1 kHz, the prebuilt self-contained copy with `start.sh`, Intel Macs.
+
+## Step 2 results
+
+16 December 2026, on the same Mac.
+
+**Windows, unchanged in behaviour.** `WasapiDuplex.cs`, `AudioDevices.cs`, `NativeAudio.cs` and `MidiPorts.cs` moved
+with `git mv`. The only edits: `AudioOptions`, `AudioStats` and `AudioDeviceInfo` moved to Core as they were;
+`WasapiDuplex` implements `IAudioDuplex`, `MidiInputPort` / `MidiOutputPort` implement `IMidiInput` / `IMidiOutput`;
+`MidiDevices.Find` calls the same code in Core (`MidiNames.Find`); `CodeAmp` gets the ports in its constructor
+(`new CodeAmp(new WindowsMidiPorts())` in `LooperHost` and `CodeProbe`) and `FindDevice` is no longer static. The
+whole solution builds on the Mac with `-p:EnableWindowsTargeting=true -p:EnforceCodeStyleInBuild=true`, no warnings.
+**Not run on Windows yet**: the owner's check there is `dotnet build`, `dotnet test` and a short try with the amp.
+
+**The Mac driver** (`PortAudioDuplex`): one PortAudio duplex stream, float samples; the stream's callback runs on
+CoreAudio's real-time I/O thread and calls `LooperEngine.Process` directly. The input is made mono (the chosen
+channel or the mix), the engine's stereo goes to the first two outputs (or their mix on a mono device). The buffer is
+`AudioOptions.BufferMs` in frames (32 to 8,192). Latencies come from the callback's timestamps (when the first input
+sample was captured, when the first output sample will be heard), with PortAudio's stream figures as a fallback, and
+reach the engine by the same rules as with WASAPI. Device ids on the Mac are device names; `MacAudioDevices.Choose`
+prefers the CODE with both input and output and keeps playback on the recording device (the Bluetooth lesson of step
+1). Nothing may be thrown back into CoreAudio: an error stops the stream and is reported on another thread.
+
+**Mac MIDI** (`MacMidiPorts`): DryWetMIDI events become the same `MidiMessage` values as `MidiMessage.FromShort` gives on
+Windows (a Note On with velocity 0 is a Note Off; clock and active sensing are left out); SysEx is the whole message
+F0 to F7 for the looper, and the bytes after F0 for DryWetMIDI.
+
+**Tests.** All 213 pass on the Mac in Release (204 before, 9 new in `MacBackEndTests`: device choice with the Bluetooth
+output listed first, MIDI translation both ways, SysEx framing with a recorded CODE reply). In Debug, with all tests
+running in parallel, `LoopFinderSpeedTests` (80 s take) took 918 ms on this M1 against its 600 ms limit, the same
+before the split; alone in Release it takes 209 ms.
+
+**Silent check with the amp** (`tools/mac-looper-check`: the Mac back end with the real `LooperEngine` and `CodeAmp`,
+master gain 0, the amp only read):
+
+```
+dotnet run -c Release --project tools/mac-looper-check -- [seconds] [--buffer-ms 20]
+```
+
+- CoreMIDI: connected to `CODE`, read the live settings and all 100 presets.
+- CoreAudio: `CODE` for recording and playback, 48 kHz. Engine latencies with a 20 ms buffer (960 frames):
+  25.9 ms in / 41.8 ms out (PortAudio's stream figures 23.1 / 42.1); with 3 ms (144 frames): 11.4 / 17.4 ms
+  (12.1 / 14.1). 12 s each, no over/underflows, CPU about 1 %.
+- Track 1 recorded a 4.006 s loop and played it; the looper's output was zeros throughout.
+
+**Open for later steps:** managed code on the real-time thread (a garbage collection pause longer than the buffer
+would be a dropout; the Mac's default buffer is for the owner to choose); what happens when the CODE is unplugged
+while running (not tried); PortAudio reads the device list once per `Pa_Initialize`; no sound through the amp yet
+(calibration, hearing a loop): that needs the owner.
 
 ## Setting up the Mac
 

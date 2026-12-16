@@ -21,18 +21,20 @@ public static class MidiDevices
     }
 
     /// <summary>Finds a device index whose name equals, or else contains, <paramref name="name"/>.</summary>
-    public static int Find(IReadOnlyList<string> names, string name)
-    {
-        for (int i = 0; i < names.Count; i++)
-            if (string.Equals(names[i], name, StringComparison.OrdinalIgnoreCase)) return i;
-        for (int i = 0; i < names.Count; i++)
-            if (names[i].Contains(name, StringComparison.OrdinalIgnoreCase)) return i;
-        return -1;
-    }
+    public static int Find(IReadOnlyList<string> names, string name) => MidiNames.Find(names, name);
+}
+
+/// <summary>The WinMM MIDI ports, for <see cref="Marshall.CodeAmp"/>.</summary>
+public sealed class WindowsMidiPorts : IMidiPorts
+{
+    public IReadOnlyList<string> Inputs() => MidiDevices.Inputs();
+    public IReadOnlyList<string> Outputs() => MidiDevices.Outputs();
+    public IMidiInput OpenInput(int index) => new MidiInputPort(index);
+    public IMidiOutput OpenOutput(int index) => new MidiOutputPort(index);
 }
 
 /// <summary>Thin wrapper over a WinMM MIDI input with SysEx support. Events fire on a driver thread.</summary>
-public sealed class MidiInputPort : IDisposable
+public sealed class MidiInputPort : IMidiInput
 {
     private MidiIn? _in;
 
@@ -81,7 +83,7 @@ public sealed class MidiInputPort : IDisposable
     }
 }
 
-public sealed class MidiOutputPort : IDisposable
+public sealed class MidiOutputPort : IMidiOutput
 {
     private readonly object _lock = new();
     private MidiOut? _out;
