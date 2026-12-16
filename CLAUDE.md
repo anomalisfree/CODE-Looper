@@ -1,0 +1,35 @@
+# CODE Looper: notes for Claude
+
+A multitrack looper for the Marshall CODE amps (USB audio + MIDI, PEDL-91009 footswitch). C# / .NET 9.
+Today the app is Windows-only (WPF, NAudio WASAPI and MIDI); a macOS port is under way: see
+[docs/dev/mac-port.md](docs/dev/mac-port.md).
+
+## Working with the owner
+
+- The owner writes in Russian: answer in Russian. The app's UI defaults to English, with a language picker.
+- They own a CODE 50 and the CODE footswitch. Tune playing-dependent features (smart loop, timing) on synthetic,
+  deliberately sloppy playing, not on their own takes.
+- Commit or push only when asked. Never force-push. Never publish a release without their go-ahead.
+
+## The amp is safe: keep it that way
+
+- The looper sends the amp only reads (SysEx recall), Program Change and Control Change.
+- The one write to preset memory (`72 02 nn` + 64 bytes, then PC nn) happens only when the player presses Store in
+  the preset editor. Before the first store of a run all 100 slots are backed up; after the write the slot is read
+  back and compared. Never trigger a store yourself, not even as a test.
+- Checks against the real amp are silent (`--snapshot` sets `LooperHost.Silent`). Ask before sending any sound
+  through the amp.
+- Logs (Windows): `%APPDATA%\CodeLooper\midi-monitor.log` (what the amp sent), `%APPDATA%\CodeLooper\looper.log`.
+
+## Changing the looper
+
+- Keep every existing mode and default working exactly as before. Anything that changes how a take is recorded is a
+  new option, off by default. Safety nets that do not change recording may be on by default, each with a switch.
+- A default changes only when the owner decides so.
+
+## Build and test (Windows)
+
+```
+dotnet build CodeLooper.sln -p:EnforceCodeStyleInBuild=true
+dotnet test
+```
