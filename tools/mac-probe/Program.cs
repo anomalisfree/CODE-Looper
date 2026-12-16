@@ -18,7 +18,7 @@ namespace CodeLooper.MacProbe;
 /// </summary>
 internal static class Program
 {
-    private const int Version = 1;
+    private const int Version = 2;
     private const double RecordSeconds = 8;
     /// <summary>How the amp's devices are recognised; CODE_LOOPER_DEVICE (a regular expression) overrides it.</summary>
     private static readonly string NamePattern =
@@ -87,7 +87,10 @@ internal static class Program
         }
         Line($"PortAudio: {Pa.Text(Pa.Pa_GetVersionText())}");
         int count = Pa.Pa_GetDeviceCount();
-        int codeIn = -1, codeOut = -1;
+        // The CODE's USB audio has both an input and an output. Its Bluetooth audio, when the amp is paired with the
+        // Mac ("CODE" and a serial number), is output only, also matches the name and may come first in the list.
+        // So a matching device with both is taken for both: one device, one clock, the lowest latency.
+        int codeIn = -1, codeOut = -1, codeDuplex = -1;
         for (int i = 0; i < count; i++)
         {
             var d = Pa.Pa_GetDeviceInfo(i);
@@ -99,9 +102,17 @@ internal static class Program
                  $"задержка вход {d->DefaultLowInputLatency * 1000:0.0} мс / выход {d->DefaultLowOutputLatency * 1000:0.0} мс ({hostName})");
             if (CodeName.IsMatch(name))
             {
+                if (d->MaxInputChannels > 0 && d->MaxOutputChannels > 0 && codeDuplex < 0) codeDuplex = i;
                 if (d->MaxInputChannels > 0 && codeIn < 0) codeIn = i;
                 if (d->MaxOutputChannels > 0 && codeOut < 0) codeOut = i;
             }
+        }
+        if (codeDuplex >= 0) codeIn = codeOut = codeDuplex;
+        Line($"Выбрано: вход {DeviceName(codeIn)}, выход {DeviceName(codeOut)}");
+        if (codeIn >= 0 && codeOut >= 0 && codeIn != codeOut)
+        {
+            Line("Внимание: вход и выход на разных устройствах (выход может быть Bluetooth комбика), задержка будет больше.");
+            Summary.Add((null, "Звук: вход и выход CODE на разных устройствах"));
         }
         if (codeIn >= 0)
         {
@@ -111,6 +122,13 @@ internal static class Program
         else Summary.Add((false, "Звук: CODE не найден среди входов"));
         Summary.Add(codeOut >= 0 ? (true, "Звук: CODE виден как выход") : (false, "Звук: CODE не найден среди выходов"));
         return (codeIn, codeOut);
+
+        static string DeviceName(int index)
+        {
+            if (index < 0) return "не найден";
+            var d = Pa.Pa_GetDeviceInfo(index);
+            return d == null ? $"[{index}]" : $"[{index}] «{Pa.Text(d->Name)}»";
+        }
     }
 
     // ------------------------------------------------------------------ MIDI

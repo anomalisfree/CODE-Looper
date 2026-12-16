@@ -1,7 +1,8 @@
 # Porting CODE Looper to macOS
 
-Status: **step 1 of the plan below.** Nothing of the app runs on macOS yet; the read-only check in
-`tools/mac-probe` is ready but has not been run on a Mac or with the amp yet.
+Status: **step 1 of the plan below is done** (16 December 2026): the CODE works with a Mac over one USB cable, see
+[Step 1 results](#step-1-results). Nothing of the app runs on macOS yet. Next is step 2; its details are not yet
+agreed with the owner.
 
 ## Goal
 
@@ -27,7 +28,8 @@ All projects target `net9.0-windows` today; Core references NAudio.Wasapi.
 ## Proposed approach (not yet agreed with the owner in detail)
 
 1. **Check the amp on a Mac first** with `tools/mac-probe` (below). Forum reports about the CODE on macOS are mixed:
-   some see it as a USB audio interface and record, others see it but get no sound.
+   some see it as a USB audio interface and record, others see it but get no sound. Done: it works, see
+   [Step 1 results](#step-1-results).
 2. Split Core into a portable `net9.0` library plus platform back ends behind small interfaces (audio duplex, MIDI
    ports, device lists, real-time thread priority). Windows keeps WASAPI/NAudio unchanged.
 3. One Avalonia UI for both systems (otherwise every feature is built twice). Windows switches to it only after it
@@ -52,7 +54,9 @@ All projects target `net9.0-windows` today; Core references NAudio.Wasapi.
 A console program that prints and saves `probe-report.txt`:
 
 1. audio devices (name, channels, default rate, latencies, host API), finds the CODE by `\bCODE\b`
-   (override with the environment variable `CODE_LOOPER_DEVICE`, a regular expression);
+   (override with the environment variable `CODE_LOOPER_DEVICE`, a regular expression). A matching device with both
+   input and output is taken for both, since the amp's Bluetooth audio is output only and matches too; the choice is
+   printed;
 2. MIDI ports; sends the CODE's *recall current settings* request (`CodeSysEx.RecallCurrentSettings()`, the same read
    the looper sends on connect) and parses the reply with the looper's own `CodeSysEx`/`CodePreset` (linked source
    files). It sends nothing else to the amp;
@@ -73,12 +77,37 @@ macOS asks the terminal app for microphone access the first time; without it the
 for both Mac kinds (self-contained, with `start.sh` that removes the quarantine mark and signs ad hoc) can be made
 with `dotnet publish -c Release -r osx-arm64 --self-contained` (and `osx-x64`).
 
-Checked so far: builds with no warnings; on Windows it ran end to end against a silent virtual device
-(PortAudio MME, 128-frame buffer, 8 s with no over/underflows, WAV written, playback path run). Not yet run on a Mac,
-and not yet with the CODE (it was not plugged into the Windows PC at the time).
+Checked so far: builds with no warnings (also with `-p:EnforceCodeStyleInBuild=true`); on Windows it ran end to end
+against a silent virtual device (PortAudio MME, 128-frame buffer, 8 s with no over/underflows, WAV written, playback
+path run); on a Mac with the CODE, see below.
+
+## Step 1 results
+
+16 December 2026: MacBook Pro with Apple M1, macOS 27.2.1, .NET 9.0.5 (arm64), the CODE 50 on USB with the CODE
+footswitch; the owner ran the probe (version 1, then 2) from a terminal.
+
+- **Audio.** CoreAudio shows the amp as `CODE`: 1 input channel, 2 output channels, 48 kHz by default. One duplex
+  stream on it with a 128-frame buffer (2.7 ms): 8 s recorded with no over/underflows, longest gap between callbacks
+  8.2 ms, PortAudio's stream latency 11.1 ms in / 12.8 ms out (the system's figures, not a measured round trip). The
+  recording played back through the amp with no underflows, and the owner heard it. The terminal already had
+  microphone access: the first run recorded signal.
+- **The amp's Bluetooth audio.** With the CODE paired to the Mac over Bluetooth, CoreAudio also lists `CODE` plus a
+  serial number: output only, 44.1 kHz, ~128 ms output latency. It matches `\bCODE\b` and came before the USB device,
+  so probe version 1 recorded from USB and played through Bluetooth (stream latency 358 ms in / 132 ms out, longest
+  gap 14.7 ms). Version 2 takes a matching device with both input and output and picked the USB `CODE` for both. The
+  macOS back end must choose the same way and not offer the Bluetooth device as the amp's output.
+- **MIDI.** CoreMIDI (through DryWetMIDI) shows one port `CODE` each way. The recall request was answered in about
+  0.44 s with 75 bytes, which the looper's `CodeSysEx` parsed (the preset number and name were right). Nothing else
+  was sent to the amp.
+- **Footswitch** (SWITCH mode): buttons 1–3 send CC 75, 85 and 103 on channel 1, as on Windows, so the looper's
+  standard footswitch scheme works unchanged. Button 4 sends nothing over USB, as on Windows.
+
+Not checked yet: the real round-trip latency (it needs a sound through the amp, as the looper's calibration does),
+runs longer than 8 s, 44.1 kHz, the prebuilt self-contained copy with `start.sh`, Intel Macs.
 
 ## Setting up the Mac
 
 - .NET 9 SDK: the installer from dotnet.microsoft.com, or `brew install --cask dotnet-sdk`.
 - git comes with the Xcode command line tools (`xcode-select --install`).
 - The CODE on USB, the footswitch in SWITCH mode, other audio apps (GarageBand, Logic) closed.
+- If the CODE is paired with the Mac over Bluetooth, a second `CODE …` output appears; the probe picks the USB one.
