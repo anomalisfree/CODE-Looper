@@ -422,6 +422,36 @@ Windows is still to come.
 - **Not checked yet:** a real screen, a real footswitch learning an assignment, a real guitar on the tuner, and a
   real lost device brought back with Restart audio (the cable test is with the owner).
 
+### The tuner on a real guitar
+
+The first live check (17 December 2026): all well, only the tuner "wobbles, hard to catch the note". The Mac port adds
+nothing to it: the Avalonia meter and view model match WPF's, the window passes the input on unchanged (a test runs
+a synthetic string through the looper's input and the window: steadier than the tuner fed directly), and the input
+latency did not move once in 90 silent seconds. The cause was in the shared tuner, so Windows gets the fix too. The
+owner recorded six open strings through preset 30 "DSL Clean" (amp CL DSL, the 1960X cabinet; the input silent, the
+amp untouched); the recording showed what a guitar through the CODE does, and `tests/CodeLooper.Tests/
+GuitarThroughTheCode.cs` now does the same synthetically (the tuning was done on it, the recording only checked it):
+
+- **The low E read as D3 +200.** The cabinet leaves its fundamental 10 dB under its octave and it dies faster (30 dB
+  under after three seconds), so the detector found E3. It now also measures the pitch an octave down when the sound
+  repeats far more exactly there (`PitchReading.Below`), and the tuner takes it when the reading is the octave of the
+  string ringing or of an open string, or leaps an octave without a pick. On the recording: 74 → 0 octave readings.
+- **A hard pick glides.** The low E stays up to 30 cents sharp for a second or two, the other strings 3…10 cents. It
+  was called in tune on the way through; now only once the pitch holds still (3 ¢/s over 0.3 s) and the needle is
+  sure of it, 0.3 s after the pick at the earliest. A pick clears the tick at once.
+- **The first reading of a note was junk** (7…10 cents off, from the pick): a new note now waits for a clear reading
+  (or 0.2 s of agreeing ones) and starts from all of them weighed; the attack counts as ±6 cents at best.
+- **A finger stopping the string** before the next pick sent the needle 15…30 cents sharp. A fast stop (the level
+  halving within three readings) takes back the last four readings, and the held needle shows where it was; a slow
+  one is caught by the readings that run sharp while the level falls 3 dB.
+- **A bug found by the new tests:** the tuner looked back 0.3 s through its last 16 readings to tell a steady string;
+  at the window's 60 readings a second that is 0.27 s, so in the app it never called a string in tune.
+
+On the synthetic guitar (one string at a time, a string tuned up with fast and slow stops, across the strings, soft,
+in tune): wrong notes 0 % (before up to 83 %), the needle within 4.2 ¢ of the pitch from 0.35 s after a pick (before
+up to 19 ¢), a stop moves it ≤ 3.5 ¢ (before up to 31), no tick on a string more than 4 ¢ off (before up to 43 in a
+run), at 30 and 60 readings a second. The guide (11 languages) now says that a hard pick leaves the string sharp for a moment.
+
 ### Garbage collection pauses on the audio thread
 
 On the Mac the looper runs inside CoreAudio's I/O callback: while the .NET garbage collector has the threads stopped,

@@ -157,7 +157,7 @@ Premi **Accordatore** in alto, il tasto **T** o un pulsante della pedaliera a cu
 | 6 | Nomi delle note: C D E o Do Re Mi. |
 | 7 | Chiude l'accordatore. |
 
-L'accordatore sente il suono che l'amplificatore manda via USB, già dopo il modello di amplificatore e gli effetti. Misura con precisione di frazioni di cent sia sui preset puliti sia su quelli distorti, ma chorus, flanger, vibrato ed effetti di pitch fanno oscillare l'ago: per accordare scegli un preset pulito o spegni questi effetti. Suona una corda alla volta e lasciala risuonare.
+L'accordatore sente il suono che l'amplificatore manda via USB, già dopo il modello di amplificatore e gli effetti. Misura con precisione di frazioni di cent sia sui preset puliti sia su quelli distorti, ma chorus, flanger, vibrato ed effetti di pitch fanno oscillare l'ago: per accordare scegli un preset pulito o spegni questi effetti. Suona una corda alla volta e lasciala risuonare. Un attacco forte lascia la corda crescente per un secondo o due (il Mi basso fino a 30 cent): l'accordatore la dà per intonata solo quando l'altezza smette di muoversi, quindi suona con delicatezza o accorda sull'altezza in cui si assesta.
 
 ## Pedaliera e MIDI
 

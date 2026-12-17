@@ -157,7 +157,7 @@ Drücken Sie oben **Stimmgerät**, die Taste **T** oder einen Fußschalter-Taste
 | 6 | Notennamen: C D E oder Do Re Mi. |
 | 7 | Schließt das Stimmgerät. |
 
-Das Stimmgerät hört den Klang, den der Amp über USB schickt – nach seinem Verstärkermodell und den Effekten. Auf cleanen und verzerrten Presets misst es gleich genau, auf Bruchteile eines Cents, aber Chorus, Flanger, Vibrato und Pitch-Effekte lassen die Nadel wandern: Wählen Sie zum Stimmen ein cleanes Preset oder schalten Sie diese Effekte aus. Schlagen Sie eine Saite nach der anderen an und lassen Sie sie klingen.
+Das Stimmgerät hört den Klang, den der Amp über USB schickt – nach seinem Verstärkermodell und den Effekten. Auf cleanen und verzerrten Presets misst es gleich genau, auf Bruchteile eines Cents, aber Chorus, Flanger, Vibrato und Pitch-Effekte lassen die Nadel wandern: Wählen Sie zum Stimmen ein cleanes Preset oder schalten Sie diese Effekte aus. Schlagen Sie eine Saite nach der anderen an und lassen Sie sie klingen. Ein harter Anschlag lässt die Saite ein, zwei Sekunden lang zu hoch klingen (die tiefe E-Saite um bis zu 30 Cent): Das Stimmgerät nennt sie erst gestimmt, wenn die Tonhöhe stillsteht – schlagen Sie also sanft an oder stimmen Sie auf die Höhe, bei der sie zur Ruhe kommt.
 
 ## Fußschalter & MIDI
 

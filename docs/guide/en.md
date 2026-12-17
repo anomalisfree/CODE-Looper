@@ -157,7 +157,7 @@ Press **Tuner** at the top, the **T** key, or a footswitch button you assign to 
 | 6 | Note names: C D E or Do Re Mi. |
 | 7 | Closes the tuner. |
 
-The tuner hears the sound the amp sends over USB, after its own amp model and effects. It measures to a fraction of a cent on clean and distorted presets alike, but chorus, flanger, vibrato and pitch effects make the needle wander: for tuning, choose a clean preset or switch those effects off. Play one string at a time and let it ring.
+The tuner hears the sound the amp sends over USB, after its own amp model and effects. It measures to a fraction of a cent on clean and distorted presets alike, but chorus, flanger, vibrato and pitch effects make the needle wander: for tuning, choose a clean preset or switch those effects off. Play one string at a time and let it ring. A hard pick leaves the string sharp for a second or two (the low E by up to 30 cents): the tuner calls it in tune only once its pitch holds still, so pick gently, or tune to the pitch it settles at.
 
 ## Footswitch & MIDI
 

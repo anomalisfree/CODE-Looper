@@ -157,7 +157,7 @@ Naciśnij **Tuner** u góry, klawisz **T** albo przycisk footswitcha z przypisan
 | 6 | Nazwy dźwięków: C D E albo do-re-mi. |
 | 7 | Zamyka tuner. |
 
-Tuner słyszy dźwięk, który wzmacniacz wysyła przez USB — już po modelu wzmacniacza i efektach. Na czystych i przesterowanych presetach mierzy tak samo, z dokładnością do ułamka centa, ale chorus, flanger, vibrato i efekty zmieniające wysokość sprawiają, że wskazówka się waha: do strojenia wybierz czysty preset albo wyłącz te efekty. Graj po jednej strunie i pozwól jej wybrzmieć.
+Tuner słyszy dźwięk, który wzmacniacz wysyła przez USB — już po modelu wzmacniacza i efektach. Na czystych i przesterowanych presetach mierzy tak samo, z dokładnością do ułamka centa, ale chorus, flanger, vibrato i efekty zmieniające wysokość sprawiają, że wskazówka się waha: do strojenia wybierz czysty preset albo wyłącz te efekty. Graj po jednej strunie i pozwól jej wybrzmieć. Mocne uderzenie na sekundę lub dwie podwyższa strunę (niską E nawet o 30 centów): tuner uznaje ją za nastrojoną dopiero wtedy, gdy wysokość przestaje pływać, więc uderzaj delikatnie albo strój według wysokości, na której się ustali.
 
 ## Przełącznik nożny i MIDI
 
