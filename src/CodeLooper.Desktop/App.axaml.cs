@@ -33,10 +33,22 @@ public partial class App : Application
         L.SetLanguage(Arg("--lang") ?? Settings.AppSettings.Load().Language);
 
         // Developer runs (see Diagnostics): pictures on settings of their own, silent, without the amp.
+        double Scale(double otherwise) =>
+            double.TryParse(Arg("--scale"), System.Globalization.CultureInfo.InvariantCulture, out double s) ? s : otherwise;
+        if (Arg("--guide") is string guide)
+        {
+            _vm = GuidePictures.Start(desktop, guide, Scale(GuidePictures.DefaultScale));
+            desktop.Exit += (_, _) => _vm?.Dispose();
+            return;
+        }
+        if (Arg("--snapshot-editor") is string editorShot)
+        {
+            Snapshots.StartEditor(desktop, editorShot, Scale(1));
+            return;
+        }
         if (Arg("--snapshot") is string shot)
         {
-            double scale = double.TryParse(Arg("--scale"), System.Globalization.CultureInfo.InvariantCulture, out double s) ? s : 1;
-            _vm = Snapshots.Start(desktop, shot, scale, args);
+            _vm = Snapshots.Start(desktop, shot, Scale(1), args);
             desktop.Exit += (_, _) => _vm?.Dispose();
             return;
         }

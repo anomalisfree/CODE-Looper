@@ -29,6 +29,9 @@ namespace CodeLooper.Desktop.Diagnostics;
 /// no click is played); <c>--editor</c> pictures of the preset editor with made-up presets, at two sizes and with the
 /// store panel open (the editor gets no amp: it reads and writes nothing); <c>--tab</c> opens a bottom tab first (0 footswitch, 1 timing, 2 MIDI monitor, 3 audio, 4 log, 5 keys);
 /// <c>--relang</c> switches the language live and takes a second picture.
+/// <code>CodeLooper.Desktop --snapshot-editor shots/editor.png [--lang en] [--scale 2]</code>
+/// The preset editor alone, as the WPF app's <c>--snapshot-editor</c>: editor.png, editor-small.png, editor-store.png.
+/// The guide's pictures with numbered callouts: <see cref="GuidePictures"/>.
 /// </summary>
 internal static class Snapshots
 {
@@ -109,7 +112,7 @@ internal static class Snapshots
                 calWindow.Close();
             }
 
-            if (editor) await EditorAsync(window, path, scale);
+            if (editor) await EditorAsync(window, Sibling(path, "editor"), scale);
 
             if (relang is not null)
             {
@@ -134,28 +137,48 @@ internal static class Snapshots
         }
     }
 
-    /// <summary>
-    /// The preset editor as the WPF app's <c>--snapshot-editor</c> shows it: made-up presets at 1500×900, the delay
-    /// picked at 1180×720 (two rows of effects), then the store panel open over slot 4. The editor has no amp here.
-    /// </summary>
-    private static async Task EditorAsync(MainWindow owner, string path, double scale)
+    /// <summary><c>--snapshot-editor</c>: the preset editor alone, then the app exits.</summary>
+    public static void StartEditor(IClassicDesktopStyleApplicationLifetime desktop, string path, double scale)
     {
-        var editor = new PresetEditorViewModel(null, new AvaloniaUi(), new AvaloniaDialogs(() => owner));
-        var window = new PresetEditorWindow { DataContext = editor, Width = 1500, Height = 900, ConfirmOnClose = false };
-        window.Show(owner);
+        _ = Run();
+
+        async Task Run()
+        {
+            try { await EditorAsync(null, path, scale, desktop); }
+            catch (Exception ex) { Console.Error.WriteLine(ex); }
+            finally { desktop.Shutdown(); }
+        }
+    }
+
+    /// <summary>
+    /// The preset editor as the WPF app's <c>--snapshot-editor</c> shows it: made-up presets at 1500×900 (with a report
+    /// of texts that do not fit), the delay picked at 1180×720 (two rows of effects), then the store panel open over
+    /// slot 4: <paramref name="path"/>, its <c>-small</c> and <c>-store</c> siblings. The editor has no amp here.
+    /// </summary>
+    private static async Task EditorAsync(Window? owner, string path, double scale, IClassicDesktopStyleApplicationLifetime? desktop = null)
+    {
+        PresetEditorWindow? window = null;
+        var editor = new PresetEditorViewModel(null, new AvaloniaUi(), new AvaloniaDialogs(() => owner ?? window));
+        window = new PresetEditorWindow { DataContext = editor, Width = 1500, Height = 900, ConfirmOnClose = false };
+        if (owner is null)
+        {
+            desktop!.MainWindow = window;
+            window.Show();
+        }
+        else window.Show(owner);
         editor.ShowDemo(DemoData.Presets(), 3);
         await Task.Delay(1200);
-        Save(window, Sibling(path, "editor"), scale);
-        File.WriteAllText(Path.ChangeExtension(Sibling(path, "editor"), ".txt"), EditorReport(window));
+        Save(window, path, scale);
+        File.WriteAllText(Path.ChangeExtension(path, ".txt"), EditorReport(window));
         editor.Delay.HighlightCommand.Execute(null);
         window.Width = 1180;
         window.Height = 720;
         await Task.Delay(800);
-        Save(window, Sibling(path, "editor-small"), scale);
+        Save(window, Sibling(path, "small"), scale);
         editor.StorePanelOpen = true;
         editor.StoreTarget = editor.Slots[3];
         await Task.Delay(500);
-        Save(window, Sibling(path, "editor-store"), scale);
+        Save(window, Sibling(path, "store"), scale);
         window.Close();
     }
 

@@ -50,5 +50,6 @@ In Debug on a slower Mac the 80-second case of `LoopFinderSpeedTests` can miss i
 
 The Avalonia app: `dotnet run --project src/CodeLooper.Desktop`; silent pictures without a screen:
 `dotnet run --project src/CodeLooper.Desktop -- --snapshot shots/en.png --lang en` (`--demo --amp` for silent loops
-and a filled CODE panel; more in `Diagnostics/Snapshots.cs`). Avalonia's build would send
+and a filled CODE panel; more in `Diagnostics/Snapshots.cs`); `--snapshot-editor shots/editor.png` for the preset
+editor, `--guide shots/guide/en --lang en` for the guide's pictures with numbered callouts. Avalonia's build would send
 build statistics to AvaloniaUI; `Directory.Build.targets` turns that off: keep it.

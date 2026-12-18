@@ -9,11 +9,17 @@ internal static class Program
     /// <code>
     /// CodeLooper.Desktop [--lang en]
     /// CodeLooper.Desktop --snapshot shots/en.png [--lang en] [--scale 2] [--demo] [--amp] …   (Diagnostics/Snapshots.cs)
+    /// CodeLooper.Desktop --snapshot-editor shots/editor.png [--lang en] [--scale 2]
+    /// CodeLooper.Desktop --guide shots/guide/en [--lang en] [--scale 1.5]                     (Diagnostics/GuidePictures.cs)
     /// </code>
     /// </summary>
     [STAThread]
     public static int Main(string[] args) =>
-        (args.Contains("--snapshot") ? BuildHeadlessApp() : BuildAvaloniaApp()).StartWithClassicDesktopLifetime(args);
+        (IsDeveloperRun(args) ? BuildHeadlessApp() : BuildAvaloniaApp()).StartWithClassicDesktopLifetime(args);
+
+    /// <summary>The developer runs draw without a screen and exit.</summary>
+    public static bool IsDeveloperRun(string[] args) =>
+        args.Contains("--snapshot") || args.Contains("--snapshot-editor") || args.Contains("--guide");
 
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()

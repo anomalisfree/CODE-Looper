@@ -464,6 +464,29 @@ Windows is still to come.
 - **Not checked yet:** a real screen, the real amp (reading, live edits; a store only by the owner's hand), and the
   file dialogs on the Mac.
 
+**Part 6, the developer runs** (18 December 2026). The WPF app's three runs, drawn without a screen
+(Avalonia.Headless with Skia), so they also work over a remote shell; silent, the amp left alone, nothing saved:
+
+- `--snapshot shots/en.png` with its flags, as before (`Diagnostics/Snapshots.cs`; `--editor` adds the editor).
+- `--snapshot-editor shots/editor.png`: the preset editor alone, as in WPF: `editor.png` (1500×900, with a report of
+  texts that do not fit), `editor-small.png` (1180×720, Delay picked), `editor-store.png` (the store panel open;
+  nothing is stored). The editor gets no amp.
+- `--guide shots/guide/en --lang en [--scale 1.5]` (`Diagnostics/GuidePictures.cs`): the guide's ten pictures with
+  the WPF guide's numbered callouts (main, track, transport, amp, footswitch, timing, tuner, settings, calibration,
+  editor) and `guide-pictures.txt`, which names any callout whose element is missing. The elements are found by the
+  same `AutomationId`s as in WPF. The settings show the CODE as the only audio device and MIDI port, not the
+  computer's own; the guide's platform opens no MIDI port at all, so a CODE that is plugged in is not touched. The
+  pictures of `docs/images` stay the WPF ones until the Windows switch.
+- Same as WPF on purpose: the editor's hint line sits under the frame of the effects (callout 8). Better than WPF:
+  the Russian transport shows "4 доли" whole where WPF cuts it.
+- Not ported: `--clicktest` (WPF's emulated clicks); the headless tests click through the real input instead.
+- **Tests** (12 more, 133 in all): the guide in all 11 languages on the test's fake devices: every numbered part is
+  found (9, 7, 12, 8, 3, 3, 7 and 9 callouts), all ten pictures are written, the dialogs and the editor close again;
+  the guide's platform shows the CODE and refuses to open a MIDI port.
+- **Still open from the plan's checks:** comparing the new UI by pixels with reference pictures of its own, with a
+  tolerance. The text checks in 11 languages run; reference pictures would be per system (the Mac's and Windows'
+  fonts differ) and need the owner's word on where they live.
+
 ### The tuner on a real guitar
 
 The first live check (17 December 2026): all well, only the tuner "wobbles, hard to catch the note". The Mac port adds
