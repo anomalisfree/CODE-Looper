@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
 using CodeLooper.Audio;
 using CodeLooper.Desktop.ViewModels;
 using CodeLooper.Desktop.Views;
@@ -18,14 +19,15 @@ namespace CodeLooper.Desktop.Diagnostics;
 /// setting is saved.
 /// <code>
 /// CodeLooper.Desktop --snapshot shots/en.png [--lang en] [--scale 2] [--demo] [--demo-wait] [--demo-bars]
-///                    [--amp] [--offer] [--timing] [--tuner] [--dialogs] [--tab 3] [--relang de]
+///                    [--amp] [--offer] [--timing] [--tuner] [--dialogs] [--editor] [--tab 3] [--relang de]
 /// </code>
 /// <c>--demo</c> plays three silent loops (with <c>--demo-wait</c> / <c>--demo-bars</c> track 4 records, waiting for
 /// the first note / for 8 bars); <c>--amp</c> fills the CODE panel with made-up presets; <c>--offer</c> shows the
 /// offer to restore the last loops; <c>--timing</c> adds a picture of the timing tab with made-up takes;
 /// <c>--tuner</c> pictures of the tuner with a made-up reading (standard tuning, chromatic, seven strings);
 /// <c>--dialogs</c> pictures of the settings and of the calibration with a made-up result (nothing is applied,
-/// no click is played); <c>--tab</c> opens a bottom tab first (0 footswitch, 1 timing, 2 MIDI monitor, 3 audio, 4 log, 5 keys);
+/// no click is played); <c>--editor</c> pictures of the preset editor with made-up presets, at two sizes and with the
+/// store panel open (the editor gets no amp: it reads and writes nothing); <c>--tab</c> opens a bottom tab first (0 footswitch, 1 timing, 2 MIDI monitor, 3 audio, 4 log, 5 keys);
 /// <c>--relang</c> switches the language live and takes a second picture.
 /// </summary>
 internal static class Snapshots
@@ -50,12 +52,12 @@ internal static class Snapshots
         if (Has("--timing")) vm.ShowTimingDemo();
         int tabAt = Array.IndexOf(args, "--tab");
         if (tabAt >= 0 && tabAt + 1 < args.Length && int.TryParse(args[tabAt + 1], out int tab)) window.Tabs.SelectedIndex = tab;
-        _ = RunAsync(desktop, vm, window, path, scale, relang, Has("--timing"), Has("--tuner"), Has("--dialogs"));
+        _ = RunAsync(desktop, vm, window, path, scale, relang, Has("--timing"), Has("--tuner"), Has("--dialogs"), Has("--editor"));
         return vm;
     }
 
     private static async Task RunAsync(IClassicDesktopStyleApplicationLifetime desktop, MainViewModel vm, MainWindow window,
-                                       string path, double scale, string? relang, bool timing, bool tuner, bool dialogs)
+                                       string path, double scale, string? relang, bool timing, bool tuner, bool dialogs, bool editor)
     {
         try
         {
@@ -107,6 +109,8 @@ internal static class Snapshots
                 calWindow.Close();
             }
 
+            if (editor) await EditorAsync(window, path, scale);
+
             if (relang is not null)
             {
                 // a live language switch (not saved): every text follows, and no track loses its preset choice
@@ -128,6 +132,46 @@ internal static class Snapshots
         {
             desktop.Shutdown();
         }
+    }
+
+    /// <summary>
+    /// The preset editor as the WPF app's <c>--snapshot-editor</c> shows it: made-up presets at 1500×900, the delay
+    /// picked at 1180×720 (two rows of effects), then the store panel open over slot 4. The editor has no amp here.
+    /// </summary>
+    private static async Task EditorAsync(MainWindow owner, string path, double scale)
+    {
+        var editor = new PresetEditorViewModel(null, new AvaloniaUi(), new AvaloniaDialogs(() => owner));
+        var window = new PresetEditorWindow { DataContext = editor, Width = 1500, Height = 900, ConfirmOnClose = false };
+        window.Show(owner);
+        editor.ShowDemo(DemoData.Presets(), 3);
+        await Task.Delay(1200);
+        Save(window, Sibling(path, "editor"), scale);
+        File.WriteAllText(Path.ChangeExtension(Sibling(path, "editor"), ".txt"), EditorReport(window));
+        editor.Delay.HighlightCommand.Execute(null);
+        window.Width = 1180;
+        window.Height = 720;
+        await Task.Delay(800);
+        Save(window, Sibling(path, "editor-small"), scale);
+        editor.StorePanelOpen = true;
+        editor.StoreTarget = editor.Slots[3];
+        await Task.Delay(500);
+        Save(window, Sibling(path, "editor-store"), scale);
+        window.Close();
+    }
+
+    /// <summary>Texts of the editor that do not show whole.</summary>
+    private static string EditorReport(Window window)
+    {
+        window.UpdateLayout();
+        var problems = new List<string>();
+        foreach (var text in window.GetVisualDescendants().OfType<TextBlock>())
+        {
+            if (!text.IsEffectivelyVisible || string.IsNullOrEmpty(text.Text) || text.TextTrimming != Avalonia.Media.TextTrimming.None) continue;
+            var layout = text.TextLayout;
+            if (layout.Width > text.Bounds.Width + 0.5 || layout.Height > text.Bounds.Height + 0.5)
+                problems.Add($"«{text.Text}» needs {layout.Width:0}×{layout.Height:0}, has {text.Bounds.Width:0}×{text.Bounds.Height:0}");
+        }
+        return problems.Count == 0 ? "all texts fit\n" : string.Join("\n", problems) + "\n";
     }
 
     /// <summary>

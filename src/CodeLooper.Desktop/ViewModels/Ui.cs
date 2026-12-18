@@ -51,6 +51,12 @@ public enum FileKind
     Session,
     /// <summary>A WAV file.</summary>
     Wav,
+    /// <summary>CODE presets to open: one (<c>.codepreset</c>), a bank (<c>.codebank</c>) or SysEx (<c>.syx</c>).</summary>
+    Presets,
+    /// <summary>One CODE preset to save: <c>.codepreset</c> or <c>.syx</c>.</summary>
+    Preset,
+    /// <summary>All the amp's presets to save: <c>.codebank</c> or <c>.syx</c>.</summary>
+    Bank,
 }
 
 /// <summary>

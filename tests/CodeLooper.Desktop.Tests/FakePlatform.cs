@@ -7,11 +7,11 @@ namespace CodeLooper.Desktop.Tests;
 
 /// <summary>
 /// Devices that are not there: an audio stream that calls the engine only when a test pumps it, two made-up devices
-/// each way, no MIDI ports.
+/// each way, no MIDI ports (or a CODE in memory: <see cref="FakeCode"/>).
 /// </summary>
 internal sealed class FakePlatform : IPlatform
 {
-    public IMidiPorts Midi { get; } = new NoMidi();
+    public IMidiPorts Midi { get; set; } = new NoMidi();
 
     public FakeAudio? Audio { get; private set; }
 

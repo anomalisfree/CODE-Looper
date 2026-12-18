@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using CodeLooper.Desktop.ViewModels;
 
 namespace CodeLooper.Desktop.Themes;
@@ -29,6 +30,11 @@ public static class StateBrushes
         ViewModels.Tone.Text => Find("TextBrush"),
         _ => Find("MutedBrush"),
     };
+
+    /// <summary>A colour given as 0xRRGGBB (a block of the preset editor): <c>Background="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}"</c>.</summary>
+    public static IValueConverter Rgb { get; } = new FuncValueConverter<uint, IBrush>(rgb => RgbBrush(rgb));
+
+    public static IBrush RgbBrush(uint rgb) => new ImmutableSolidColorBrush(Color.FromUInt32(0xFF000000 | (rgb & 0xFFFFFF)));
 
     private static IBrush Find(string key) =>
         Application.Current is { } app && app.TryGetResource(key, app.ActualThemeVariant, out var value) && value is IBrush brush

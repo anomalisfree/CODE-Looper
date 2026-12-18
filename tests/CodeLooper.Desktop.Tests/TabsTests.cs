@@ -163,7 +163,7 @@ public sealed class TabsTests : IDisposable
         string keys = string.Join("\n", Find<Avalonia.Controls.Primitives.UniformGrid>(looper.Window, "KeyList").Children.OfType<TextBlock>()
             .Select(t => string.Concat(t.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text))));
         Assert.Contains(L.T("keys.tuner"), keys);
-        Assert.DoesNotContain(L.T("keys.editor"), keys); // E comes with the preset editor
+        Assert.Contains(L.T("keys.editor"), keys);       // E opens the preset editor
         if (OperatingSystem.IsMacOS())
         {
             Assert.Contains("Cmd+Z", keys);

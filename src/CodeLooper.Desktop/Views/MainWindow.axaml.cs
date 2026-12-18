@@ -81,6 +81,34 @@ public partial class MainWindow : Window
     internal Task OpenCalibration() =>
         Vm is { } vm ? new CalibrationWindow { DataContext = vm.CreateCalibration() }.ShowDialog(this) : Task.CompletedTask;
 
+    private PresetEditorWindow? _editor;
+
+    private void OnPresetEditor(object? sender, RoutedEventArgs e) => OpenPresetEditor();
+
+    /// <summary>The CODE preset editor: one window, not modal (the looper keeps working); a second call brings it to the front.</summary>
+    internal PresetEditorWindow? OpenPresetEditor()
+    {
+        if (_editor is { } open)
+        {
+            if (open.WindowState == WindowState.Minimized) open.WindowState = WindowState.Normal;
+            open.Activate();
+            return open;
+        }
+        if (Vm is not { } vm) return null;
+        var editor = new PresetEditorWindow { DataContext = vm.CreatePresetEditor() };
+        if (Screens.ScreenFromWindow(this) is { } screen)
+        {
+            // as the WPF window: never larger than the screen's working area
+            var work = screen.WorkingArea.Size.ToSize(screen.Scaling);
+            editor.Width = Math.Min(editor.Width, work.Width * 0.96);
+            editor.Height = Math.Min(editor.Height, work.Height * 0.96);
+        }
+        editor.Closed += (_, _) => _editor = null;
+        _editor = editor;
+        editor.Show(this);
+        return editor;
+    }
+
     /// <summary>A double click on the tuner's concert pitch sets it back to 440 Hz.</summary>
     private void OnReferenceDoubleTapped(object? sender, TappedEventArgs e) => Vm?.Tuner.ReferenceResetCommand.Execute(null);
 
@@ -187,7 +215,7 @@ public partial class MainWindow : Window
                 case Key.PageUp: host.Execute(LooperAction.PreviousPreset); break;
                 case Key.T when !command: host.Execute(LooperAction.ToggleTuner); break;
                 case Key.Escape when vm.Tuner.IsOpen: vm.Tuner.Close(); break;
-                // E (preset editor) comes with the editor
+                case Key.E when !command: OpenPresetEditor(); break;
                 default: handled = false; break;
             }
         }

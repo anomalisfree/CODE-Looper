@@ -400,7 +400,7 @@ Windows is still to come.
   - *MIDI monitor* with Clear, *Log*, and *Audio*: the stream's state and figures and **Restart audio**, the way
     back after a lost device (the stream watch of part 2 reports it). Calibrate and Settings come with part 3.
   - *Keys*: the key list, with the Mac's names: Cmd+Z, Cmd+Y, delete, Shift+delete (`Views/KeyNames.cs`). The line
-    for E is left out until the preset editor exists.
+    for E is left out until the preset editor exists (part 5 adds it).
 - **The tuner** over the tracks, as in WPF: the Tuner button in the header, T (not Cmd+T), a footswitch
   assignment; Escape or ✕ closes it. The note with its octave, string, pitch and cents; the meter with needle and
   strobe (`Controls/TunerMeter.cs`, moved one to one, driven by the window's frames); flat, sharp, in tune; the
@@ -421,6 +421,48 @@ Windows is still to come.
   headers in one row.
 - **Not checked yet:** a real screen, a real footswitch learning an assignment, a real guitar on the tuner, and a
   real lost device brought back with Restart audio (the cable test is with the owner).
+
+**Part 5, the preset editor** (17 December 2026, built and tested on a CODE in memory; not yet run with the amp).
+
+- **The window** (`Views/PresetEditorWindow.axaml`, `ViewModels/PresetEditorViewModel.cs`), as in WPF 1.1: the
+  amp's 100 slots or a file's presets on the left (Read all, Save all 100 to a file, Open a preset file), the name,
+  Live on the amp, Undo changes, To file, To the amp; the chain (a click on a block shows its card, its light
+  switches it); the gold amp panel and the four effect cards (4 columns from 1150 pixels, else 2), TAP; the status
+  with a link to the backups. The knobs (`Controls/Knob.cs`) are moved one to one: drag up and down (Shift finer),
+  wheel, arrows, Page Up/Down, Home/End, a double click for the middle. Opened with the Preset editor button under
+  the CODE panel or E, one window at a time.
+- **Writing to the amp is as in WPF, unchanged:** edits play live as Control Changes; the amp's memory is written
+  only by the store panel's Store button: before the first store of a run all 100 slots go to a backup, before each
+  store the slot itself, after it the slot is read back and compared. The code under it is the shared host's
+  (`CodeAmp.StorePresetAsync`, `PresetBackup`); `PresetBackup` only takes a folder now, for the tests.
+- **Differences from WPF, on purpose:**
+  - Questions are the app's own async ones, without a title; files go through the system's dialogs (types from the
+    WPF filters, `AvaloniaDialogs.Types`).
+  - The check of the four panel controls after an edit runs as a delayed task, not a timer; a newer edit cancels it.
+  - Two guards more: a type list that empties (index −1) sends nothing; Store does nothing while the panel is closed.
+  - A knob never corrects a bound value, so a value that arrives before its range cannot be written back to the amp;
+    only the control that is shown for a parameter (knob or choice list) is built.
+  - Closing with unsaved changes asks only when the player closes the window itself.
+  - Paths show the home folder as "~" (no user name in pictures); ▶ is drawn as text, not as the blue emoji.
+  - Long button texts under the list take a second line (French and Polish did not fit in one).
+- **Pictures:** `--editor` adds the editor with made-up presets, without an amp: `-editor.png` (1500×900, with a
+  report of texts that do not fit), `-editor-small.png` (1180×720, Delay highlighted), `-editor-store.png` (the
+  store panel open; nothing is stored).
+- **Tests** (30 more, 121 in all) on `FakeCode`, a CODE in memory that answers recalls and keeps what is stored;
+  backups go to a folder of the test. E and the button open one editor that only reads; a knob dragged, an effect
+  switched and a reverb type chosen send one Control Change each and store nothing; another slot from the list sends
+  a Program Change only (no control written back); a knob turned on the amp shows in the editor; Store writes once,
+  only from the panel's button, after reading all 100 slots and the slot, then reads it back, and the backup holds
+  the slot as it was; Cancel and Store with the panel closed write nothing; with a slot that does not answer the
+  backup fails and nothing is written; a slot that reads back otherwise is reported; closing with changes asks; the
+  backups link; the save panel's file names; the editor at two sizes and with the store panel in all 11 languages.
+- **Found on the way:** the made-up amp's answers went into the player's real `midi-monitor.log`. A sandbox run
+  (tests, pictures) now keeps out of it, as it already kept out of `looper.log`; a test checks the file is untouched.
+  With the owner's amp, Save all 100 to a file made `CODE-2026-12-18.codebank.codebank`: the Mac's save panel knows
+  .wav but not the looper's own extensions (an app run without a bundle declares no types) and adds them to a name
+  that has them. On the Mac the name is now offered without them, and the chosen path gets its extension once.
+- **Not checked yet:** a real screen, the real amp (reading, live edits; a store only by the owner's hand), and the
+  file dialogs on the Mac.
 
 ### The tuner on a real guitar
 

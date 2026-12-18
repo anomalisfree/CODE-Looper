@@ -14,8 +14,7 @@
          are the looper's again -->
 
     <!-- The WPF window (CodeLooper.App/MainWindow.xaml) moves over part by part (docs/dev/mac-port.md, step 3).
-         Here: the header, the tracks, the tuner, the CODE panel, the transport and the tabs. Still to come: the
-         settings, calibration and preset editor buttons with their windows. -->
+         Here: all of it, with the settings, calibration and preset editor windows. -->
     <Window.Resources>
         <!-- items whose text follows the language; a bound template, so the closed combo box follows it too -->
         <DataTemplate x:Key="TextOptionTemplate" x:DataType="vm:TextOption">
@@ -357,6 +356,9 @@
                             <ComboBox ItemsSource="{Binding AmpPresetOptions}" SelectedValueBinding="{ReflectionBinding Key}" SelectedValue="{Binding SelectedAmpPreset}"
                                       IsEnabled="{Binding AmpConnected}" HorizontalAlignment="Stretch" />
                         </DockPanel>
+
+                        <Button AutomationProperties.AutomationId="AmpEditor" Content="{l:T code.editor}" Click="OnPresetEditor" Margin="0,8,0,0" Padding="10,7"
+                                FontWeight="SemiBold" BorderBrush="{DynamicResource AccentBrush}" ToolTip.Tip="{l:T code.editorTip}" />
 
                         <ItemsControl AutomationProperties.AutomationId="AmpKnobs" ItemsSource="{Binding Knobs}" Margin="0,10,0,0" Focusable="False">
                             <ItemsControl.ItemTemplate>
@@ -749,8 +751,8 @@
                                 <Run Classes="Key" Text="Shift+S" /> — <Run Text="{l:T keys.stopAll}" /><LineBreak />
                                 <Run Classes="Key" Text="Enter" /> — <Run Text="{l:T keys.playStopAll}" /><LineBreak />
                                 <Run Classes="Key" Text="R" /> — <Run Text="{l:T keys.restart}" /><LineBreak />
-                                <Run Classes="Key" Text="C" /> — <Run Text="{l:T keys.capture}" />
-                                <!-- E (keys.editor) comes back with the preset editor -->
+                                <Run Classes="Key" Text="C" /> — <Run Text="{l:T keys.capture}" /><LineBreak />
+                                <Run Classes="Key" Text="E" /> — <Run Text="{l:T keys.editor}" />
                             </TextBlock>
                             <TextBlock Classes="Muted KeyList">
                                 <Run Classes="Key" Text="{x:Static v:KeyNames.Undo}" /> — <Run Text="{l:T keys.undo}" /><LineBreak />

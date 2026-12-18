@@ -1,0 +1,529 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:CodeLooper.Desktop.ViewModels"
+        xmlns:c="using:CodeLooper.Desktop.Controls"
+        xmlns:l="using:CodeLooper.Desktop.Localization"
+        xmlns:t="using:CodeLooper.Desktop.Themes"
+        xmlns:v="using:CodeLooper.Desktop.Views"
+        x:Class="CodeLooper.Desktop.Views.PresetEditorWindow"
+        x:DataType="vm:PresetEditorViewModel"
+        Title="{l:T editor.title}" Width="1500" Height="900" MinWidth="1150" MinHeight="680"
+        WindowStartupLocation="CenterOwner">
+    <!-- The CODE preset editor, as the WPF window (CodeLooper.App/PresetEditorWindow.xaml): the amp's presets on the
+         left, the edited preset on the right (name, signal chain, the gold amp panel, the four effects), the status
+         line, and the store panel over it all. WPF's triggers are classes here (Off, Dim) and the highlight frame of a
+         block is a second border over it. -->
+    <Window.Resources>
+        <!-- a knob in an effect card, in the colour of its block (the Tag of the list of controls) -->
+        <DataTemplate x:Key="KnobTemplate" x:DataType="vm:ParamViewModel">
+            <c:Knob Value="{Binding Value}" Maximum="{Binding Max}" DefaultValue="{Binding DefaultValue}" Label="{Binding Name}"
+                    ValueText="{Binding Text}" IsDimmed="{Binding IsDimmed}" Accent="{Binding $parent[ItemsControl].Tag}"
+                    Margin="2,0" ToolTip.Tip="{Binding Hint}" />
+        </DataTemplate>
+        <!-- a column of modes -->
+        <DataTemplate x:Key="ChoiceTemplate" x:DataType="vm:ParamViewModel">
+            <StackPanel Width="62" Margin="2,0" Classes.Dim="{Binding IsDimmed}" ToolTip.Tip="{Binding Hint}">
+                <ListBox Classes="Seg Column" ItemsSource="{Binding Choices}" SelectedIndex="{Binding ChoiceIndex}" MinHeight="58"
+                         VerticalAlignment="Top" Tag="{Binding $parent[ItemsControl].Tag}" />
+                <TextBlock Text="{Binding Caption}" HorizontalAlignment="Center" FontSize="9.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0" />
+            </StackPanel>
+        </DataTemplate>
+        <v:ParamTemplate x:Key="ParamTemplate" Knob="{StaticResource KnobTemplate}" Choice="{StaticResource ChoiceTemplate}" />
+
+        <!-- a knob of the gold amp panel -->
+        <DataTemplate x:Key="GoldKnobTemplate" x:DataType="vm:ParamViewModel">
+            <c:Knob Value="{Binding Value}" Maximum="{Binding Max}" DefaultValue="{Binding DefaultValue}" Label="{Binding Name}"
+                    ValueText="{Binding Text}" IsDimmed="{Binding IsDimmed}" OnLight="True" Diameter="50" Margin="3,0"
+                    Accent="#FF1C150A" ToolTip.Tip="{Binding Hint}" />
+        </DataTemplate>
+
+        <!-- a block in the chain diagram -->
+        <DataTemplate x:Key="ChainBlockTemplate" x:DataType="vm:BlockViewModel">
+            <Grid ColumnDefinitions="Auto,*">
+                <TextBlock Text="›" FontSize="22" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="3,-4,3,0" />
+                <Button Grid.Column="1" Classes="Bare" Height="64" Command="{Binding HighlightCommand}" ToolTip.Tip="{Binding Description}">
+                  <Panel>
+                    <Border CornerRadius="7" Background="{DynamicResource Panel2Brush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}">
+                        <Grid ColumnDefinitions="5,*">
+                            <Border CornerRadius="7,0,0,7" Background="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}" Classes.Off="{Binding !IsOn}" />
+                            <Grid Grid.Column="1" Margin="9,6,6,6" RowDefinitions="Auto,Auto,*" Classes.Off="{Binding !IsOn}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="Light" Command="{Binding ToggleCommand}" ToolTip.Tip="{l:T editor.toggleTip}">
+                                        <Panel Width="11" Height="11">
+                                            <Ellipse Fill="#FF3A3A3A" />
+                                            <Ellipse Fill="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}" IsVisible="{Binding IsOn}">
+                                                <Ellipse.Effect>
+                                                    <DropShadowEffect Color="White" BlurRadius="8" OffsetX="0" OffsetY="0" Opacity="0.55" />
+                                                </Ellipse.Effect>
+                                            </Ellipse>
+                                        </Panel>
+                                    </Button>
+                                    <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="12" Foreground="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}" />
+                                </DockPanel>
+                                <TextBlock Grid.Row="1" Text="{Binding TypeName}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                <TextBlock Grid.Row="2" Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Bottom"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                    <Border CornerRadius="7" BorderThickness="1" BorderBrush="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}"
+                            IsVisible="{Binding IsHighlighted}" IsHitTestVisible="False" />
+                  </Panel>
+                </Button>
+            </Grid>
+        </DataTemplate>
+
+        <!-- an effect card with every control -->
+        <DataTemplate x:Key="FxCardTemplate" x:DataType="vm:BlockViewModel">
+            <Panel Tag="BlockCard" Margin="0,0,10,0">
+                <Border CornerRadius="8" Background="{DynamicResource PanelBrush}" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}" Padding="12,10">
+                    <StackPanel>
+                        <DockPanel>
+                            <ToggleButton DockPanel.Dock="Right" Classes="Led" IsChecked="{Binding IsOn}" Tag="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}"
+                                          Content="{l:T editor.on}" Margin="0" Padding="8,3" ToolTip.Tip="{l:T editor.toggleFxTip}" VerticalAlignment="Center" />
+                            <Border Width="4" Height="28" CornerRadius="2" Background="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}" Margin="0,0,8,0" />
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontWeight="Bold" FontSize="13" Foreground="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}" />
+                                <TextBlock Text="{Binding Subtitle}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                        </DockPanel>
+                        <ListBox Classes="Seg" ItemsSource="{Binding TypeLabels}" SelectedIndex="{Binding TypeIndex}"
+                                 Tag="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}" Margin="0,10,0,8" ToolTip.Tip="{Binding Description}" />
+                        <ItemsControl ItemsSource="{Binding Params}" ItemTemplate="{StaticResource ParamTemplate}" HorizontalAlignment="Center"
+                                      Tag="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{Binding Rgb, Converter={x:Static t:StateBrushes.Rgb}}"
+                        IsVisible="{Binding IsHighlighted}" IsHitTestVisible="False" />
+            </Panel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SlotTemplate" x:DataType="vm:SlotItem">
+            <Grid Margin="0,1" ColumnDefinitions="12,30,*">
+                <TextBlock Text="&#x25B6;&#xFE0E;" FontSize="9" Foreground="{DynamicResource PlayBrush}" IsVisible="{Binding IsActive}" ToolTip.Tip="{l:T editor.activeTip}" />
+                <TextBlock Grid.Column="1" Classes="SlotNumber" Classes.Editing="{Binding IsEditing}" Text="{Binding Number}" FontFamily="{DynamicResource MonoFont}" />
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Detail}" FontSize="10.5" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Window.Styles>
+        <!-- WPF's OnOpacity / DimOpacity -->
+        <Style Selector=":is(Visual).Off">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector=":is(Visual).Dim">
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+
+        <!-- a segmented choice (effect type, mode): the selected item in the colour of the list's Tag -->
+        <Style Selector="ListBox.Seg">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ListBox.Seg.Column">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="1" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ListBox.Seg ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Padding" Value="4,4" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="bd" Background="{DynamicResource Panel2Brush}" BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1" CornerRadius="4" Margin="1" Padding="{TemplateBinding Padding}">
+                        <TextBlock x:DataType="x:String" Text="{Binding}" HorizontalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="ListBox.Seg.Column ListBoxItem">
+            <Setter Property="Padding" Value="3,1" />
+            <Setter Property="FontSize" Value="10.5" />
+        </Style>
+        <Style Selector="ListBox.Seg ListBoxItem:pointerover /template/ Border#bd">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+        <Style Selector="ListBox.Seg ListBoxItem:selected">
+            <Setter Property="Foreground" Value="#FF111111" />
+        </Style>
+        <Style Selector="ListBox.Seg ListBoxItem:selected /template/ Border#bd">
+            <Setter Property="Background" Value="{Binding $parent[ListBox].Tag}" />
+            <Setter Property="BorderBrush" Value="{Binding $parent[ListBox].Tag}" />
+        </Style>
+
+        <!-- AMP / FILE over the list -->
+        <Style Selector="RadioButton.TabToggle">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="bd" BorderThickness="0,0,0,2" BorderBrush="Transparent" Padding="10,6" Background="Transparent">
+                        <ContentPresenter Name="content" Content="{TemplateBinding Content}" HorizontalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="RadioButton.TabToggle:checked">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+        <Style Selector="RadioButton.TabToggle:checked /template/ Border#bd">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="RadioButton.TabToggle:disabled">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+
+        <!-- a chain block: a click shows its controls; the button draws nothing of its own -->
+        <Style Selector="Button.Bare">
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <ContentPresenter Name="content" Background="Transparent" Content="{TemplateBinding Content}"
+                                      HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- the light of a chain block: a bare button -->
+        <Style Selector="Button.Light">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel Background="Transparent">
+                        <ContentPresenter Name="content" Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <!-- the backups link -->
+        <Style Selector="Button.Link">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <TextBlock Name="text" Text="{TemplateBinding Content}" TextDecorations="Underline" Background="Transparent" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Button.Link:pointerover /template/ TextBlock#text">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        </Style>
+
+        <Style Selector="Button.Gold">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#FF111111" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+        <Style Selector="Button.Gold:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFE2C77E" />
+        </Style>
+        <Style Selector="Button.Gold:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#FFC9A75A" />
+        </Style>
+
+        <Style Selector="TextBlock.GoldCaption">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="#FF3A2E18" />
+            <Setter Property="Margin" Value="0,0,0,3" />
+        </Style>
+
+        <Style Selector="TextBlock.SlotNumber">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        </Style>
+        <Style Selector="TextBlock.SlotNumber.Editing">
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+
+        <!-- the slot lists: no panel of their own (they sit on the card) -->
+        <Style Selector="ListBox.Slots">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+
+        <!-- the buttons under the list fill its column (as the WPF ones); a long translation takes a second line -->
+        <Style Selector="StackPanel.Column > Button">
+            <Setter Property="Margin" Value="0,2" />
+        </Style>
+        <Style Selector="StackPanel.Column > Button :is(TextBlock)">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+    </Window.Styles>
+
+    <Grid Margin="12" ColumnDefinitions="270,*">
+
+        <!-- ============================================================ preset list -->
+        <Border AutomationProperties.AutomationId="EditorSlots" Classes="Card" Padding="8" Margin="0,0,12,0">
+            <DockPanel>
+                <UniformGrid DockPanel.Dock="Top" Rows="1" Margin="0,0,0,6">
+                    <RadioButton Classes="TabToggle" GroupName="EditorList" Content="{l:T editor.tabAmp}" IsChecked="{Binding ShowAmp}" />
+                    <RadioButton Classes="TabToggle" GroupName="EditorList" Content="{l:T editor.tabFile}" IsChecked="{Binding ShowFile}" IsEnabled="{Binding HasFile}" />
+                </UniformGrid>
+
+                <StackPanel AutomationProperties.AutomationId="EditorFiles" Classes="Column" DockPanel.Dock="Bottom" Margin="0,8,0,0" IsEnabled="{Binding NotBusy}">
+                    <StackPanel Classes="Column" IsVisible="{Binding ShowAmp}">
+                        <Button AutomationProperties.AutomationId="EditorReadAll" Content="{l:T editor.readAll}" Command="{Binding RefreshAllCommand}"
+                                IsEnabled="{Binding AmpConnected}" ToolTip.Tip="{l:T editor.readAllTip}" />
+                        <Button AutomationProperties.AutomationId="EditorExportAll" Content="{l:T editor.exportAll}" Command="{Binding ExportAllCommand}"
+                                IsEnabled="{Binding AmpConnected}" ToolTip.Tip="{l:T editor.exportAllTip}" />
+                    </StackPanel>
+                    <StackPanel Classes="Column" IsVisible="{Binding ShowFile}">
+                        <Button AutomationProperties.AutomationId="EditorStoreAll" Content="{l:T editor.storeAll}" Command="{Binding StoreAllFromFileCommand}"
+                                IsEnabled="{Binding AmpConnected}" ToolTip.Tip="{l:T editor.storeAllTip}" />
+                    </StackPanel>
+                    <Button AutomationProperties.AutomationId="EditorOpenFile" Content="{l:T editor.openFile}" Command="{Binding OpenFileCommand}"
+                            ToolTip.Tip="{l:T editor.openFileTip}" />
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Top" Text="{Binding FileTitle}" Classes="Muted" FontSize="11" Margin="4,0,0,4"
+                           TextTrimming="CharacterEllipsis" IsVisible="{Binding ShowFile}" />
+
+                <Panel>
+                    <ListBox AutomationProperties.AutomationId="EditorSlotList" Classes="Slots" ItemsSource="{Binding Slots}" SelectedItem="{Binding SelectedSlot}"
+                             ItemTemplate="{StaticResource SlotTemplate}" IsVisible="{Binding ShowAmp}" />
+                    <ListBox AutomationProperties.AutomationId="EditorFileList" Classes="Slots" ItemsSource="{Binding FileItems}" SelectedItem="{Binding SelectedFileItem}"
+                             ItemTemplate="{StaticResource SlotTemplate}" IsVisible="{Binding ShowFile}" />
+                </Panel>
+            </DockPanel>
+        </Border>
+
+        <!-- ============================================================ editor -->
+        <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
+
+            <!-- header -->
+            <Border Classes="Card" Padding="14,10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" IsEnabled="{Binding NotBusy}">
+                        <CheckBox AutomationProperties.AutomationId="EditorLive" Content="{l:T editor.live}" IsChecked="{Binding Live}" Margin="0,0,12,0"
+                                  IsEnabled="{Binding AmpConnected}" ToolTip.Tip="{l:T editor.liveTip}" />
+                        <Button AutomationProperties.AutomationId="EditorAudition" Content="{l:T editor.audition}" Command="{Binding AuditionCommand}"
+                                IsEnabled="{Binding AmpConnected}" IsVisible="{Binding !Live}" ToolTip.Tip="{l:T editor.auditionTip}" />
+                        <Button AutomationProperties.AutomationId="EditorRevert" Content="{l:T editor.revert}" Command="{Binding RevertCommand}"
+                                ToolTip.Tip="{l:T editor.revertTip}" IsVisible="{Binding IsDirty}" />
+                        <Button AutomationProperties.AutomationId="EditorSaveFile" Content="{l:T editor.saveFile}" Command="{Binding SaveToFileCommand}"
+                                ToolTip.Tip="{l:T editor.saveFileTip}" />
+                        <Button AutomationProperties.AutomationId="EditorStore" Classes="Gold" Content="{l:T editor.store}" Command="{Binding OpenStoreCommand}"
+                                IsEnabled="{Binding AmpConnected}" Padding="14,6" ToolTip.Tip="{l:T editor.storeTip}" />
+                    </StackPanel>
+                    <DockPanel AutomationProperties.AutomationId="EditorName" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <TextBox AutomationProperties.AutomationId="EditorNameBox" DockPanel.Dock="Left" Text="{Binding PresetName}" MaxLength="18" Width="280" FontSize="22"
+                                 FontWeight="SemiBold" Padding="6,2" ToolTip.Tip="{l:T editor.nameTip}" />
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding SourceText}" Classes="Muted" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{l:T editor.dirty}" Foreground="{DynamicResource DubBrush}" FontSize="11.5" TextTrimming="CharacterEllipsis"
+                                       IsVisible="{Binding IsDirty}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <!-- signal chain -->
+            <Border AutomationProperties.AutomationId="EditorChain" Grid.Row="1" Classes="Card" Margin="0,10,0,0" Padding="10,10">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Border CornerRadius="7" Background="{DynamicResource Panel2Brush}" Padding="10,0" Height="64" ToolTip.Tip="{l:T editor.inputTip}">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="🎸" FontSize="20" HorizontalAlignment="Center" />
+                            <TextBlock Text="{l:T editor.in}" FontSize="10" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Chain}" ItemTemplate="{StaticResource ChainBlockTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Rows="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <TextBlock Text="›" FontSize="22" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Margin="3,-4,3,0" />
+                        <Border CornerRadius="7" Background="{DynamicResource Panel2Brush}" Padding="10,0" Height="64" ToolTip.Tip="{l:T editor.outputTip}">
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="🔊" FontSize="20" HorizontalAlignment="Center" />
+                                <TextBlock Text="{l:T editor.out}" FontSize="10" Foreground="{DynamicResource MutedBrush}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- all controls -->
+            <ScrollViewer Name="ControlsScroll" Grid.Row="2" Margin="0,10,0,0" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" SizeChanged="OnControlsSizeChanged">
+                <StackPanel>
+                    <!-- amp head: gold panel -->
+                    <Panel AutomationProperties.AutomationId="EditorAmp">
+                        <Border CornerRadius="9" BorderThickness="2" Padding="3" BorderBrush="#FF2A2A2A" Background="#FF161616">
+                            <Border CornerRadius="6" Padding="16,10,16,8">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                        <GradientStop Color="#FFE2C77E" Offset="0" />
+                                        <GradientStop Color="#FFC9A75A" Offset="0.55" />
+                                        <GradientStop Color="#FFB08F45" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <WrapPanel>
+                                    <!-- preamp -->
+                                    <StackPanel DataContext="{Binding Amp}" x:DataType="vm:BlockViewModel" Tag="BlockCard" Orientation="Horizontal">
+                                        <StackPanel Margin="0,0,18,0" VerticalAlignment="Top" Width="170">
+                                            <TextBlock Text="M A R S H A L L" FontFamily="Georgia" FontStyle="Italic" FontSize="17" FontWeight="Bold"
+                                                       Foreground="#FF1C150A" Margin="0,0,0,6" />
+                                            <DockPanel Margin="0,0,0,3">
+                                                <ToggleButton DockPanel.Dock="Right" Classes="Led" IsChecked="{Binding IsOn}" Tag="{DynamicResource PlayBrush}" Content="AMP"
+                                                              Margin="4,0,0,0" Padding="6,2" ToolTip.Tip="{l:T editor.ampToggleTip}" />
+                                                <TextBlock Text="{l:T editor.ampModel}" Classes="GoldCaption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                            <ComboBox ItemsSource="{Binding Types}" SelectedIndex="{Binding TypeIndex}" MaxDropDownHeight="440"
+                                                      HorizontalAlignment="Stretch" ToolTip.Tip="{Binding Description}" />
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Params}" ItemTemplate="{StaticResource GoldKnobTemplate}" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <Rectangle Width="2" Fill="#55000000" Margin="14,4" />
+
+                                    <!-- power amp -->
+                                    <StackPanel DataContext="{Binding PowerAmp}" x:DataType="vm:BlockViewModel" Orientation="Horizontal" Tag="BlockCard">
+                                        <StackPanel Width="160" VerticalAlignment="Top" Margin="0,27,8,0">
+                                            <DockPanel Margin="0,0,0,3">
+                                                <ToggleButton DockPanel.Dock="Right" Classes="Led" IsChecked="{Binding IsOn}" Tag="{DynamicResource PlayBrush}" Content="PWR"
+                                                              Margin="4,0,0,0" Padding="6,2" ToolTip.Tip="{l:T editor.powerToggleTip}" />
+                                                <TextBlock Text="{l:T editor.powerAmp}" Classes="GoldCaption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </DockPanel>
+                                            <ComboBox ItemsSource="{Binding Types}" SelectedIndex="{Binding TypeIndex}" HorizontalAlignment="Stretch"
+                                                      ToolTip.Tip="{Binding Description}" />
+                                        </StackPanel>
+                                        <ItemsControl ItemsSource="{Binding Params}" ItemTemplate="{StaticResource GoldKnobTemplate}" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <Rectangle Width="2" Fill="#55000000" Margin="14,4" />
+
+                                    <!-- cabinet -->
+                                    <StackPanel DataContext="{Binding Cabinet}" x:DataType="vm:BlockViewModel" Width="150" VerticalAlignment="Top" Margin="0,27,0,0" Tag="BlockCard">
+                                        <DockPanel Margin="0,0,0,3">
+                                            <ToggleButton DockPanel.Dock="Right" Classes="Led" IsChecked="{Binding IsOn}" Tag="{DynamicResource PlayBrush}" Content="CAB"
+                                                          Margin="4,0,0,0" Padding="6,2" ToolTip.Tip="{l:T editor.cabToggleTip}" />
+                                            <TextBlock Text="{l:T editor.cabinet}" Classes="GoldCaption" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <ComboBox ItemsSource="{Binding Types}" SelectedIndex="{Binding TypeIndex}" HorizontalAlignment="Stretch"
+                                                  ToolTip.Tip="{Binding Description}" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </Border>
+                        </Border>
+                        <Border CornerRadius="9" BorderThickness="2" BorderBrush="{DynamicResource AccentBrush}" IsHitTestVisible="False"
+                                IsVisible="{Binding Amp.IsHighlighted}" />
+                    </Panel>
+
+                    <!-- effects -->
+                    <UniformGrid AutomationProperties.AutomationId="EditorEffects" Name="FxGrid" Columns="4" Margin="0,10,-10,0">
+                        <ContentControl Content="{Binding Pedal}" ContentTemplate="{StaticResource FxCardTemplate}" Margin="0,0,0,10" />
+                        <ContentControl Content="{Binding Modulation}" ContentTemplate="{StaticResource FxCardTemplate}" Margin="0,0,0,10" />
+                        <Panel Margin="0,0,0,10">
+                            <ContentControl Content="{Binding Delay}" ContentTemplate="{StaticResource FxCardTemplate}" />
+                            <Button AutomationProperties.AutomationId="EditorTap" Content="TAP" Command="{Binding TapTempoCommand}" HorizontalAlignment="Right"
+                                    VerticalAlignment="Top" Margin="0,9,84,0" Padding="8,3" FontSize="11" FontWeight="Bold" ToolTip.Tip="{l:T editor.tapTip}" />
+                        </Panel>
+                        <ContentControl Content="{Binding Reverb}" ContentTemplate="{StaticResource FxCardTemplate}" Margin="0,0,0,10" />
+                    </UniformGrid>
+
+                    <TextBlock Classes="Muted" FontSize="11" TextWrapping="Wrap" Margin="2,0,0,0" Text="{l:T editor.help}" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- status -->
+            <Border AutomationProperties.AutomationId="EditorStatus" Grid.Row="3" Classes="Card" Margin="0,10,0,0" Padding="12,7">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="Link" Content="{l:T editor.backups}" Command="{Binding OpenBackupsCommand}" />
+                    <Ellipse Width="8" Height="8" Fill="{Binding StatusTone, Converter={x:Static t:StateBrushes.Tone}}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock AutomationProperties.AutomationId="EditorStatusText" Text="{Binding StatusText}"
+                               Foreground="{Binding StatusTone, Converter={x:Static t:StateBrushes.Tone}}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
+            <!-- store panel -->
+            <Panel AutomationProperties.AutomationId="EditorStorePanel" Grid.RowSpan="4" Background="#C0000000" IsVisible="{Binding StorePanelOpen}">
+                <Border Classes="Card" Width="560" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20" BorderBrush="{DynamicResource AccentBrush}">
+                    <StackPanel>
+                        <TextBlock Text="{l:T editor.storeTitle}" Classes="Caption" />
+                        <TextBlock Margin="0,8,0,0" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding PresetName, StringFormat='«{0}»'}" />
+                        <DockPanel Margin="0,14,0,0">
+                            <TextBlock Text="{l:T editor.toSlot}" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <ComboBox AutomationProperties.AutomationId="EditorStoreSlot" ItemsSource="{Binding StoreSlotOptions}" SelectedItem="{Binding StoreTarget}"
+                                      MaxDropDownHeight="420" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:SlotItem">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Number}" FontFamily="{DynamicResource MonoFont}" Margin="0,0,12,0" />
+                                            <TextBlock Text="{Binding Name}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Text="{Binding StoreWarning}" Foreground="{DynamicResource DubBrush}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                        <TextBlock Classes="Muted" TextWrapping="Wrap" Margin="0,10,0,0" FontSize="11.5">
+                            <Run Text="{l:T editor.storeNote}" />
+                            <Run Text="{Binding BackupFolderText}" />
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                            <Button AutomationProperties.AutomationId="EditorStoreCancel" Content="{l:T common.cancel}" Command="{Binding CancelStoreCommand}"
+                                    Padding="16,6" IsCancel="True" />
+                            <Button AutomationProperties.AutomationId="EditorStoreConfirm" Classes="Gold" Content="{l:T editor.storeConfirm}"
+                                    Command="{Binding ConfirmStoreCommand}" Padding="18,6" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Panel>
+        </Grid>
+    </Grid>
+</Window>

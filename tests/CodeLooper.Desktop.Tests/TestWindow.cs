@@ -21,8 +21,10 @@ internal sealed class Looper : IDisposable
     public FakePlatform Platform { get; } = new();
     public FakeDialogs Dialogs { get; } = new();
 
-    public Looper(string language)
+    /// <param name="midi">The MIDI ports: none, or a CODE in memory (<see cref="FakeCode"/>).</param>
+    public Looper(string language, Midi.IMidiPorts? midi = null)
     {
+        if (midi is not null) Platform.Midi = midi;
         L.SetLanguage(language);
         var settings = AppSettings.Fresh();
         settings.Language = language;

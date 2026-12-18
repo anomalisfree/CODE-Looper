@@ -31,18 +31,50 @@ internal sealed class AvaloniaDialogs(Func<Window?> main) : IDialogs
     public async Task<string?> SaveFile(string title, string folder, string fileName, FileKind kind)
     {
         if (Owner() is not { } window) return null;
+        string? extension = Extension(kind);
         var storage = window.StorageProvider;
         var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = title,
-            SuggestedFileName = fileName,
+            SuggestedFileName = SuggestedName(fileName, kind, OperatingSystem.IsMacOS()),
             SuggestedStartLocation = await Folder(storage, folder),
             // a session is saved as a folder named after the file: no type to choose
-            FileTypeChoices = kind == FileKind.Wav ? [Wav] : null,
-            DefaultExtension = kind == FileKind.Wav ? "wav" : null,
+            FileTypeChoices = kind switch
+            {
+                FileKind.Wav => [Wav],
+                FileKind.Preset => Types(L.T("ed.filterPreset")),
+                FileKind.Bank => Types(L.T("ed.filterBank")),
+                _ => null,
+            },
+            DefaultExtension = extension,
             ShowOverwritePrompt = true,
         });
-        return file?.TryGetLocalPath();
+        return WithExtension(file?.TryGetLocalPath(), extension);
+    }
+
+    private static string? Extension(FileKind kind) => kind switch
+    {
+        FileKind.Wav => "wav",
+        FileKind.Preset => "codepreset",
+        FileKind.Bank => "codebank",
+        _ => null,
+    };
+
+    /// <summary>
+    /// The name offered in the save panel. The Mac's panel knows .wav as a type and leaves it alone, but not the
+    /// looper's own extensions (an app run without a bundle declares no types): it adds them to the name even when
+    /// it has them, "CODE-2026-12-18.codebank.codebank". There the name goes without them and the panel adds them.
+    /// </summary>
+    internal static string SuggestedName(string fileName, FileKind kind, bool mac) =>
+        mac && kind is FileKind.Preset or FileKind.Bank ? Path.GetFileNameWithoutExtension(fileName) : fileName;
+
+    /// <summary>The chosen path with its extension once: added when it is missing, a doubled one made single.</summary>
+    internal static string? WithExtension(string? path, string? extension)
+    {
+        if (path is null || extension is null) return path;
+        string dot = "." + extension;
+        while (path.EndsWith(dot + dot, StringComparison.OrdinalIgnoreCase)) path = path[..^dot.Length];
+        return path.EndsWith(dot, StringComparison.OrdinalIgnoreCase) ? path : path + dot;
     }
 
     public async Task<string?> OpenFile(string title, string folder, FileKind kind)
@@ -54,7 +86,12 @@ internal sealed class AvaloniaDialogs(Func<Window?> main) : IDialogs
             Title = title,
             AllowMultiple = false,
             SuggestedStartLocation = await Folder(storage, folder),
-            FileTypeFilter = [kind == FileKind.Wav ? Wav : Session()],
+            FileTypeFilter = kind switch
+            {
+                FileKind.Wav => [Wav],
+                FileKind.Presets => Types(L.T("ed.filterOpen")),
+                _ => [Session()],
+            },
         });
         return files.Count > 0 ? files[0].TryGetLocalPath() : null;
     }
@@ -78,6 +115,27 @@ internal sealed class AvaloniaDialogs(Func<Window?> main) : IDialogs
         AppleUniformTypeIdentifiers = ["public.json"],
         MimeTypes = ["application/json"],
     };
+
+    /// <summary>
+    /// The file types of a WPF filter ("CODE preset (*.codepreset)|*.codepreset|SysEx (*.syx)|*.syx"), as the
+    /// language files give them: a name, then its patterns.
+    /// </summary>
+    internal static List<FilePickerFileType> Types(string filter)
+    {
+        var parts = filter.Split('|');
+        var types = new List<FilePickerFileType>();
+        for (int i = 0; i + 1 < parts.Length; i += 2)
+        {
+            var patterns = parts[i + 1].Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            types.Add(new FilePickerFileType(parts[i])
+            {
+                Patterns = patterns,
+                // the Mac's panel makes types of the extensions itself; "*.*" is any file
+                AppleUniformTypeIdentifiers = patterns.Contains("*.*") ? ["public.item"] : null,
+            });
+        }
+        return types;
+    }
 
     private static async Task<IStorageFolder?> Folder(IStorageProvider storage, string path)
     {

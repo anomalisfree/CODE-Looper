@@ -88,7 +88,8 @@ public sealed class ActionOption(LooperAction action)
 /// framework: states and colour roles instead of brushes, <see cref="IUiThread"/> instead of WPF's dispatcher,
 /// <see cref="IDialogs"/> instead of message boxes and file dialogs. Keep the texts and the logic the same as in the
 /// WPF one. The settings and calibration windows get their own view models (<see cref="CreateSettings"/>,
-/// <see cref="CreateCalibration"/>); the WPF app has that code in its windows.
+/// <see cref="CreateCalibration"/>); the WPF app has that code in its windows. The preset editor's model
+/// (<see cref="CreatePresetEditor"/>) is the WPF one moved over.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject, IDisposable
 {
@@ -216,6 +217,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     /// <summary>The calibration window's model.</summary>
     public CalibrationViewModel CreateCalibration() => new(Host);
+
+    /// <summary>The preset editor's model: it reads the amp at once (nothing is written until the player stores).</summary>
+    public PresetEditorViewModel CreatePresetEditor() => new(Host, _ui, _dialogs);
 
     public TunerViewModel Tuner { get; }
 
@@ -1061,6 +1065,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void WriteMidiFile(string line)
     {
+        if (Host.IsSandbox) return; // tests and pictures keep out of the player's log, as the host's journal does
         try
         {
             if (_midiFile is null)
