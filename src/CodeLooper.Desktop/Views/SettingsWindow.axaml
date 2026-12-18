@@ -110,10 +110,22 @@
                         <TextBlock Text="{l:T settings.autosaveHint}" Classes="OptionHint" />
                     </StackPanel>
                 </CheckBox>
-                <CheckBox AutomationProperties.AutomationId="SettingsTiming" IsChecked="{Binding Timing}" Margin="0,0,0,4">
+                <CheckBox AutomationProperties.AutomationId="SettingsTiming" IsChecked="{Binding Timing}" Margin="0,0,0,6">
                     <StackPanel>
                         <TextBlock Text="{l:T settings.timing}" Classes="OptionTitle" />
                         <TextBlock Text="{l:T settings.timingHint}" Classes="OptionHint" />
+                    </StackPanel>
+                </CheckBox>
+                <CheckBox AutomationProperties.AutomationId="SettingsScreenOn" IsChecked="{Binding ScreenOn}" Margin="0,0,0,6">
+                    <StackPanel>
+                        <TextBlock Text="{l:T settings.screenOn}" Classes="OptionTitle" />
+                        <TextBlock Text="{l:T settings.screenOnHint}" Classes="OptionHint" />
+                    </StackPanel>
+                </CheckBox>
+                <CheckBox AutomationProperties.AutomationId="SettingsAfterSleep" IsChecked="{Binding AfterSleep}" Margin="0,0,0,4">
+                    <StackPanel>
+                        <TextBlock Text="{l:T settings.afterSleep}" Classes="OptionTitle" />
+                        <TextBlock Text="{l:T settings.afterSleepHint}" Classes="OptionHint" />
                     </StackPanel>
                 </CheckBox>
 

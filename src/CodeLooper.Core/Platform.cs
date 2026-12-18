@@ -22,4 +22,24 @@ public interface IPlatform
 
     /// <summary>The audio has an exclusive mode (<see cref="AudioOptions.Exclusive"/>): WASAPI has, CoreAudio has not.</summary>
     bool HasExclusiveMode { get; }
+
+    /// <summary>
+    /// Keeps the screen on, and so the computer awake, until the returned handle is disposed; the player can still
+    /// put the computer to sleep or close the lid. Null where the system offers no way. Windows ties it to the
+    /// calling thread: take and release it on the UI thread.
+    /// </summary>
+    IDisposable? KeepScreenOn(string reason) => null;
+
+    /// <summary>
+    /// Calls <paramref name="willSleep"/>, on a thread of its own, when the computer is about to sleep; the sleep
+    /// waits until it returns, so it must be short. Disposing the handle stops it. Null where the system does not tell
+    /// (the looper then notices the sleep only after it: <see cref="TimeAsleep"/>).
+    /// </summary>
+    IDisposable? OnWillSleep(Action willSleep) => null;
+
+    /// <summary>
+    /// How long the computer has slept since it started, from two clocks of the system, one that counts the sleep
+    /// and one that does not: it only grows, and setting the clock does not move it. Null where unknown.
+    /// </summary>
+    TimeSpan? TimeAsleep() => null;
 }

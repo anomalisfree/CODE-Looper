@@ -184,4 +184,20 @@ internal sealed class MessageWindow : Window
     /// <summary>Shows the message over <paramref name="owner"/>; true when the player answered yes (or OK).</summary>
     public static Task<bool> Show(Window owner, string text, bool error, bool question) =>
         new MessageWindow(text, error, question).ShowDialog<bool>(owner);
+
+    /// <summary>
+    /// A message with no window under it (the app's only window): shown at the middle of the screen, in the Dock;
+    /// <paramref name="closed"/> runs when the player closes it.
+    /// </summary>
+    public static MessageWindow ShowAlone(string text, Action closed)
+    {
+        var window = new MessageWindow(text, error: false, question: false)
+        {
+            WindowStartupLocation = WindowStartupLocation.CenterScreen,
+            ShowInTaskbar = true,
+        };
+        window.Closed += (_, _) => closed();
+        window.Show();
+        return window;
+    }
 }

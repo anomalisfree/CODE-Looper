@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using CodeLooper.Mac;
 using CodeLooper.Mac.Audio;
 using CodeLooper.Mac.Midi;
 using CodeLooper.Marshall;
@@ -145,5 +147,52 @@ public class MacBackEndTests
         Assert.Equal(reply, received?.SysEx);
         Assert.True(CodeSysEx.TryParseData(received!.Value.SysEx!, out var parsed));
         Assert.Equal("DSL Clean", parsed.Preset.Name);
+    }
+
+    [Fact]
+    public void The_screen_is_kept_on_until_the_handle_is_disposed()
+    {
+        if (!OperatingSystem.IsMacOS()) return;
+        string reason = $"CODE Looper test {Guid.NewGuid():N}";
+        using (var screen = MacPower.KeepScreenOn(reason))
+        {
+            Assert.NotNull(screen);
+            Assert.Contains(reason, Assertions()); // macOS lists it for this process
+        }
+        Assert.DoesNotContain(reason, Assertions());
+    }
+
+    [Fact]
+    public void The_time_asleep_stands_still_while_the_Mac_is_awake()
+    {
+        if (!OperatingSystem.IsMacOS()) return;
+        var before = MacPower.TimeAsleep();
+        Thread.Sleep(200);
+        var after = MacPower.TimeAsleep();
+        Assert.True(after >= before);
+        Assert.True(after - before < TimeSpan.FromMilliseconds(50), $"grew by {(after - before).TotalMilliseconds} ms awake");
+    }
+
+    [Fact]
+    public void The_Mac_is_listened_to_for_its_sleep_until_the_handle_is_disposed()
+    {
+        if (!OperatingSystem.IsMacOS()) return;
+        var notice = MacSleepNotice.Start(() => { });
+        Assert.NotNull(notice);
+        Assert.True(notice.Listening);
+        Assert.Equal(0, notice.Notices);
+        var stopped = Stopwatch.StartNew();
+        notice.Dispose();
+        notice.Dispose(); // twice is harmless
+        Assert.False(notice.Listening);
+        Assert.True(stopped.Elapsed < TimeSpan.FromSeconds(1), $"stopped in {stopped.ElapsedMilliseconds} ms");
+    }
+
+    private static string Assertions()
+    {
+        using var pmset = Process.Start(new ProcessStartInfo("/usr/bin/pmset", "-g assertions") { RedirectStandardOutput = true })!;
+        string text = pmset.StandardOutput.ReadToEnd();
+        pmset.WaitForExit();
+        return text;
     }
 }

@@ -13,6 +13,7 @@ namespace CodeLooper.Desktop;
 public partial class App : Application
 {
     private MainViewModel? _vm;
+    private IDisposable? _single;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -53,6 +54,15 @@ public partial class App : Application
             return;
         }
 
+        // one looper at a time, as in WPF (both would open the CODE): the second one says so and goes
+        _single = SingleInstance.TryTake(SingleInstance.Name);
+        if (_single is null)
+        {
+            desktop.MainWindow = MessageWindow.ShowAlone(L.T("app.alreadyRunning"), () => desktop.Shutdown());
+            return;
+        }
+        desktop.Exit += (_, _) => _single?.Dispose();
+
         var window = new MainWindow();
         _vm = new MainViewModel(Platforms.Current(), new AvaloniaUi(), new AvaloniaDialogs(() => window));
         window.DataContext = _vm;
@@ -69,6 +79,40 @@ public partial class App : Application
         }
         catch { }
         e.Handled = true;
+    }
+}
+
+/// <summary>
+/// One looper at a time: a named mutex, as the WPF app's (the same name, so the two keep out of each other's way on
+/// Windows too). .NET has named mutexes on the Mac as well; the one who holds it lets go when it ends, crashed or not.
+/// </summary>
+internal static class SingleInstance
+{
+    public const string Name = @"Local\CodeLooper.SingleInstance";
+
+    /// <summary>The mutex, held until disposed (on the thread that took it); null when another looper holds it.</summary>
+    public static IDisposable? TryTake(string name)
+    {
+        var mutex = new Mutex(false, name);
+        try
+        {
+            if (mutex.WaitOne(0)) return new Held(mutex);
+        }
+        catch (AbandonedMutexException)
+        {
+            return new Held(mutex); // the last looper ended without letting go: it is ours now
+        }
+        mutex.Dispose();
+        return null;
+    }
+
+    private sealed class Held(Mutex mutex) : IDisposable
+    {
+        public void Dispose()
+        {
+            try { mutex.ReleaseMutex(); } catch (ApplicationException) { /* another thread: the system lets go at exit */ }
+            mutex.Dispose();
+        }
     }
 }
 

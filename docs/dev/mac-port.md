@@ -487,6 +487,46 @@ Windows is still to come.
   tolerance. The text checks in 11 languages run; reference pictures would be per system (the Mac's and Windows'
   fonts differ) and need the owner's word on where they live.
 
+**Part 7, the screen, sleep and a second copy** (18 December 2026; built and tested, not yet tried by the owner).
+The owner's choices: the screen stays on while the looper is open; after a sleep the audio comes back by itself with
+the loops kept but stopped; a second copy does not start.
+
+- **The screen** (`AppSettings.KeepScreenOn`, on, switch "Keep the screen on"): `IPlatform.KeepScreenOn` holds an
+  IOKit assertion `PreventUserIdleDisplaySleep` on the Mac (`Platform.Mac/MacPower.cs`; `pmset -g assertions` lists
+  it as "CODE Looper is open"), `SetThreadExecutionState` on Windows (taken and let go on the UI thread). The display
+  and so the computer do not doze off; closing the lid still puts it to sleep. Let go when the switch is turned off
+  and when the looper closes; not taken in the silent developer runs. Apple's header says nothing about the screen
+  saver: whether one set in System Settings still starts is not checked yet.
+- **Before sleep** (the Mac only): `IPlatform.OnWillSleep` listens to IOKit's system power notices on a thread of its
+  own (`MacSleepNotice.cs`). On "will sleep" the looper posts StopAll and silences the metronome while the audio
+  still runs, waits 100 ms for the audio thread, then lets the Mac go (always, even if something failed: else it
+  would wait half a minute). A take being recorded ends there, as a stopped loop.
+- **After sleep** (`AppSettings.RecoverAfterSleep`, on, switch "Bring the audio back after sleep";
+  `ViewModels/MainViewModel.Power.cs`, `SleepWatch.cs`): four times a second the window's frames compare the
+  platform's time asleep (`IPlatform.TimeAsleep`: `CLOCK_MONOTONIC_RAW − CLOCK_UPTIME_RAW` on the Mac,
+  `GetTickCount64 − QueryUnbiasedInterruptTime` on Windows; setting the clock does not move it). Two seconds or
+  more is a sleep: StopAll again (on Windows the first time), the metronome switched off, the log and the notice say
+  how long it slept. Two seconds later the dead stream is closed and, once the devices it ran on are listed again,
+  the audio is opened on them (the same engine: the loops stay); this repeats every two seconds until a stream has
+  run for two seconds (the callback watch reports a dead one within a second), then "The audio is back", and the
+  CODE's MIDI (the footswitch) and an extra MIDI input are connected again (reads only). After 30 seconds without
+  the devices it gives up and asks for Restart audio; it never falls back to the Mac's own speakers (another rate
+  would cost the loops). A lost device without a sleep still waits for Restart audio, as before. The switch off:
+  the old behaviour.
+- **One copy** (`App.axaml.cs`, `SingleInstance`): the named mutex `Local\CodeLooper.SingleInstance`, the WPF app's
+  name. A second copy shows "CODE Looper is running already" (`app.alreadyRunning`) in a window of its own and ends
+  when it closes. Checked on the Mac between two processes: the second is refused, and a copy killed with `kill -9`
+  leaves the lock free. The developer runs are not counted.
+- Texts in 11 languages: the two switches with hints, "slept", "back", "not back".
+- **Tests** (16 more: 146 and 236 in all): the screen held, let go by the switch and on close, not in a silent run; the stop before
+  sleep from another thread; after a sleep the loops stopped, the take ended, the same engine on a new stream,
+  waiting while the devices are missing, a stream that dies again opened again, giving up after 30 s and Restart
+  audio still working, the switch off changing nothing; naps under two seconds not counted; the lock between
+  threads and after a thread that ended holding it; the second copy's window. On the real Mac: the assertion
+  appears in `pmset` and goes, the time asleep does not grow while awake, the sleep notice starts and stops.
+- **Not checked yet:** a real sleep with the CODE (close the lid while loops play, open it), the screen saver, a
+  second copy started by hand, Windows.
+
 ### The tuner on a real guitar
 
 The first live check (17 December 2026): all well, only the tuner "wobbles, hard to catch the note". The Mac port adds
@@ -563,7 +603,8 @@ the engine still said "playing". The driver now watches the callbacks (`Audio/Ca
 device no longer responds (unplugged, switched off, or the computer was asleep)" (`audio.deviceLost`, 11
 languages), stops the engine's audio and waits for the player to restart it: the owner's decision for an unplugged
 CODE, which looks the same to the driver. `Stopwatch` on the Mac stands still while it sleeps, so only the time
-awake counts. `tools/mac-looper-check` reported such a run as "all fine" before; it now reports the error.
+awake counts. `tools/mac-looper-check` reported such a run as "all fine" before; it now reports the error. Since part 7 the
+Avalonia app brings the audio back by itself after a sleep (above).
 
 ## Setting up the Mac
 

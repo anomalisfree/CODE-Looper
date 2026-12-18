@@ -680,6 +680,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Start()
     {
         AddLog(L.T("log.started"));
+        StartPower();
         Host.StartAudio();
         RebuildTracks();
         if (!Host.IsSandbox)
@@ -861,6 +862,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         if (Notice.Length > 0 && now > _noticeUntil) Notice = "";
         Tuner.Tick(now);
+        WatchSleep(now);
 
         var engine = Host.Engine;
         if (engine is null) return;
@@ -1099,6 +1101,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         L.Changed -= OnLanguageChanged;
+        StopPower();
         SaveAutosaveOnExit();
         Host.SaveSettings();
         Host.Dispose();

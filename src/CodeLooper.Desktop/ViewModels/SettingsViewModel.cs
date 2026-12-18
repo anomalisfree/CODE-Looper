@@ -54,6 +54,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         _doubleStop = s.DoubleStopClears;
         _autosave = s.Autosave;
         _timing = s.TimingAnalysis;
+        _screenOn = s.KeepScreenOn;
+        _afterSleep = s.RecoverAfterSleep;
 
         var midiIns = Safe(platform.Midi.Inputs);
         // the CODE port is matched by name ("CODE" finds "CODE" or "2- CODE"), so the real port names are offered
@@ -105,6 +107,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _doubleStop;
     [ObservableProperty] private bool _autosave;
     [ObservableProperty] private bool _timing;
+    [ObservableProperty] private bool _screenOn;
+    [ObservableProperty] private bool _afterSleep;
 
     public IReadOnlyList<Choice<string>> MidiPorts { get; }
     [ObservableProperty] private Choice<string>? _midiPort;
@@ -158,6 +162,8 @@ public sealed partial class SettingsViewModel : ObservableObject
         s.DoubleStopClears = DoubleStop;
         s.Autosave = Autosave;
         s.TimingAnalysis = Timing;
+        s.KeepScreenOn = ScreenOn;
+        s.RecoverAfterSleep = AfterSleep;
         // the offset belongs to the (new) device and mode
         s.CurrentLatencyOffsetMs = Math.Clamp(ParseNumber(OffsetText, s.CurrentLatencyOffsetMs), -200, 500);
         s.ControllerLatencyMs = Math.Clamp(ParseNumber(FootLatencyText, s.ControllerLatencyMs), 0, 200);
@@ -185,6 +191,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         }
         if (ampChange) _main.ReconnectAmpCommand.Execute(null);
         if (extraChange) host.ConnectExtraMidi();
+        _main.ApplyScreenOn();
 
         _main.SelectedLanguage = Language;
         return true;

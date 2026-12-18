@@ -40,6 +40,45 @@ internal sealed class FakePlatform : IPlatform
 
     public IReadOnlyList<AudioDeviceInfo> RenderDevices() => Renders;
 
+    /// <summary>How many times the screen is held now (0 or 1 as the looper should keep it).</summary>
+    public int ScreenHeld { get; private set; }
+
+    /// <summary>The reasons given, one for every time the screen was taken.</summary>
+    public List<string> ScreenReasons { get; } = [];
+
+    public IDisposable? KeepScreenOn(string reason)
+    {
+        ScreenReasons.Add(reason);
+        ScreenHeld++;
+        return new Release(() => ScreenHeld--);
+    }
+
+    /// <summary>What the looper asked to be told before a sleep; a test calls it as the system would.</summary>
+    public Action? WillSleep { get; private set; }
+
+    public IDisposable? OnWillSleep(Action willSleep)
+    {
+        WillSleep = willSleep;
+        return new Release(() => WillSleep = null);
+    }
+
+    /// <summary>The computer's time asleep: a test moves it on to make it look as if the computer slept.</summary>
+    public TimeSpan? Asleep { get; set; } = TimeSpan.Zero;
+
+    public TimeSpan? TimeAsleep() => Asleep;
+
+    private sealed class Release(Action release) : IDisposable
+    {
+        private bool _done;
+
+        public void Dispose()
+        {
+            if (_done) return;
+            _done = true;
+            release();
+        }
+    }
+
     private sealed class NoMidi : IMidiPorts
     {
         public IReadOnlyList<string> Inputs() => [];

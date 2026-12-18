@@ -17,4 +17,10 @@ public sealed class MacPlatform : IPlatform
     public IReadOnlyList<AudioDeviceInfo> RenderDevices() => MacAudioDevices.Render();
 
     public bool HasExclusiveMode => false;
+
+    public IDisposable? KeepScreenOn(string reason) => MacPower.KeepScreenOn(reason);
+
+    public IDisposable? OnWillSleep(Action willSleep) => MacSleepNotice.Start(willSleep);
+
+    public TimeSpan? TimeAsleep() => MacPower.TimeAsleep();
 }
