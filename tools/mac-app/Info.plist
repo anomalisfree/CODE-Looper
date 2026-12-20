@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- CODE Looper.app's Info.plist. make-app.sh fills in the version (without its "-preview" part) and the oldest
+     macOS the app runs on (the newest that any of its native libraries asks for). -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>CODE Looper</string>
+    <key>CFBundleDisplayName</key>
+    <string>CODE Looper</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.anomalisfree.codelooper</string>
+    <key>CFBundleExecutable</key>
+    <string>CodeLooper</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleShortVersionString</key>
+    <string>@VERSION@</string>
+    <key>CFBundleVersion</key>
+    <string>@VERSION@</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>@MINOS@</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.music</string>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <!-- macOS counts the CODE's USB input as a microphone: without this text it ends the app when the audio opens. -->
+    <key>NSMicrophoneUsageDescription</key>
+    <string>CODE Looper records your guitar from the CODE amp's USB audio input.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>CODE Looper keeps your sessions, recordings and presets in Documents/CODE Looper.</string>
+</dict>
+</plist>
