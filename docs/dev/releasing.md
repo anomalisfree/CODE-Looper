@@ -31,13 +31,17 @@ git switch main
 git pull
 dotnet build CodeLooper.sln -p:EnforceCodeStyleInBuild=true
 dotnet test
-dotnet publish src\CodeLooper.App -c Release -r win-x64 --self-contained false -o publish\CodeLooper-1.1.1
-Compress-Archive -Path publish\CodeLooper-1.1.1\* -DestinationPath publish\CodeLooper-1.1.1-win-x64.zip -Force
+dotnet publish src\CodeLooper.App -c Release -r win-x64 --self-contained false -o publish\v1.1.1\CodeLooper
+Copy-Item LICENSE publish\v1.1.1\CodeLooper\
+python -c "import shutil; shutil.make_archive('publish/CodeLooper-1.1.1-win-x64', 'zip', 'publish/v1.1.1', 'CodeLooper')"
 ```
 
-- The zip holds the program's files at its top (no folder inside); it needs the .NET 9 Desktop Runtime. Since the
-  shared host (steps 2 and 3 of the port) it has `CodeLooper.Host.dll` and `CodeLooper.Platform.Windows.dll` (with
-  their `.pdb`) besides 1.1.0's files; compare with 1.1.0's zip before replacing a release's zip.
+- The zip holds one folder, `CodeLooper`, with the program's files and `LICENSE`, as in 1.0.0, 1.1.0 and 1.1.1:
+  unzipped, it gives the program folder that the release notes tell the player to replace. It needs the .NET 9
+  Desktop Runtime. Since the shared host (steps 2 and 3 of the port) it has `CodeLooper.Host.dll` and
+  `CodeLooper.Platform.Windows.dll` (with their `.pdb`) besides 1.1.0's files; compare with 1.1.0's zip before
+  replacing a release's zip. (Windows PowerShell's `Compress-Archive` can write `\` into the zip's paths, which
+  other unzip programs take as part of a file name; Python's `shutil` writes `/`.)
 - The owner checks it: unzip into a new folder, run `CodeLooper.exe` with the CODE (both dots green, a loop, the
   tuner), close it.
 - The draft: `gh release create v1.1.1 --draft --target <sha of "Version 1.1.1"> --title "CODE Looper 1.1.1"
@@ -74,8 +78,10 @@ tools/mac-app/make-app.sh --version 2.0.0-preview.1 --rid osx-x64
 - **2.0.0-preview.1 for the Mac is published** (tag on `65c037b`), with the arm64 and the Intel zip. Not checked
   yet: the `.app` with the CODE and the footswitch (the owner's runs on 20 December had no CODE connected, per the
   journal), a copy downloaded from GitHub, an Intel Mac.
-- **1.1.1 for Windows is a draft** (target `3de5aac`, "Version 1.1.1"). Its zip was built on the Mac and never run
-  on Windows; the owner builds it on Windows instead.
+- **1.1.1 for Windows is published** and Latest (tag on `3de5aac`, "Version 1.1.1"), 20 December 2026. Its zip was
+  built on Windows from `main` (the same code as `3de5aac`), compared with 1.1.0's and run by the owner with the CODE
+  and the footswitch; it replaced the zip the Mac had built. The Mac preview's link to the latest release leads to
+  it.
 
 ### For the session on Windows
 
