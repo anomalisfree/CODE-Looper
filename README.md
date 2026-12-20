@@ -1,6 +1,6 @@
 # CODE Looper
 
-**A multitrack looper for Windows that plays through a Marshall CODE amp over a single USB cable.**
+**A multitrack looper for Windows and the Mac (preview) that plays through a Marshall CODE amp over a single USB cable.**
 
 It records your guitar from the amp's USB input, plays the loops back through the amp's speaker, takes commands from the CODE footswitch and switches the amp's presets and effects as you go. No audio interface, no driver, no extra cables.
 
@@ -48,17 +48,19 @@ It records your guitar from the amp's USB input, plays the loops back through th
 
 ## Your amp is safe
 
-The looper and the editor change the sound live, the way the amp's own knobs do. The program writes to the amp's memory **only** when you store a preset in the editor yourself. Before the first write, all 100 presets are backed up to `%APPDATA%\CodeLooper\code-backups`; after each write the slot is read back and compared byte by byte.
+The looper and the editor change the sound live, the way the amp's own knobs do. The program writes to the amp's memory **only** when you store a preset in the editor yourself. Before the first write, all 100 presets are backed up to `%APPDATA%\CodeLooper\code-backups` (on the Mac `~/Library/Application Support/CodeLooper/code-backups`); after each write the slot is read back and compared byte by byte.
 
 ## Requirements
 
-* Windows 10 or 11 (x64).
-* [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0); the .NET 9 SDK includes it.
+* Windows 10 or 11 (x64) and the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) (the .NET 9 SDK includes it),
+* or, as a preview, a Mac with macOS 15 Sequoia or newer: Apple silicon, or Intel (not yet tried on an Intel Mac). The Mac app carries its own .NET.
 * A Marshall CODE amp (tested on the CODE 50) and a USB cable. Optional: the PEDL-91009 footswitch or any MIDI controller.
 
 ## Getting it
 
-**Download:** take the latest build from [Releases](https://github.com/anomalisfree/CODE-Looper/releases), unzip it anywhere and run `CodeLooper.exe`.
+**Windows:** take the [latest release](https://github.com/anomalisfree/CODE-Looper/releases/latest), unzip it anywhere and run `CodeLooper.exe`.
+
+**Mac (preview):** take the newest `mac-arm64` zip (Apple silicon) or `mac-x64` zip (Intel) from [Releases](https://github.com/anomalisfree/CODE-Looper/releases), open it and move **CODE Looper** to Applications. The app is not notarized by Apple, so macOS refuses to open it the first time: click **Done**, then **System Settings → Privacy & Security → Open Anyway**. Allow the microphone when macOS asks: that is the CODE's USB input. On the Mac, Cmd takes the place of Ctrl.
 
 **Build from source** with the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0):
 
@@ -74,6 +76,13 @@ To get a folder you can copy to another computer:
 dotnet publish src\CodeLooper.App -c Release -o dist
 ```
 
+On the Mac the app is the new window (`src/CodeLooper.Desktop`, Avalonia), which Windows gets too with 2.0:
+
+```bash
+dotnet run --project src/CodeLooper.Desktop -c Release
+tools/mac-app/make-app.sh          # dist/osx-arm64/CODE Looper.app and its zip; --rid osx-x64 for Intel
+```
+
 ## Quick start
 
 1. Switch the amp on, connect it by USB and start the program. Close Marshall Gateway and anything else that holds the amp's MIDI port.
@@ -87,7 +96,7 @@ The [user guide](docs/guide/en.md) explains every control with pictures.
 
 ## How it works
 
-* **Audio.** The CODE is a USB audio device (48 kHz). The looper uses WASAPI in shared or exclusive mode; exclusive mode with a 3–5 ms buffer gives about 2 ms in and 3 ms out on the CODE 50.
+* **Audio.** The CODE is a USB audio device (48 kHz). On Windows the looper uses WASAPI in shared or exclusive mode; exclusive mode with a 3–5 ms buffer gives about 2 ms in and 3 ms out on the CODE 50. On the Mac it uses CoreAudio through PortAudio, one stream for the input and the output, with a 20 ms buffer by default.
 * **What the USB input carries.** Tested on the CODE 50: the processed sound, i.e. the amp model with the preset's effects (without Bluetooth/MP3 music). Each loop therefore keeps the tone it was recorded with: record a rhythm part with gain, switch to a clean preset and play over it.
 * **Timing.** Button presses are converted to “musical time” with the input and output latency taken into account; both are measured continuously from the hardware timestamps. Calibration measures what Windows can't see: the converters inside the amp.
 * **Tuner.** YIN on the newest 40 ms of the input finds the period (the first deep dip of the normalised difference, so a low string with a weak fundamental stays in its octave); a second pass filters the sound down to its fundamental and measures the period over as many periods as fit, which cancels the pull of a real string's slightly sharp overtones, comparing a tenth of a second of sound so the beating of the mains hum against the low strings averages out. Readings are steadied by a Kalman filter that weighs each by how cleanly the fundamental repeats (it settles to a fraction of a cent while the string rings and follows a turning peg); the attack of a string picked again while it rings is left out, the in-tune state and the note named have a little hysteresis, and a new note counts once two readings agree (three while another note rings).
@@ -108,13 +117,22 @@ Verified on a real CODE 50:
 ## Project layout
 
 ```
-src/CodeLooper.Core     looper engine, WASAPI audio, CODE protocol (MIDI/SysEx), sessions, loop finding, timing analysis, tuner
-src/CodeLooper.App      WPF application (MVVM); Diagnostics/ holds the sandbox runs for layout checks and guide pictures
-tools/CodeProbe         console diagnostics: devices, presets, MIDI monitor, latency test
-tools/guide             scripts that build the user guide and its pictures
-tests/CodeLooper.Tests  xUnit tests: sync accuracy, undo, calibration, protocol, sessions, smart loop on sloppy playing,
-                        recording aids, autosave, drums, performance recording, timing analysis, tuner, preset files, translations
-docs/guide, docs/images the user guide in 11 languages and its pictures
+src/CodeLooper.Core               looper engine, CODE protocol (MIDI/SysEx), sessions, loop finding, timing analysis, tuner
+src/CodeLooper.Platform.Windows   WASAPI audio and Windows MIDI
+src/CodeLooper.Platform.Mac       CoreAudio through PortAudio, CoreMIDI through DryWetMIDI, the screen and sleep
+src/CodeLooper.Host               the looper app without its window, shared by both windows
+src/CodeLooper.App                the WPF window, the Windows release until 2.0
+src/CodeLooper.Desktop            the Avalonia window for the Mac and Windows; Diagnostics/ holds the sandbox runs
+                                  for layout checks and guide pictures
+tools/CodeProbe                   console diagnostics: devices, presets, MIDI monitor, latency test
+tools/mac-app                     builds CODE Looper.app and its zip
+tools/guide                       scripts that build the user guide and its pictures
+tests/CodeLooper.Tests            xUnit tests: sync accuracy, undo, calibration, protocol, sessions, smart loop on sloppy
+                                  playing, recording aids, autosave, drums, performance recording, timing analysis, tuner,
+                                  preset files, translations, the Mac back end
+tests/CodeLooper.Desktop.Tests    the Avalonia window: layouts in 11 languages, tabs, tuner, preset editor, dialogs, sleep
+docs/guide, docs/images           the user guide in 11 languages and its pictures
+docs/dev/mac-port.md              how the Mac port was done, step by step
 ```
 
 ## Development
@@ -132,7 +150,7 @@ The tests need no amp and make no sound.
 dotnet run --project tools\CodeProbe -- monitor 30
 ```
 
-**Logs** live in `%APPDATA%\CodeLooper`: `looper.log` (commands, latencies and every smart-loop decision, always in English), `midi-monitor.log`, `error.log`; recent smart-loop takes are kept in `smart-takes`.
+**Logs** live in `%APPDATA%\CodeLooper` (on the Mac `~/Library/Application Support/CodeLooper`): `looper.log` (commands, latencies and every smart-loop decision, always in English), `midi-monitor.log`, `error.log`; recent smart-loop takes are kept in `smart-takes`.
 
 **Translations** are in `src/CodeLooper.Core/Lang/<code>.json`; a missing string falls back to English, and a test checks that every file has every key.
 

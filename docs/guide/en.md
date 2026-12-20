@@ -2,11 +2,12 @@
 
 **English** · [Русский](ru.md) · [Українська](uk.md) · [Polski](pl.md) · [Deutsch](de.md) · [Français](fr.md) · [Español](es.md) · [Português (Brasil)](pt.md) · [Italiano](it.md) · [日本語](ja.md) · [中文 (简体)](zh.md)
 
-CODE Looper is a multitrack looper for Windows that works directly with a **Marshall CODE** amp over one USB cable: it records the guitar from the amp's USB input, plays the loops through the amp's speaker, takes commands from the CODE footswitch and switches the amp's presets and effects.
+CODE Looper is a multitrack looper for Windows and the Mac (preview) that works directly with a **Marshall CODE** amp over one USB cable: it records the guitar from the amp's USB input, plays the loops through the amp's speaker, takes commands from the CODE footswitch and switches the amp's presets and effects.
 
 ## What you need
 
 * Windows 10 or 11 and the [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Or, as a preview, a Mac with macOS 15 or newer: see “On the Mac (preview)” below.
 * A Marshall CODE amp (tested on the CODE 50) and a USB cable. No driver is needed.
 * Optional: the PEDL-91009 footswitch plugged into the amp, or any MIDI controller.
 
@@ -16,6 +17,18 @@ CODE Looper is a multitrack looper for Windows that works directly with a **Mars
 2. Switch the amp on, connect it by USB and start the program. Close Marshall Gateway and any other program that uses the amp's MIDI port.
 3. Look at the two lights at the top (5 in the picture below): the audio line (“48 kHz · shared …”) and “CODE: connected” should both be green.
 4. The interface language is chosen in the list at the top right (3). It changes at once and is remembered.
+
+## On the Mac (preview)
+
+A preview for the Mac is on the [Releases](https://github.com/anomalisfree/CODE-Looper/releases) page: the same looper in a new window, which Windows gets too with version 2.0. The pictures in this guide are from Windows.
+
+* You need macOS 15 Sequoia or newer. Take the `mac-arm64` zip for a Mac with Apple silicon (M1 or newer), `mac-x64` for an Intel Mac; open it and move **CODE Looper** to Applications.
+* The app is not notarized by Apple, so the first time macOS refuses to open it: click **Done**, then open **System Settings → Privacy & Security** and click **Open Anyway**.
+* Allow the microphone when macOS asks: that is how macOS sees the CODE's USB input. Without it the looper records silence.
+* In the keys, Cmd takes the place of Ctrl. **Open**, **Save** and **Export WAV** are also in the **File** menu of the menu bar.
+* The Mac has no exclusive mode; the **Buffer** is in **Settings** (20 ms by default).
+* Settings, logs and preset backups are in `~/Library/Application Support/CodeLooper` instead of `%APPDATA%\CodeLooper`.
+* **Keep the screen on** and **Bring the audio back after sleep** in **Settings** are both on: the screen stays on while the looper is open, and after the Mac sleeps the loops are stopped and the audio comes back by itself.
 
 ## The main window
 

@@ -2,11 +2,12 @@
 
 [English](en.md) · [Русский](ru.md) · [Українська](uk.md) · [Polski](pl.md) · [Deutsch](de.md) · **Français** · [Español](es.md) · [Português (Brasil)](pt.md) · [Italiano](it.md) · [日本語](ja.md) · [中文 (简体)](zh.md)
 
-CODE Looper est un looper multipiste pour Windows qui travaille directement avec un ampli **Marshall CODE** par un seul câble USB : il enregistre la guitare depuis l'entrée USB de l'ampli, joue les boucles par son haut-parleur, reçoit les commandes du pédalier CODE et change les presets et les effets de l'ampli.
+CODE Looper est un looper multipiste pour Windows et Mac (préversion) qui travaille directement avec un ampli **Marshall CODE** par un seul câble USB : il enregistre la guitare depuis l'entrée USB de l'ampli, joue les boucles par son haut-parleur, reçoit les commandes du pédalier CODE et change les presets et les effets de l'ampli.
 
 ## Ce qu'il vous faut
 
 * Windows 10 ou 11 et le [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Ou, en préversion, un Mac sous macOS 15 ou plus récent : voir « Sur Mac (préversion) » plus bas.
 * Un ampli Marshall CODE (testé sur le CODE 50) et un câble USB. Aucun pilote n'est nécessaire.
 * En option : le pédalier PEDL-91009 branché sur l'ampli, ou n'importe quel contrôleur MIDI.
 
@@ -16,6 +17,18 @@ CODE Looper est un looper multipiste pour Windows qui travaille directement avec
 2. Allumez l'ampli, branchez-le en USB et lancez le programme. Fermez Marshall Gateway et tout autre programme qui utilise le port MIDI de l'ampli.
 3. Regardez les deux voyants en haut (5 sur l'image ci-dessous) : la ligne audio (« 48 kHz · partagé … ») et « CODE : connecté » doivent être verts.
 4. La langue de l'interface se choisit dans la liste en haut à droite (3). Elle change aussitôt et est mémorisée.
+
+## Sur Mac (préversion)
+
+Une préversion pour Mac est disponible sur la page [Releases](https://github.com/anomalisfree/CODE-Looper/releases) : le même looper dans une nouvelle fenêtre, que Windows recevra aussi avec la version 2.0. Les images de ce guide viennent de Windows.
+
+* Il faut macOS 15 Sequoia ou plus récent. Prenez l'archive `mac-arm64` pour un Mac avec puce Apple (M1 ou plus récent), `mac-x64` pour un Mac Intel ; ouvrez-la et déplacez **CODE Looper** dans le dossier Applications.
+* L'application n'est pas notarisée par Apple : la première fois, macOS refuse de l'ouvrir. Fermez le message, ouvrez **Réglages Système → Confidentialité et sécurité** et cliquez sur **Ouvrir quand même**.
+* Autorisez le micro quand macOS le demande : c'est ainsi que macOS voit l'entrée USB du CODE. Sans cela, le looper enregistre du silence.
+* Dans les raccourcis, Cmd remplace Ctrl. **Ouvrir**, **Enregistrer** et **Export WAV** se trouvent aussi dans le menu **Fichier** de la barre des menus.
+* Le mode exclusif n'existe pas sur Mac ; le **Tampon** se règle dans la fenêtre **Réglages** (20 ms par défaut).
+* Les réglages, les journaux et les sauvegardes des presets sont dans `~/Library/Application Support/CodeLooper` au lieu de `%APPDATA%\CodeLooper`.
+* **Garder l'écran allumé** et **Rétablir l'audio après la veille** dans la fenêtre **Réglages** sont activés : tant que le looper est ouvert, l'écran reste allumé, et après la veille du Mac les boucles sont arrêtées et l'audio revient tout seul.
 
 ## La fenêtre principale
 

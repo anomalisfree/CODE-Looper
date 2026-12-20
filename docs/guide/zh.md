@@ -2,11 +2,12 @@
 
 [English](en.md) · [Русский](ru.md) · [Українська](uk.md) · [Polski](pl.md) · [Deutsch](de.md) · [Français](fr.md) · [Español](es.md) · [Português (Brasil)](pt.md) · [Italiano](it.md) · [日本語](ja.md) · **中文 (简体)**
 
-CODE Looper 是一款 Windows 多轨循环录音软件（Looper），只需一根 USB 线就能直接配合 **Marshall CODE** 音箱使用：从音箱的 USB 输入录下吉他，通过音箱的扬声器播放循环，接收 CODE 脚踏开关的指令，并切换音箱的预设和效果。
+CODE Looper 是一款适用于 Windows 和 Mac（预览版）的多轨循环录音软件（Looper），只需一根 USB 线就能直接配合 **Marshall CODE** 音箱使用：从音箱的 USB 输入录下吉他，通过音箱的扬声器播放循环，接收 CODE 脚踏开关的指令，并切换音箱的预设和效果。
 
 ## 需要准备
 
 * Windows 10 或 11，以及 [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0)。
+* 或者，预览版：macOS 15 或更新版本的 Mac，见下文“Mac 版（预览版）”。
 * 一台 Marshall CODE 音箱（已在 CODE 50 上测试）和一根 USB 线。不需要驱动。
 * 可选：接在音箱上的 PEDL-91009 脚踏开关，或任意 MIDI 控制器。
 
@@ -16,6 +17,18 @@ CODE Looper 是一款 Windows 多轨循环录音软件（Looper），只需一�
 2. 打开音箱，用 USB 连接电脑，然后启动程序。请关闭 Marshall Gateway 以及其他占用音箱 MIDI 端口的程序。
 3. 看顶部的两个指示灯（下图中的 5）：音频一行（“48 kHz · 共享 …”）和“CODE: 已连接”都应为绿色。
 4. 界面语言在右上角的列表（3）中选择，立即生效并会被记住。
+
+## Mac 版（预览版）
+
+Mac 版的预览版在 [Releases](https://github.com/anomalisfree/CODE-Looper/releases) 页面：同样的功能，换成了新窗口；Windows 也会在 2.0 版用上这个窗口。本指南中的图片来自 Windows。
+
+* 需要 macOS 15 Sequoia 或更新版本。Apple 芯片（M1 或更新）的 Mac 请下载 `mac-arm64` 压缩包，Intel 芯片的 Mac 请下载 `mac-x64`；打开后把 **CODE Looper** 移到“应用程序”文件夹。
+* 此应用未经 Apple 公证，所以第一次打开时 macOS 会拒绝：关闭提示，打开 **系统设置 → 隐私与安全性**，点击 **仍要打开**。
+* macOS 询问麦克风权限时请允许：macOS 把 CODE 的 USB 输入当作麦克风。不允许的话，录到的只有静音。
+* 快捷键中用 Cmd 代替 Ctrl。**打开**、**保存** 和 **导出 WAV** 也在菜单栏的 **文件** 菜单里。
+* Mac 上没有独占模式；**缓冲区** 在 **设置** 中设置（默认 20 ms）。
+* 设置、日志和预设备份位于 `~/Library/Application Support/CodeLooper`，而不是 `%APPDATA%\CodeLooper`。
+* **设置** 中的 **保持屏幕常亮** 和 **休眠后恢复音频** 默认开启：程序打开期间屏幕不会熄灭；Mac 睡眠后，循环会停止，音频会自动恢复。
 
 ## 主窗口
 

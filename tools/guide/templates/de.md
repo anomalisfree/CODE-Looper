@@ -1,10 +1,11 @@
 # CODE Looper — Anleitung
 
-CODE Looper ist ein Mehrspur-Looper für Windows, der direkt mit einem **Marshall CODE** über ein einziges USB-Kabel arbeitet: Er nimmt die Gitarre vom USB-Eingang des Amps auf, spielt die Loops über dessen Lautsprecher ab, nimmt Befehle vom CODE-Fußschalter entgegen und schaltet Presets und Effekte des Amps.
+CODE Looper ist ein Mehrspur-Looper für Windows und den Mac (Vorschau), der direkt mit einem **Marshall CODE** über ein einziges USB-Kabel arbeitet: Er nimmt die Gitarre vom USB-Eingang des Amps auf, spielt die Loops über dessen Lautsprecher ab, nimmt Befehle vom CODE-Fußschalter entgegen und schaltet Presets und Effekte des Amps.
 
 ## Was du brauchst
 
 * Windows 10 oder 11 und die [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Oder, als Vorschau, einen Mac mit macOS 15 oder neuer: siehe „Auf dem Mac (Vorschau)“ weiter unten.
 * Einen Marshall CODE (getestet mit dem CODE 50) und ein USB-Kabel. Ein Treiber ist nicht nötig.
 * Optional: den Fußschalter PEDL-91009 am Amp oder einen beliebigen MIDI-Controller.
 
@@ -14,6 +15,18 @@ CODE Looper ist ein Mehrspur-Looper für Windows, der direkt mit einem **Marshal
 2. Schalte den Amp ein, verbinde ihn per USB und starte das Programm. Schließe Marshall Gateway und andere Programme, die den MIDI-Port des Amps belegen.
 3. Achte auf die zwei Punkte oben (5 im Bild unten): Die Audiozeile („48 kHz · geteilt …“) und „CODE: verbunden“ sollten grün leuchten.
 4. Die Sprache der Oberfläche wählst du in der Liste oben rechts (3). Sie wechselt sofort und wird gespeichert.
+
+## Auf dem Mac (Vorschau)
+
+Eine Vorschau für den Mac gibt es auf der Seite [Releases](https://github.com/anomalisfree/CODE-Looper/releases): derselbe Looper in einem neuen Fenster, das mit Version 2.0 auch Windows bekommt. Die Bilder in dieser Anleitung stammen von Windows.
+
+* Du brauchst macOS 15 Sequoia oder neuer. Für einen Mac mit Apple Silicon (M1 oder neuer) nimm das Archiv `mac-arm64`, für einen Intel-Mac `mac-x64`; öffne es und ziehe **CODE Looper** in den Ordner „Programme“.
+* Die App ist nicht von Apple notarisiert, daher verweigert macOS beim ersten Mal das Öffnen: Schließe die Meldung, öffne **Systemeinstellungen → Datenschutz & Sicherheit** und klicke auf **Dennoch öffnen**.
+* Erlaube das Mikrofon, wenn macOS fragt: So sieht macOS den USB-Eingang des CODE. Ohne diese Erlaubnis nimmt der Looper nur Stille auf.
+* Bei den Tastenkürzeln tritt Cmd an die Stelle von Ctrl. **[[main.open]]**, **[[main.save]]** und **[[main.export]]** stehen auch im Menü **[[menu.file]]** der Menüleiste.
+* Einen exklusiven Modus gibt es auf dem Mac nicht; den **[[settings.buffer]]** stellst du im Fenster **[[main.settings]]** ein (standardmäßig 20 ms).
+* Einstellungen, Logs und Preset-Backups liegen in `~/Library/Application Support/CodeLooper` statt in `%APPDATA%\CodeLooper`.
+* **[[settings.screenOn]]** und **[[settings.afterSleep]]** im Fenster **[[main.settings]]** sind eingeschaltet: Solange der Looper offen ist, bleibt der Bildschirm an, und nach dem Ruhezustand des Mac sind die Loops gestoppt und das Audio kommt von selbst zurück.
 
 ## Das Hauptfenster
 
@@ -155,7 +168,7 @@ Drücken Sie oben **[[main.tuner]]**, die Taste **T** oder einen Fußschalter-Ta
 | 6 | Notennamen: C D E oder Do Re Mi. |
 | 7 | Schließt das Stimmgerät. |
 
-Das Stimmgerät hört den Klang, den der Amp über USB schickt – nach seinem Verstärkermodell und den Effekten. Auf cleanen und verzerrten Presets misst es gleich genau, auf Bruchteile eines Cents, aber Chorus, Flanger, Vibrato und Pitch-Effekte lassen die Nadel wandern: Wählen Sie zum Stimmen ein cleanes Preset oder schalten Sie diese Effekte aus. Schlagen Sie eine Saite nach der anderen an und lassen Sie sie klingen.
+Das Stimmgerät hört den Klang, den der Amp über USB schickt – nach seinem Verstärkermodell und den Effekten. Auf cleanen und verzerrten Presets misst es gleich genau, auf Bruchteile eines Cents, aber Chorus, Flanger, Vibrato und Pitch-Effekte lassen die Nadel wandern: Wählen Sie zum Stimmen ein cleanes Preset oder schalten Sie diese Effekte aus. Schlagen Sie eine Saite nach der anderen an und lassen Sie sie klingen. Ein harter Anschlag lässt die Saite ein, zwei Sekunden lang zu hoch klingen (die tiefe E-Saite um bis zu 30 Cent): Das Stimmgerät nennt sie erst gestimmt, wenn die Tonhöhe stillsteht – schlagen Sie also sanft an oder stimmen Sie auf die Höhe, bei der sie zur Ruhe kommt.
 
 ## [[tabs.footswitch]]
 

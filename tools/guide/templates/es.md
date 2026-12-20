@@ -1,10 +1,11 @@
 # CODE Looper — guía de uso
 
-CODE Looper es un looper multipista para Windows que trabaja directamente con un amplificador **Marshall CODE** por un solo cable USB: graba la guitarra desde la entrada USB del amplificador, reproduce los bucles por su altavoz, recibe órdenes de la pedalera CODE y cambia los presets y efectos del amplificador.
+CODE Looper es un looper multipista para Windows y Mac (versión preliminar) que trabaja directamente con un amplificador **Marshall CODE** por un solo cable USB: graba la guitarra desde la entrada USB del amplificador, reproduce los bucles por su altavoz, recibe órdenes de la pedalera CODE y cambia los presets y efectos del amplificador.
 
 ## Qué necesitas
 
 * Windows 10 u 11 y el [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* O, como versión preliminar, un Mac con macOS 15 o posterior: ver «En Mac (versión preliminar)» más abajo.
 * Un amplificador Marshall CODE (probado con el CODE 50) y un cable USB. No hace falta driver.
 * Opcional: la pedalera PEDL-91009 conectada al amplificador, o cualquier controlador MIDI.
 
@@ -14,6 +15,18 @@ CODE Looper es un looper multipista para Windows que trabaja directamente con un
 2. Enciende el amplificador, conéctalo por USB e inicia el programa. Cierra Marshall Gateway y cualquier otro programa que use el puerto MIDI del amplificador.
 3. Mira los dos indicadores de arriba (5 en la imagen de abajo): la línea de audio («48 kHz · compartido …») y «CODE: conectado» deben estar en verde.
 4. El idioma de la interfaz se elige en la lista de arriba a la derecha (3). Cambia al momento y se recuerda.
+
+## En Mac (versión preliminar)
+
+Hay una versión preliminar para Mac en la página [Releases](https://github.com/anomalisfree/CODE-Looper/releases): el mismo looper en una ventana nueva, que Windows también recibirá con la versión 2.0. Las imágenes de esta guía son de Windows.
+
+* Necesitas macOS 15 Sequoia o posterior. Descarga el archivo `mac-arm64` para un Mac con Apple silicon (M1 o posterior) o `mac-x64` para un Mac con Intel; ábrelo y mueve **CODE Looper** a Aplicaciones.
+* La app no está notarizada por Apple, así que la primera vez macOS se niega a abrirla: cierra el aviso, abre **Ajustes del Sistema → Privacidad y seguridad** y haz clic en **Abrir igualmente**.
+* Permite el micrófono cuando macOS lo pida: así ve macOS la entrada USB del CODE. Sin ese permiso el looper graba silencio.
+* En los atajos, Cmd ocupa el lugar de Ctrl. **[[main.open]]**, **[[main.save]]** y **[[main.export]]** también están en el menú **[[menu.file]]** de la barra de menús.
+* En Mac no hay modo exclusivo; el **[[settings.buffer]]** se ajusta en **[[main.settings]]** (20 ms por defecto).
+* Los ajustes, los registros y las copias de seguridad de los presets están en `~/Library/Application Support/CodeLooper` en lugar de `%APPDATA%\CodeLooper`.
+* **[[settings.screenOn]]** y **[[settings.afterSleep]]** en **[[main.settings]]** están activados: mientras el looper está abierto la pantalla no se apaga, y después del reposo del Mac los loops quedan parados y el audio vuelve solo.
 
 ## La ventana principal
 
@@ -155,7 +168,7 @@ Pulsa **[[main.tuner]]** arriba, la tecla **T** o un botón de la pedalera al qu
 | 6 | Nombres de las notas: C D E o Do Re Mi. |
 | 7 | Cierra el afinador. |
 
-El afinador oye el sonido que el amplificador envía por USB, ya con su modelo de amplificador y sus efectos. Mide con precisión de fracciones de cent tanto en presets limpios como distorsionados, pero el chorus, el flanger, el vibrato y los efectos de tono hacen que la aguja oscile: para afinar, elige un preset limpio o apaga esos efectos. Toca una cuerda cada vez y déjala sonar.
+El afinador oye el sonido que el amplificador envía por USB, ya con su modelo de amplificador y sus efectos. Mide con precisión de fracciones de cent tanto en presets limpios como distorsionados, pero el chorus, el flanger, el vibrato y los efectos de tono hacen que la aguja oscile: para afinar, elige un preset limpio o apaga esos efectos. Toca una cuerda cada vez y déjala sonar. Un ataque fuerte deja la cuerda alta durante uno o dos segundos (el Mi grave, hasta 30 cents): el afinador solo la da por afinada cuando la altura deja de moverse, así que toca con suavidad o afina según la altura en la que se asienta.
 
 ## [[tabs.footswitch]]
 

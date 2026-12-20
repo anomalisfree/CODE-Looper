@@ -14,7 +14,8 @@ host and the Avalonia app both ran with the amp (20 December 2026, [Step 3 on Wi
 is still to try with the amp is under "Not checked yet" in each part; part 7 is not confirmed with the amp yet.
 The WPF app stays the Windows release until the switch to the Avalonia UI (1.1.1, from `main`, 20 December 2026).
 **Step 4, the app bundle, is built** (`tools/mac-app/make-app.sh`, 20 December 2026; [Step 4: the app
-bundle](#step-4-the-app-bundle)); the owner ran the `.app` (without the CODE); a run with the CODE comes before a "2.0 preview".
+bundle](#step-4-the-app-bundle)), and **2.0.0-preview.1 for the Mac is released** (20 December 2026, the owner's
+decision, before a run of the `.app` with the CODE). How releases are made: [releasing.md](releasing.md).
 
 ## Goal
 
@@ -685,11 +686,16 @@ Avalonia app brings the audio back by itself after a sleep (above).
   The journal shows the start (the screen kept on), the audio on the MacBook's own microphone and speakers (the CODE
   was not connected) and a performance recording written to `Documents/CODE Looper/Recordings`, so the
   microphone and Documents permissions work from the bundle.
-- **Still to check with the `.app`**, before a "2.0 preview": the CODE and the footswitch (DryWetMIDI's library),
-  the app menu (its name now comes from the bundle), sleep and a second copy, and a copy downloaded from GitHub
-  (Open Anyway).
-- Not done: an icon (macOS shows a blank one), Cascadia Mono, an Intel build (`--rid osx-x64` makes one; this M1
-  runs it only under Rosetta).
+  Two more runs that evening (20:00 and 20:01: play all, clear, takes, a smart loop) were on the MacBook's devices
+  too, and `midi-monitor.log` was last written on 18 December: the CODE was not found in them.
+- **Released** on the owner's word (20 December 2026): `v2.0.0-preview.1` on `65c037b`, a pre-release (1.1.0 stays
+  Latest), with `CodeLooper-2.0.0-preview.1-mac-arm64.zip` (43 MB) and `…-mac-x64.zip` (45 MB, for Intel Macs);
+  GitHub's sha256 of each matches the local file. The Intel build was checked here under Rosetta only: the guide's
+  pictures in German and a silent snapshot (the audio opened; its status turned amber, a dropout at the start under
+  the emulation). The README and the guide (11 languages, a section "On the Mac (preview)") tell how to get it.
+- **Still to check with the `.app`**: the CODE and the footswitch (DryWetMIDI's library), the app menu (its name now
+  comes from the bundle), sleep and a second copy, a copy downloaded from GitHub (Open Anyway), an Intel Mac.
+- Not done: an icon (macOS shows a blank one), Cascadia Mono.
 
 ## Setting up the Mac
 
