@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- CODE Looper's window in Avalonia: one UI for macOS and Windows (docs/dev/mac-port.md, step 3). On Windows it
+       builds on the WASAPI back end, elsewhere on the macOS one; until Windows switches to it, the WPF app
+       (CodeLooper.App) stays the Windows release. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework Condition="'$(OS)' == 'Windows_NT'">net9.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CodeLooper.Desktop</RootNamespace>
+    <AssemblyName>CodeLooper.Desktop</AssemblyName>
+    <Product>CODE Looper</Product>
+    <Version>1.1.0</Version>
+    <LangVersion>latest</LangVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CodeLooper.Core\CodeLooper.Core.csproj" />
+    <ProjectReference Include="..\CodeLooper.Host\CodeLooper.Host.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'net9.0-windows'">
+    <ProjectReference Include="..\CodeLooper.Platform.Windows\CodeLooper.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' != 'net9.0-windows'">
+    <ProjectReference Include="..\CodeLooper.Platform.Mac\CodeLooper.Platform.Mac.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CodeLooper.Desktop.Tests" />
+  </ItemGroup>
+
+</Project>

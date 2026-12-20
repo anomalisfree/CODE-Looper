@@ -157,7 +157,7 @@ Pulsa **Afinador** arriba, la tecla **T** o un botón de la pedalera al que haya
 | 6 | Nombres de las notas: C D E o Do Re Mi. |
 | 7 | Cierra el afinador. |
 
-El afinador oye el sonido que el amplificador envía por USB, ya con su modelo de amplificador y sus efectos. Mide con precisión de fracciones de cent tanto en presets limpios como distorsionados, pero el chorus, el flanger, el vibrato y los efectos de tono hacen que la aguja oscile: para afinar, elige un preset limpio o apaga esos efectos. Toca una cuerda cada vez y déjala sonar.
+El afinador oye el sonido que el amplificador envía por USB, ya con su modelo de amplificador y sus efectos. Mide con precisión de fracciones de cent tanto en presets limpios como distorsionados, pero el chorus, el flanger, el vibrato y los efectos de tono hacen que la aguja oscile: para afinar, elige un preset limpio o apaga esos efectos. Toca una cuerda cada vez y déjala sonar. Un ataque fuerte deja la cuerda alta durante uno o dos segundos (el Mi grave, hasta 30 cents): el afinador solo la da por afinada cuando la altura deja de moverse, así que toca con suavidad o afina según la altura en la que se asienta.
 
 ## Pedalera y MIDI
 

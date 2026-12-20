@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows.Media;
 using System.Windows.Threading;
-using CodeLooper.App.Services;
+using CodeLooper.Services;
 using CodeLooper.Localization;
 using CodeLooper.Marshall;
 using CodeLooper.Midi;

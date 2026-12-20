@@ -1,0 +1,327 @@
+<!-- The styles of the WPF theme (CodeLooper.App/Themes/Dark.xaml). WPF's keyed styles are classes here:
+     Style="{StaticResource Muted}" becomes Classes="Muted", the LED toggle button is ToggleButton.Led. WPF's triggers
+     are selectors (:checked, :pointerover). Templates of our own name their content presenter "content", not
+     "PART_ContentPresenter", so the Fluent theme's rules for its own templates never reach them. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource BgBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="UseLayoutRounding" Value="True" />
+    </Style>
+
+    <Style Selector="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Avalonia cuts a text at its line, WPF does not: the accent of a capital (METRÓNOMO, ACTUACIÓN) rises above
+         Inter's line and was lost. AccessText: the text of a button's string content. Whether a text fits is checked
+         by the tests (The_window_fits_in_every_language). -->
+    <Style Selector="TextBlock, AccessText">
+        <Setter Property="ClipToBounds" Value="False" />
+    </Style>
+
+    <Style Selector="TextBlock.Muted">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="FontSize" Value="11.5" />
+    </Style>
+
+    <!-- WPF's keyed text styles do not inherit the implicit one's centring: back to Stretch, as there -->
+    <Style Selector="TextBlock.Caption">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+
+    <Style Selector="Border.Card">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+
+    <!-- Buttons: the keyboard belongs to the looper (Space, S, O, Z ...), so buttons and lists never take the focus -->
+    <Style Selector="Button">
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <!-- as in WPF, a button fills its cell -->
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.Big">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="8,9" />
+    </Style>
+    <Style Selector="Button.Icon">
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="MinWidth" Value="30" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="ComboBox">
+        <Setter Property="Height" Value="28" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="MaxDropDownHeight" Value="420" />
+    </Style>
+    <Style Selector="ComboBoxItem">
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinHeight" Value="0" />
+    </Style>
+
+    <!-- Title and hint of an option switch; a group of options on a slightly lighter panel -->
+    <Style Selector="TextBlock.OptionTitle">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.OptionHint">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="Border.OptionGroup">
+        <Setter Property="Background" Value="#FF161616" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="Padding" Value="10,7,10,6" />
+    </Style>
+
+    <!-- Toggle "LED" button: the LED and the frame light up in the colour of its Tag -->
+    <Style Selector="ToggleButton.Led">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="Margin" Value="2" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Panel Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center">
+                                <Ellipse Fill="#FF3A3A3A" />
+                                <Ellipse Name="led" Fill="{TemplateBinding Tag}" IsVisible="False" />
+                            </Panel>
+                            <ContentPresenter Name="content" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Border Name="ring" BorderBrush="{TemplateBinding Tag}" BorderThickness="1" CornerRadius="5" IsVisible="False" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.Led:checked">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.Led:checked /template/ Ellipse#led">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ToggleButton.Led:checked /template/ Border#ring">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="ToggleButton.Led:pointerover /template/ Border#bd">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.Led:disabled">
+        <Setter Property="Opacity" Value="0.4" />
+    </Style>
+
+    <!-- On/off option: a sliding switch; the content is a title, optionally with a hint under it (OptionTitle /
+         OptionHint). Disabled options fade out. -->
+    <Style Selector="CheckBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" Background="Transparent">
+                    <Border Name="track" Width="32" Height="18" CornerRadius="9" VerticalAlignment="Top"
+                            Background="{DynamicResource Panel2Brush}" BorderBrush="#FF4A4A4A" BorderThickness="1">
+                        <Ellipse Name="knob" Width="12" Height="12" HorizontalAlignment="Left" Margin="2,0,0,0" Fill="{DynamicResource MutedBrush}" />
+                    </Border>
+                    <ContentPresenter Name="content" Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center"
+                                      Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Border#track">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="CheckBox:checked /template/ Ellipse#knob">
+        <Setter Property="Fill" Value="#FF1A1A1A" />
+        <Setter Property="Margin" Value="16,0,0,0" />
+    </Style>
+    <Style Selector="CheckBox:pointerover:unchecked /template/ Border#track">
+        <Setter Property="BorderBrush" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="CheckBox:pointerover:unchecked /template/ Ellipse#knob">
+        <Setter Property="Fill" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="CheckBox:disabled">
+        <Setter Property="Opacity" Value="0.45" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+
+    <!-- Slider: a thin line, gold up to the value, a round gold thumb. ":horizontal", as the Fluent theme's own rule
+         that sets its template: a plain "Slider" would lose to it. -->
+    <!-- RadioButton (the WASAPI mode in the settings, Windows only): as in WPF, the text colour, no focus -->
+    <Style Selector="RadioButton">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+
+    <Style Selector="Slider:horizontal">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid Height="16" Background="Transparent">
+                    <Border Height="4" CornerRadius="2" Background="#FF333333" VerticalAlignment="Center" />
+                    <Track Name="PART_Track" Orientation="Horizontal" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                           Value="{TemplateBinding Value, Mode=TwoWay}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                        <Track.DecreaseButton>
+                            <RepeatButton Name="PART_DecreaseButton" Focusable="False">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Height="4" CornerRadius="2" Background="{DynamicResource AccentBrush}" Opacity="0.75" VerticalAlignment="Center" />
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.DecreaseButton>
+                        <Track.IncreaseButton>
+                            <RepeatButton Name="PART_IncreaseButton" Focusable="False">
+                                <RepeatButton.Template>
+                                    <ControlTemplate>
+                                        <Border Background="Transparent" />
+                                    </ControlTemplate>
+                                </RepeatButton.Template>
+                            </RepeatButton>
+                        </Track.IncreaseButton>
+                        <Track.Thumb>
+                            <Thumb Width="13" Height="13">
+                                <Thumb.Template>
+                                    <ControlTemplate>
+                                        <Ellipse Fill="{DynamicResource AccentBrush}" Stroke="#FF111111" StrokeThickness="1" />
+                                    </ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Track.Thumb>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <!-- the performance recording running -->
+    <Style Selector="TextBlock.Recording">
+        <Setter Property="Foreground" Value="{DynamicResource RecBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Tabs: a muted header, gold underline when selected -->
+    <Style Selector="TabItem">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="bd" Padding="12,6" Margin="0,0,4,0" CornerRadius="5,5,0,0" Background="Transparent"
+                        BorderThickness="0,0,0,2" BorderBrush="Transparent">
+                    <ContentPresenter Name="content" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="TabItem:pointerover">
+        <Setter Property="Foreground" Value="{DynamicResource MutedBrush}" />
+    </Style>
+    <Style Selector="TabItem:pointerover /template/ Border#bd">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="TabItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="TabItem:selected /template/ Border#bd">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- Lists: a darker panel, rows with a gold-brown selection -->
+    <Style Selector="ListBox">
+        <Setter Property="Background" Value="{DynamicResource Panel2Brush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBoxItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="bd" Background="Transparent" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Name="content" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalContentAlignment="Stretch" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ListBoxItem:pointerover /template/ Border#bd">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="ListBoxItem:selected /template/ Border#bd">
+        <Setter Property="Background" Value="#FF3A3320" />
+    </Style>
+
+    <Style Selector="TextBox">
+        <Setter Property="Padding" Value="4,3" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+    </Style>
+</Styles>

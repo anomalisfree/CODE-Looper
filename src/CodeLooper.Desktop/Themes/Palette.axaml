@@ -1,0 +1,87 @@
+<!-- The colours of the WPF theme (CodeLooper.App/Themes/Dark.xaml), and Fluent's own resources set to them so its
+     controls look like the WPF ones. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Color x:Key="BgColor">#FF111111</Color>
+    <Color x:Key="PanelColor">#FF1B1B1B</Color>
+    <Color x:Key="Panel2Color">#FF242424</Color>
+    <Color x:Key="BorderColor">#FF333333</Color>
+    <Color x:Key="TextColor">#FFE8E2D6</Color>
+    <Color x:Key="MutedColor">#FF8E887D</Color>
+    <Color x:Key="AccentColor">#FFD4AF5A</Color>
+    <Color x:Key="RecColor">#FFE53935</Color>
+    <Color x:Key="PlayColor">#FF43A047</Color>
+    <Color x:Key="DubColor">#FFFFA000</Color>
+    <Color x:Key="ArmColor">#FF42A5F5</Color>
+
+    <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}" />
+    <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelColor}" />
+    <SolidColorBrush x:Key="Panel2Brush" Color="{StaticResource Panel2Color}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="TextBrush" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="RecBrush" Color="{StaticResource RecColor}" />
+    <SolidColorBrush x:Key="PlayBrush" Color="{StaticResource PlayColor}" />
+    <SolidColorBrush x:Key="DubBrush" Color="{StaticResource DubColor}" />
+    <SolidColorBrush x:Key="ArmBrush" Color="{StaticResource ArmColor}" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#FF2E2E2E" />
+    <SolidColorBrush x:Key="PressedBrush" Color="#FF3A3A3A" />
+
+    <!-- Cascadia Mono is to be bundled with the app; until then the system's monospaced font -->
+    <FontFamily x:Key="MonoFont">Cascadia Mono, Menlo, Consolas</FontFamily>
+
+    <!-- Fluent -->
+    <CornerRadius x:Key="ControlCornerRadius">5</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">5</CornerRadius>
+
+    <StaticResource x:Key="ButtonBackground" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="HoverBrush" />
+    <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="PressedBrush" />
+    <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="ButtonForeground" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ButtonBorderBrush" ResourceKey="BorderBrush" />
+    <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="BorderBrush" />
+    <Thickness x:Key="ButtonBorderThemeThickness">1</Thickness>
+
+    <StaticResource x:Key="ComboBoxBackground" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="ComboBoxBackgroundPointerOver" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="ComboBoxBackgroundPressed" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="ComboBoxBackgroundFocused" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="ComboBoxBorderBrush" ResourceKey="BorderBrush" />
+    <StaticResource x:Key="ComboBoxBorderBrushPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ComboBoxBorderBrushPressed" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ComboBoxForeground" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ComboBoxForegroundPointerOver" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ComboBoxDropDownGlyphForeground" ResourceKey="MutedBrush" />
+    <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="PanelBrush" />
+    <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="BorderBrush" />
+    <StaticResource x:Key="ComboBoxItemForeground" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="HoverBrush" />
+    <StaticResource x:Key="ComboBoxItemForegroundPointerOver" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="PanelBrush" />
+    <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="HoverBrush" />
+    <StaticResource x:Key="ComboBoxItemForegroundSelected" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="ComboBoxItemForegroundSelectedPointerOver" ResourceKey="AccentBrush" />
+
+    <StaticResource x:Key="TextControlBackground" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="TextControlBackgroundPointerOver" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="TextControlBackgroundFocused" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="TextControlForeground" ResourceKey="TextBrush" />
+    <StaticResource x:Key="TextControlForegroundPointerOver" ResourceKey="TextBrush" />
+    <StaticResource x:Key="TextControlForegroundFocused" ResourceKey="TextBrush" />
+    <StaticResource x:Key="TextControlBorderBrush" ResourceKey="BorderBrush" />
+    <StaticResource x:Key="TextControlBorderBrushPointerOver" ResourceKey="AccentBrush" />
+    <StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="AccentBrush" />
+    <Thickness x:Key="TextControlBorderThemeThicknessFocused">1</Thickness>
+
+    <StaticResource x:Key="ToolTipBackground" ResourceKey="Panel2Brush" />
+    <StaticResource x:Key="ToolTipForeground" ResourceKey="TextBrush" />
+    <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="BorderBrush" />
+</ResourceDictionary>

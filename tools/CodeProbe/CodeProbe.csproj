@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\CodeLooper.Core\CodeLooper.Core.csproj" />
+    <ProjectReference Include="..\..\src\CodeLooper.Platform.Windows\CodeLooper.Platform.Windows.csproj" />
   </ItemGroup>
 
 </Project>

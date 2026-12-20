@@ -157,7 +157,7 @@ Appuyez sur **Accordeur** en haut, sur la touche **T** ou sur un bouton du péda
 | 6 | Noms des notes : C D E ou Do Ré Mi. |
 | 7 | Ferme l'accordeur. |
 
-L'accordeur entend le son que l'ampli envoie par USB, après son modèle d'ampli et ses effets. Il mesure au centième près sur les presets clairs comme saturés, mais chorus, flanger, vibrato et effets de hauteur font osciller l'aiguille : pour accorder, choisissez un preset clair ou coupez ces effets. Jouez une corde à la fois et laissez-la sonner.
+L'accordeur entend le son que l'ampli envoie par USB, après son modèle d'ampli et ses effets. Il mesure au centième près sur les presets clairs comme saturés, mais chorus, flanger, vibrato et effets de hauteur font osciller l'aiguille : pour accorder, choisissez un preset clair ou coupez ces effets. Jouez une corde à la fois et laissez-la sonner. Une attaque forte laisse la corde trop haute pendant une ou deux secondes (le mi grave, jusqu'à 30 cents) : l'accordeur ne la déclare juste qu'une fois sa hauteur stabilisée ; attaquez donc en douceur, ou accordez sur la hauteur où elle se pose.
 
 ## Pédalier et MIDI
 

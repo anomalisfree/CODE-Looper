@@ -6,7 +6,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using CodeLooper.App.Services;
+using CodeLooper.Services;
 using CodeLooper.Control;
 using CodeLooper.Localization;
 using CodeLooper.Looper;
@@ -104,7 +104,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public MainViewModel(Settings.AppSettings? sandbox = null)
     {
         _ui = Dispatcher.CurrentDispatcher;
-        Host = new LooperHost(sandbox);
+        Host = new LooperHost(new WindowsPlatform(), sandbox);
         Tuner = new TunerViewModel(Host);
         Host.Log += m => Post(() => AddLog(m));
         Host.AudioStateChanged += () => Post(OnAudioStateChanged);

@@ -10,7 +10,13 @@ namespace CodeLooper.Analysis;
 /// How much of the fundamental does not repeat over the exact measurement (its share of the power, 0…1): hum, hiss and
 /// a dying string raise it, and so does the error of the reading; about 0.0001 for a loud string, 0.01 near the noise.
 /// </param>
-public readonly record struct PitchReading(double Frequency, double Clarity, float Peak, double Noise = 0)
+/// <param name="Below">
+/// The pitch an octave lower, measured the same way, when the sound repeats far more exactly at twice the period found:
+/// <paramref name="Frequency"/> may then be the octave of a string whose fundamental is weak (a low E through a
+/// cabinet, whose fundamental also dies before its octave). 0 when there is no such octave below.
+/// </param>
+/// <param name="BelowNoise">The <paramref name="Noise"/> of <paramref name="Below"/>.</param>
+public readonly record struct PitchReading(double Frequency, double Clarity, float Peak, double Noise = 0, double Below = 0, double BelowNoise = 1)
 {
     public bool HasPitch => Frequency > 0;
 }
@@ -27,6 +33,11 @@ public readonly record struct PitchReading(double Frequency, double Clarity, flo
 /// longer stretch (a tenth of a second) than the search for the period does: the hum of the mains (50 or 60 Hz and its
 /// overtones) beats with the low strings and pulls a short measurement back and forth by a few cents, more and more
 /// as the string dies away; over the longer stretch those beats cancel out.
+/// <para>
+/// Through a cabinet the low E's fundamental can be so weak that the first dip is its octave: the sound then repeats
+/// far more exactly at twice that period, and the pitch an octave lower is measured as well
+/// (<see cref="PitchReading.Below"/>), for the tuner to choose between them.
+/// </para>
 /// </summary>
 public sealed class PitchDetector
 {
@@ -41,6 +52,14 @@ public sealed class PitchDetector
 
     /// <summary>No dip under this: the sound does not repeat (noise, a chord, the attack of a pick).</summary>
     private const double NoPitchAbove = 0.35;
+
+    /// <summary>
+    /// The sound repeating this much more exactly at twice the period found offers the octave below (see
+    /// <see cref="PitchReading.Below"/>). Measured on a low E through a 4×12 cabinet: 0.02 at most for its octave; 1.7 and
+    /// more for the other strings, whose sound repeats less exactly a period later; down to 0.12 for a high E while the low
+    /// E rings along (the tuner keeps it: the high E is a string of its own).
+    /// </summary>
+    private const double OctaveBelowRatio = 0.1;
 
     /// <summary>How long a stretch the exact measurement compares with itself.</summary>
     private const double ExactSeconds = 0.1;
@@ -138,7 +157,24 @@ public sealed class PitchDetector
         double rough = period + Vertex(_diff[period - 1], _diff[period], _diff[period + 1]);
         double clarity = Math.Clamp(1 - _norm[period], 0, 1);
         double exact = Exact(all, rough, mean, out double noise);
-        return new PitchReading(_sampleRate / exact, clarity, peak, noise);
+
+        // the first dip may be the octave of a weak fundamental: the sound then repeats far more exactly a period later
+        // (the first dip of such a sound is broad and shallow, so its bottom may be a few percent off half that period)
+        double below = 0, belowNoise = 1;
+        int reach = Math.Max(2, period / 10);
+        if (2 * period + reach + 1 <= _longest)
+        {
+            int twice = 2 * period - reach;
+            for (int tau = twice + 1; tau <= 2 * period + reach; tau++)
+                if (_norm[tau] < _norm[twice]) twice = tau;
+            bool dip = twice > 2 * period - reach && twice < 2 * period + reach;
+            if (dip && _norm[twice] < DipThreshold && _norm[twice] < OctaveBelowRatio * _norm[period])
+            {
+                double lower = twice + Vertex(_diff[twice - 1], _diff[twice], _diff[twice + 1]);
+                below = _sampleRate / Exact(all, lower, mean, out belowNoise);
+            }
+        }
+        return new PitchReading(_sampleRate / exact, clarity, peak, noise, below, belowNoise);
     }
 
     /// <summary>

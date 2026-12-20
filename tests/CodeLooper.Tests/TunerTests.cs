@@ -275,7 +275,9 @@ public class TunerTests
         Assert.InRange(low, 0.5, 2.5);
         Assert.InRange(high, 0.5, 2.5);
         Assert.True(high - low < 1.2, $"{f} Hz: wanders over {high - low:0.0} cents");
-        Assert.True(shown.Zip(shown.Skip(1)).Count(p => p.First.InTune != p.Second.InTune) == 0, "in tune flickers");
+        // called in tune once the sharpness of the pick has passed and the pitch holds, then without flickering
+        var steady = shown.Skip(9).ToList(); // from 0.8 s
+        Assert.All(steady, r => Assert.True(r.InTune, "not in tune"));
     }
 
     [Theory]
@@ -298,19 +300,22 @@ public class TunerTests
     [InlineData(59)]
     public void A_turning_peg_is_followed_and_a_string_brought_in_tune_stays_in_tune(int note)
     {
-        // the peg brings the string up from 25 cents flat to 2.6 cents sharp in a second and a half: the needle keeps
-        // up, and having come into the green zone, the string stays in tune a little past its edge (the hum is
-        // quieter here, −60 dBFS: still far over the CODE's, but the low E dying in the loud hum wanders by a cent)
+        // the peg brings the string up from 25 cents flat to 1.2 cents sharp in a second and a half: the needle keeps
+        // up, and the string is not called in tune as it sweeps through the green zone, only once it stays there; then
+        // it creeps up to 2.4 cents sharp and stays in tune a little past the zone's edge (the hum is quieter here,
+        // −60 dBFS: still far over the CODE's, but the low E dying in the loud hum wanders by a cent)
         double f = Tuner.NoteFrequency(note);
-        static double Peg(double t) => t < 0.4 ? -25 : t < 1.9 ? -25 + 27.6 * (t - 0.4) / 1.5 : 2.6;
+        static double Peg(double t) => t < 0.4 ? -25 : t < 1.9 ? -25 + 26.2 * (t - 0.4) / 1.5 : t < 2.5 ? 1.2 : t < 2.9 ? 1.2 + 1.2 * (t - 2.5) / 0.4 : 2.4;
         var tuner = new Tuner(Fs) { Tuning = GuitarTuning.Standard };
-        var readings = Readings(tuner, Ringing(f, 2.8, Peg, seed: note, hum: 0.001));
+        var readings = Readings(tuner, Ringing(f, 3.3, Peg, seed: note, hum: 0.001));
         double behind = readings.Where(p => p.At is > 0.6 and < 1.9).Max(p => Peg(p.At) - CentsOff(p.Reading, f));
         _out.WriteLine($"note {note}: up to {behind:0.0} cents behind the peg");
         Assert.True(behind < 6, $"{behind:0.0} cents behind the peg");
-        var settled = readings.Where(p => p.At >= 2.3).Select(p => p.Reading).ToList();
-        Assert.All(settled, r => Assert.InRange(r.Cents, 1.6, 3.6));
-        Assert.All(settled, r => Assert.True(r.InTune));
+        Assert.All(readings.Where(p => p.At is > 0.6 and < 1.9), p => Assert.False(p.Reading.InTune));
+        Assert.All(readings.Where(p => p.At is >= 2.3 and < 2.5), p => Assert.True(p.Reading.InTune, $"{p.At:0.00} s: not in tune"));
+        var past = readings.Where(p => p.At >= 3.0).Select(p => p.Reading).ToList();
+        Assert.All(past, r => Assert.InRange(r.Cents, 1.4, 3.0));
+        Assert.All(past, r => Assert.True(r.InTune));
         Assert.Contains(true, tuner.Ticked);
 
         // picked fresh at 2.6 cents sharp, the same string is not in tune

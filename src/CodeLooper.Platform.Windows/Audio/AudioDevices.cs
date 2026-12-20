@@ -2,11 +2,6 @@ using NAudio.CoreAudioApi;
 
 namespace CodeLooper.Audio;
 
-public sealed record AudioDeviceInfo(string Id, string Name, int Channels, int SampleRate, bool IsDefault)
-{
-    public override string ToString() => $"{Name} ({Channels} ch, {SampleRate} Hz){(IsDefault ? " *" : "")}";
-}
-
 public static class AudioDevices
 {
     public static IReadOnlyList<AudioDeviceInfo> Capture() => List(DataFlow.Capture);

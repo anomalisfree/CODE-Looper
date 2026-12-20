@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
-using CodeLooper.App.Services;
+using CodeLooper.Services;
 using CodeLooper.Localization;
 using CodeLooper.App.ViewModels;
 using Microsoft.Win32;

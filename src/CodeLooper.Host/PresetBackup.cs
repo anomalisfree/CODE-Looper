@@ -2,15 +2,17 @@ using System.IO;
 using CodeLooper.Marshall;
 using CodeLooper.Settings;
 
-namespace CodeLooper.App.Services;
+namespace CodeLooper.Services;
 
 /// <summary>
 /// Backups before anything is written into the amp: on the first store of a run, all 100 slots as they were
 /// (<c>backup-….codebank</c>); before every store, the slot as it is now, if it changed since that backup.
 /// </summary>
-internal sealed class PresetBackup
+/// <param name="folder">Where the backups go: <see cref="Folder"/> unless a test gives its own.</param>
+internal sealed class PresetBackup(string? folder = null)
 {
     private readonly Dictionary<int, CodePreset> _originals = new();
+    private readonly string _folder = folder ?? Folder;
 
     public static string Folder => Path.Combine(AppSettings.Folder, "code-backups");
 
@@ -30,8 +32,8 @@ internal sealed class PresetBackup
             list.Add(new SlotPreset(slot, p));
             progress?.Report(slot + 1);
         }
-        Directory.CreateDirectory(Folder);
-        string path = Path.Combine(Folder, $"backup-{DateTime.Now:yyyyMMdd-HHmmss}{CodePresetFile.BankExtension}");
+        Directory.CreateDirectory(_folder);
+        string path = Path.Combine(_folder, $"backup-{DateTime.Now:yyyyMMdd-HHmmss}{CodePresetFile.BankExtension}");
         CodePresetFile.Save(path, list);
         foreach (var sp in list) _originals[sp.Slot!.Value] = sp.Preset;
         SessionFile = path;
@@ -48,8 +50,8 @@ internal sealed class PresetBackup
         if (now is null) return null;
         if (!_originals.TryGetValue(slot, out var orig) || !orig.SameSettings(now))
         {
-            Directory.CreateDirectory(Folder);
-            CodePresetFile.Save(Path.Combine(Folder, $"slot-{slot + 1:00}-before-{DateTime.Now:yyyyMMdd-HHmmss}{CodePresetFile.PresetExtension}"), now, slot);
+            Directory.CreateDirectory(_folder);
+            CodePresetFile.Save(Path.Combine(_folder, $"slot-{slot + 1:00}-before-{DateTime.Now:yyyyMMdd-HHmmss}{CodePresetFile.PresetExtension}"), now, slot);
         }
         return now;
     }

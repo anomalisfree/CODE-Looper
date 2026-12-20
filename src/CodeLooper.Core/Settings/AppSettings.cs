@@ -51,6 +51,13 @@ public sealed class AppSettings
     public string MetronomeSound { get; set; } = nameof(Looper.MetronomeSound.Click);
     /// <summary>Each take is checked for how evenly it was played (the "Timing" tab).</summary>
     public bool TimingAnalysis { get; set; } = true;
+    /// <summary>The screen stays on, and the computer awake, while the looper is open (the Avalonia app).</summary>
+    public bool KeepScreenOn { get; set; } = true;
+    /// <summary>
+    /// After the computer slept, the audio is opened again by itself on the same devices, the loops kept but stopped
+    /// (the Avalonia app). Off: the audio waits for Restart audio, as after a lost device.
+    /// </summary>
+    public bool RecoverAfterSleep { get; set; } = true;
     /// <summary>
     /// How evenly the player repeats a phrase (Loose, the original tuning; Steady, the default; Tight): how strictly
     /// the smart loop and "loop what I played" compare the passes.
