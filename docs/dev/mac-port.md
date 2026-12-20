@@ -13,7 +13,8 @@ a real guitar ([The tuner on a real guitar](#the-tuner-on-a-real-guitar)). On Wi
 host and the Avalonia app both ran with the amp (20 December 2026, [Step 3 on Windows](#step-3-on-windows)). What
 is still to try with the amp is under "Not checked yet" in each part; part 7 is not confirmed with the amp yet.
 The WPF app stays the Windows release until the switch to the Avalonia UI (1.1.1, from `main`, 20 December 2026).
-Step 4 (the app bundle, then a "2.0 preview" for the Mac) is not started.
+**Step 4, the app bundle, is built** (`tools/mac-app/make-app.sh`, 20 December 2026; [Step 4: the app
+bundle](#step-4-the-app-bundle)); the owner ran the `.app` (without the CODE); a run with the CODE comes before a "2.0 preview".
 
 ## Goal
 
@@ -71,7 +72,8 @@ Both platform projects are in `CodeLooper.sln`; on a Mac the Windows ones build 
    Agreed in detail: see [Step 3 plan](#step-3-plan-the-avalonia-ui).
 4. macOS app bundle: `Info.plist` with `NSMicrophoneUsageDescription` (needed for any audio input, also USB),
    ad-hoc signing (Apple Silicon runs only signed code). Without a paid Apple Developer ID, users allow the first
-   start in System Settings → Privacy & Security; notarization would need one.
+   start in System Settings → Privacy & Security; notarization would need one. Built: see
+   [Step 4: the app bundle](#step-4-the-app-bundle).
 
 ## Libraries looked at (December 2026)
 
@@ -653,6 +655,41 @@ languages), stops the engine's audio and waits for the player to restart it: the
 CODE, which looks the same to the driver. `Stopwatch` on the Mac stands still while it sleeps, so only the time
 awake counts. `tools/mac-looper-check` reported such a run as "all fine" before; it now reports the error. Since part 7 the
 Avalonia app brings the audio back by itself after a sleep (above).
+
+## Step 4: the app bundle
+
+20 December 2026, the owner's go-ahead for a Mac build. `tools/mac-app/make-app.sh [--rid osx-arm64|osx-x64]
+[--version 2.0.0-preview.1]` makes `dist/<rid>/CODE Looper.app` and `dist/CodeLooper-<version>-mac-<arm64|x64>.zip`
+(`dist/` is not in git); the version defaults to the Desktop project's.
+
+- **Its own .NET, one file.** `dotnet publish` self-contained (nothing to install) with `PublishSingleFile` and the
+  debug symbols embedded (line numbers in `error.log`). `Contents/MacOS` then holds only code: `CodeLooper` (the app,
+  92 MB) and the native libraries of PortAudio, DryWetMIDI, Skia, HarfBuzz and Avalonia. Loose `.dll` files there
+  would carry their signatures in extended attributes, which some unzip tools drop, and macOS then calls the app
+  damaged and offers no way to open it. DryWetMIDI's Windows libraries are left out.
+- **`Info.plist`** (`tools/mac-app/Info.plist`): CODE Looper, `io.github.anomalisfree.codelooper`, the music
+  category; `NSMicrophoneUsageDescription` (macOS counts the CODE's USB input as a microphone and ends an app without
+  this text when the input opens) and `NSDocumentsFolderUsageDescription` (sessions, recordings and presets go to
+  `Documents/CODE Looper`). The version is the project's without its `-preview` part. The oldest macOS is the newest
+  any of the binaries asks for: **15.0**, from DryWetMIDI's native library (the others ask for 11 or 12).
+- **Signed ad hoc**, without the hardened runtime (which would need entitlements for the JIT and the microphone).
+  Without a paid Apple Developer ID there is no notarization: macOS blocks a downloaded copy until the user allows
+  it in System Settings → Privacy & Security → Open Anyway. The zip is made with `ditto`.
+- **Checked here** (osx-arm64, 2.0.0-preview.1: a 41 MB zip, 107 MB unpacked): the signature verifies, also after
+  unzipping with `ditto` and with `unzip`; Gatekeeper rejects it, as expected without notarization. Started from
+  the bundle without a screen: the guide's 11 pictures in Russian, and a silent snapshot on the system's devices
+  (the audio opened at 48 kHz; the CODE was not connected). PortAudio, Skia and HarfBuzz loaded from the bundle and
+  nothing from the installed .NET. DryWetMIDI's library loads only with MIDI ports open, so the run with the CODE
+  checks it.
+- **The owner's run** (20 December 2026): the `.app` opened from Finder and, in the owner's words, everything works.
+  The journal shows the start (the screen kept on), the audio on the MacBook's own microphone and speakers (the CODE
+  was not connected) and a performance recording written to `Documents/CODE Looper/Recordings`, so the
+  microphone and Documents permissions work from the bundle.
+- **Still to check with the `.app`**, before a "2.0 preview": the CODE and the footswitch (DryWetMIDI's library),
+  the app menu (its name now comes from the bundle), sleep and a second copy, and a copy downloaded from GitHub
+  (Open Anyway).
+- Not done: an icon (macOS shows a blank one), Cascadia Mono, an Intel build (`--rid osx-x64` makes one; this M1
+  runs it only under Rosetta).
 
 ## Setting up the Mac
 
