@@ -214,7 +214,7 @@ public sealed class DialogsTests : IDisposable
         looper.Audio.LoopbackFrames = 1200; // 25 ms at 48 kHz
         var (window, vm) = OpenCalibration(looper);
         Assert.Equal(L.T("cal.ready"), Find<TextBlock>(window, "CalibrationStatus").Text);
-        Assert.Contains("macOS", Find<TextBlock>(window, "CalibrationIntro").Text);
+        Assert.Contains(OperatingSystem.IsWindows() ? "Windows" : "macOS", Find<TextBlock>(window, "CalibrationIntro").Text);
 
         looper.Click(Find<Button>(window, "CalibrationStart"));
         Assert.True(vm.IsRunning);

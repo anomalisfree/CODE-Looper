@@ -51,7 +51,7 @@ public sealed class GuidePicturesTests : IDisposable
         Assert.DoesNotContain("no element", text);
         foreach (var (name, callouts) in new[] { ("main", 9), ("track", 7), ("transport", 12), ("amp", 8), ("footswitch", 3),
                                                  ("timing", 3), ("tuner", 7), ("editor", 9) })
-            Assert.Matches($@"(?m)^{name}: \d+×\d+, {callouts} callouts$", text);
+            Assert.Matches($@"(?m)^{name}: \d+×\d+, {callouts} callouts\r?$", text); // AppendLine ends lines with \r\n on Windows
         foreach (var name in Pictures)
             Assert.True(new FileInfo(Path.Combine(_folder, name + ".png")) is { Exists: true, Length: > 10_000 }, $"{code}: {name}.png");
         Assert.DoesNotContain(looper.Window.OwnedWindows, w => w.IsVisible); // the dialogs and the editor closed again
