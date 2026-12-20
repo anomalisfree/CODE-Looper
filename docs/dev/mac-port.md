@@ -12,7 +12,8 @@ play all, 20 smart loops, the timing analysis, autosave and a performance record
 a real guitar ([The tuner on a real guitar](#the-tuner-on-a-real-guitar)). On Windows the WPF app on the shared
 host and the Avalonia app both ran with the amp (20 December 2026, [Step 3 on Windows](#step-3-on-windows)). What
 is still to try with the amp is under "Not checked yet" in each part; part 7 is not confirmed with the amp yet.
-The WPF app stays the Windows release until the switch to the Avalonia UI. Step 4 (the app bundle) is not started.
+The WPF app stays the Windows release until the switch to the Avalonia UI (1.1.1, from `main`, 20 December 2026).
+Step 4 (the app bundle, then a "2.0 preview" for the Mac) is not started.
 
 ## Goal
 
@@ -255,7 +256,9 @@ WPF 1.1 pixel for pixel (text is drawn differently): side-by-side pictures are f
 owner checks each window; sound through the amp only on their yes.
 
 **The Windows switch.** 1.1 is tagged `v1.1.0`; a Windows fix needed before the switch goes on a branch from that
-tag, untouched by step 3. Until the switch the new UI builds for Windows beside WPF as a trial build, on the same
+tag, untouched by step 3. (Changed by the owner on 20 December 2026: steps 1 to 3 were merged into `main`, and
+1.1.1, the WPF app with the tuner fix, is released from `main`, on the shared host the owner had tried with the amp
+on Windows. The Mac gets a "2.0 preview" after step 4.) Until the switch the new UI builds for Windows beside WPF as a trial build, on the same
 WASAPI back end as 1.1. Windows switches when all 1.1 features are there, the layout checks pass in 11 languages,
 1.1's settings file is read unchanged from the same folder, exclusive mode works, latencies and dropouts are no
 worse, and the owner has tried it with the amp on Windows. The first release for both systems is 2.0; the WPF
