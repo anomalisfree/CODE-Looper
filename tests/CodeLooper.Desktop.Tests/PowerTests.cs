@@ -19,12 +19,26 @@ public sealed class PowerTests : IDisposable
 
     public void Dispose() => L.SetLanguage(_language);
 
+    /// <summary>The lines the journal gets from now on (none reach a file in a test).</summary>
+    private static List<string> Journal(MainViewModel vm)
+    {
+        var lines = new List<string>();
+        vm.Host.Journaled += line => { lock (lines) lines.Add(line); };
+        return lines;
+    }
+
+    private static List<string> SleepLines(List<string> journal)
+    {
+        lock (journal) return journal.Where(l => l.StartsWith("Sleep:", StringComparison.Ordinal)).ToList();
+    }
+
     // ------------------------------------------------------------------ the screen
 
     [AvaloniaFact]
     public void The_screen_stays_on_while_the_looper_is_open_and_the_switch_lets_it_go()
     {
         var looper = new Looper("en");
+        var journal = Journal(looper.Vm);
         Assert.True(looper.Vm.Host.Settings.KeepScreenOn); // on by default, as the owner asked
         Assert.Equal(1, looper.Platform.ScreenHeld);
 
@@ -43,6 +57,8 @@ public sealed class PowerTests : IDisposable
         looper.Vm.ApplyScreenOn(); // once is enough
         Assert.Equal(1, looper.Platform.ScreenHeld);
         Assert.Equal(2, looper.Platform.ScreenReasons.Count);
+        Assert.Equal(["Screen: let go (the switch is off).", "Screen: kept on while the looper is open."],
+                     journal.Where(l => l.StartsWith("Screen:", StringComparison.Ordinal)));
 
         // closing the looper lets it go
         looper.Dispose();
@@ -58,6 +74,25 @@ public sealed class PowerTests : IDisposable
         vm.Start();
         Assert.Equal(0, platform.ScreenHeld);
         Assert.Empty(platform.ScreenReasons);
+    }
+
+    [AvaloniaFact]
+    public void The_journal_says_what_the_system_offers()
+    {
+        // as on Windows: no word before a sleep; and a system with no way to keep the screen on
+        var platform = new FakePlatform { SaysBeforeSleep = false, OffersScreen = false };
+        using var vm = new MainViewModel(platform, new AvaloniaUi(), new FakeDialogs(), AppSettings.Fresh());
+        var journal = Journal(vm);
+        vm.Start();
+        Assert.Contains("Screen: the system offers no way to keep it on.", journal);
+        Assert.Contains("Sleep: the system does not say before it sleeps; the looper finds out after.", journal);
+
+        var mac = new FakePlatform();
+        using var other = new MainViewModel(mac, new AvaloniaUi(), new FakeDialogs(), AppSettings.Fresh());
+        var lines = Journal(other);
+        other.Start();
+        Assert.Contains("Screen: kept on while the looper is open.", lines);
+        Assert.DoesNotContain(lines, l => l.StartsWith("Sleep:", StringComparison.Ordinal));
     }
 
     // ------------------------------------------------------------------ after sleep
@@ -95,6 +130,7 @@ public sealed class PowerTests : IDisposable
         var engine = vm.Host.Engine!;
         int loop = engine.Tracks[1].Length;
         int opened = looper.Platform.Opened;
+        var journal = Journal(vm);
 
         Sleep(looper, 1000, TimeSpan.FromMinutes(25));
         Assert.True(vm.RecoveringAfterSleep);
@@ -138,6 +174,16 @@ public sealed class PowerTests : IDisposable
         engine.Post(CommandType.PlayAll);
         looper.Run();
         Assert.Equal(TrackState.Playing, engine.Tracks[1].State);
+
+        // the journal tells it afterwards: the sleep, the lost device, each try, the audio back
+        Assert.Equal([
+            "Sleep: the computer slept 1500 s; loops stopped, metronome off; the audio comes back on “Test input” → “Test output”.",
+            "Sleep: try 1, “Test input” or “Test output” is not listed yet.",
+            "Sleep: try 2, the audio opened; it must run two seconds.",
+            "Sleep: the audio is back, 6.8 s after the wake, try 2.",
+        ], SleepLines(journal));
+        Assert.Contains(L.T("audio.deviceLost"), journal);
+        Assert.Contains(journal, l => l.StartsWith("Audio: “Test input” → “Test output”", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]
@@ -147,6 +193,7 @@ public sealed class PowerTests : IDisposable
         var vm = looper.Vm;
         var engine = vm.Host.Engine!;
         Assert.NotNull(looper.Platform.WillSleep);
+        var journal = Journal(vm);
 
         // the system says so on a thread of its own, and waits for the answer
         var said = Task.Run(() => looper.Platform.WillSleep!());
@@ -158,6 +205,7 @@ public sealed class PowerTests : IDisposable
         Assert.True(engine.Tracks[0].Length > 0);
         Dispatcher.UIThread.RunJobs();
         Assert.False(vm.Metronome);
+        Assert.Equal(["Sleep: the computer goes to sleep; all loops and the metronome stopped."], SleepLines(journal));
 
         // after the sleep the audio comes back as usual
         Sleep(looper, 1000, TimeSpan.FromMinutes(10));
@@ -212,6 +260,7 @@ public sealed class PowerTests : IDisposable
         var vm = looper.Vm;
         var engine = vm.Host.Engine!;
         int opened = looper.Platform.Opened;
+        var journal = Journal(vm);
         Sleep(looper, 1000, TimeSpan.FromMinutes(60));
         looper.Audio.Fail(L.T("audio.deviceLost"));
         var renders = looper.Platform.Renders.ToList();
@@ -224,9 +273,15 @@ public sealed class PowerTests : IDisposable
         Assert.Null(vm.Host.Audio);
         Assert.Equal(StatusLevel.Error, vm.AudioLevel);
 
+        var lines = SleepLines(journal);
+        Assert.Equal(16, lines.Count); // slept, 14 tries every two seconds, gave up
+        Assert.Matches(@"^Sleep: try 14, “Test input” or “Test output” is not listed yet\.$", lines[^2]);
+        Assert.Equal("Sleep: the audio did not come back within 30 s (14 tries); waiting for Restart audio.", lines[^1]);
+
         looper.Platform.Renders.AddRange(renders);
         vm.RestartAudioCommand.Execute(null);
         looper.Run();
+        Assert.Contains("Restart audio (the player).", journal);
         Assert.True(looper.Audio.IsRunning);
         Assert.Equal(TrackState.Stopped, engine.Tracks[1].State);
         Assert.True(engine.Tracks[1].Length > 0);
@@ -239,6 +294,7 @@ public sealed class PowerTests : IDisposable
         var vm = looper.Vm;
         vm.Host.Settings.RecoverAfterSleep = false;
         int opened = looper.Platform.Opened;
+        var journal = Journal(vm);
 
         looper.Platform.WillSleep!();
         Sleep(looper, 1000, TimeSpan.FromMinutes(25));
@@ -248,6 +304,10 @@ public sealed class PowerTests : IDisposable
         Assert.True(vm.Metronome);
         Assert.Equal(opened, looper.Platform.Opened);
         Assert.Equal(TrackState.Playing, vm.Host.Engine!.Tracks[1].State);
+        Assert.Equal([
+            "Sleep: the computer goes to sleep; bringing the audio back is off, nothing stopped.",
+            "Sleep: the computer slept 1500 s; bringing the audio back is off.",
+        ], SleepLines(journal));
     }
 
     [AvaloniaFact]

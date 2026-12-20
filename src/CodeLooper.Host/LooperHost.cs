@@ -117,8 +117,12 @@ public sealed class LooperHost : IDisposable
         catch { _journal = null; }
     }
 
+    /// <summary>Every line the journal gets, also in a sandbox, where no file is written (the tests read it).</summary>
+    internal event Action<string>? Journaled;
+
     private void Journal(string message)
     {
+        Journaled?.Invoke(message);
         lock (_journalLock)
         {
             try { _journal?.WriteLine($"{DateTime.Now:HH:mm:ss.fff}  {message}"); }
@@ -190,7 +194,7 @@ public sealed class LooperHost : IDisposable
     private void OnAudioError(string message)
     {
         AudioError = message;
-        Log?.Invoke(message);
+        RaiseLog(message); // in the journal too: a lost device is found there afterwards
         AudioStateChanged?.Invoke();
     }
 

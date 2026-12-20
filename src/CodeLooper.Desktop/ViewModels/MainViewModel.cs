@@ -592,6 +592,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void RestartAudio()
     {
+        Host.JournalOnly("Restart audio (the player).");
         Host.StartAudio();
         RebuildTracks();
     }

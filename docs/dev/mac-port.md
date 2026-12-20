@@ -1,16 +1,18 @@
 # Porting CODE Looper to macOS
 
-Status (16 December 2026): **step 1 is done**: the CODE works with a Mac over one USB cable, see
-[Step 1 results](#step-1-results). **Step 2 is done on the Mac**: Core is a portable `net9.0` library, the Windows
-audio and MIDI moved unchanged into their own project, and a Mac back end ran the real looper with the amp, silently;
-see [Step 2 results](#step-2-results). On Windows the owner's check found the app unchanged from 1.1. The app's
-window does not run on macOS yet: that is step 3, the Avalonia UI; its plan is agreed with the owner, see
-[Step 3 plan](#step-3-plan-the-avalonia-ui). Part 1 of step 3 (the skeleton) is done and the owner checked it on
-the Mac; on Windows the WPF app on the shared host and the Avalonia app both ran with the amp (20 December 2026,
-see [Step 3 on Windows](#step-3-on-windows)). Part 2 (the main window's
-core) and part 4 (the tabs at the bottom and the tuner) are committed; part 3 (settings and calibration) is built
-and tested without the amp. All three wait for the owner's check on the Mac: see
-[Step 3 progress](#step-3-progress).
+Status (20 December 2026): **step 1 is done**: the CODE works with a Mac over one USB cable, see
+[Step 1 results](#step-1-results). **Step 2 is done**: Core is a portable `net9.0` library, the Windows audio and
+MIDI moved unchanged into their own project, and a Mac back end ran the real looper with the amp, silently; see
+[Step 2 results](#step-2-results). On Windows the owner's check found the app unchanged from 1.1. **Step 3, the
+Avalonia UI, is built** (its plan: [Step 3 plan](#step-3-plan-the-avalonia-ui)): parts 1 to 7, the main window,
+settings and calibration, the tabs and the tuner, the preset editor, the developer runs, and the screen, sleep and
+one copy; see [Step 3 progress](#step-3-progress). The owner played on it on the Mac with the CODE and the
+footswitch from 16 to 18 December 2026 (the journal shows about a hundred takes and stops, next track, clear, undo,
+play all, 20 smart loops, the timing analysis, autosave and a performance recording), and the tuner was fixed on
+a real guitar ([The tuner on a real guitar](#the-tuner-on-a-real-guitar)). On Windows the WPF app on the shared
+host and the Avalonia app both ran with the amp (20 December 2026, [Step 3 on Windows](#step-3-on-windows)). What
+is still to try with the amp is under "Not checked yet" in each part; part 7 is not confirmed with the amp yet.
+The WPF app stays the Windows release until the switch to the Avalonia UI. Step 4 (the app bundle) is not started.
 
 ## Goal
 
@@ -313,7 +315,8 @@ Windows on 20 December 2026: see [Step 3 on Windows](#step-3-on-windows).
 - A pitfall: inside `CodeLooper.*` namespaces the Core namespace `CodeLooper.Control` hides Avalonia's `Control`
   type; write `Avalonia.Controls.Control`.
 
-**Part 2, the main window's core** (16 December 2026, built and tested without the amp; not yet run on a screen).
+**Part 2, the main window's core** (16 December 2026, built and tested without the amp; the owner played on it on
+the Mac with the CODE from 16 to 18 December).
 
 - **What is there:** the whole main window of WPF 1.1 except what later parts bring. The header (input and output
   meters, input gain and loop volume, the status, Open, Save, Export WAV, the language list); the tracks (ring,
@@ -351,10 +354,10 @@ Windows on 20 December 2026: see [Step 3 on Windows](#step-3-on-windows).
   message window's buttons; the CODE panel; a language switch keeps the track presets; and in all 11 languages the
   whole window with loops, the CODE panel and the offer: no text cut or rising out of its line, nothing out of its
   card, the transport in two rows also with the hour-long performance text.
-- **Not checked yet:** the window on a real screen (Claude's shell cannot open one), the system's file dialogs,
-  Finder and the menu bar, and playing with the amp. The first sound through the amp is with the owner.
+- **Not checked yet:** showing a folder in Finder, and the menu bar. The Mac's save panel was used from the preset
+  editor (part 5).
 
-**Part 3, settings and calibration** (16 December 2026, built and tested without the amp; not yet run on a screen).
+**Part 3, settings and calibration** (16 December 2026, built and tested without the amp).
 
 - **Settings** (`Views/SettingsWindow.axaml`, `ViewModels/SettingsViewModel.cs`), from the header and the Audio tab,
   as in WPF 1.1: language; input and output device, buffer (3 to 50 ms), input channel, latency correction,
@@ -387,10 +390,11 @@ Windows on 20 December 2026: see [Step 3 on Windows](#step-3-on-windows).
   result; closing stops the clicks; both windows (the settings also with the WASAPI row) in 11 languages.
 - **Found on the way:** with the Mac's lid closed the built-in microphone stops delivering. The stream opened and
   the stream watch of part 2 reported "the device no longer responds" a second later, as it should.
-- **Not checked yet:** a real screen, the real device lists with the CODE plugged in, and a calibration with the
-  amp and a guitar (with the owner: it plays clicks through the amp).
+- **Not checked yet:** the real device lists with the CODE plugged in, and a calibration with the amp and a guitar
+  (with the owner: it plays clicks through the amp).
 
-**Part 4, the tabs and the tuner** (16 December 2026, built and tested without the amp; not yet run on a screen).
+**Part 4, the tabs and the tuner** (16 December 2026, built and tested without the amp; the tuner then used on the
+Mac with a guitar).
 
 - **The tabs at the bottom**, as in WPF 1.1, with the looper's notice on the right of the tab row:
   - *Footswitch & MIDI*: the button assignments (Delete or the Mac's delete key removes the selected one; the
@@ -420,8 +424,9 @@ Windows on 20 December 2026: see [Step 3 on Windows](#step-3-on-windows).
   input reads as A2, string 5, about −10 ¢, flat, with the A string marked; the strings' marks; and in all 11
   languages every tab (with takes) and the tuner in three tunings: no text cut, nothing out of its card, the tab
   headers in one row.
-- **Not checked yet:** a real screen, a real footswitch learning an assignment, a real guitar on the tuner, and a
-  real lost device brought back with Restart audio (the cable test is with the owner).
+- **Not checked yet:** a real footswitch learning an assignment, and a real lost device brought back with Restart
+  audio (the cable test is with the owner; since part 7 the journal records the audio error and the restart). The
+  tuner on a real guitar: see [The tuner on a real guitar](#the-tuner-on-a-real-guitar).
 
 **Part 5, the preset editor** (17 December 2026, built and tested on a CODE in memory; not yet run with the amp).
 
@@ -462,8 +467,9 @@ Windows on 20 December 2026: see [Step 3 on Windows](#step-3-on-windows).
   With the owner's amp, Save all 100 to a file made `CODE-2026-12-18.codebank.codebank`: the Mac's save panel knows
   .wav but not the looper's own extensions (an app run without a bundle declares no types) and adds them to a name
   that has them. On the Mac the name is now offered without them, and the chosen path gets its extension once.
-- **Not checked yet:** a real screen, the real amp (reading, live edits; a store only by the owner's hand), and the
-  file dialogs on the Mac.
+- **Used on the Mac with the amp** (18 December 2026): all 100 presets saved to a file through the save panel
+  (the doubled extension it showed is fixed above).
+- **Not checked yet:** live edits on the amp, a store (only by the owner's hand), and opening a file on the Mac.
 
 **Part 6, the developer runs** (18 December 2026). The WPF app's three runs, drawn without a screen
 (Avalonia.Headless with Skia), so they also work over a remote shell; silent, the amp left alone, nothing saved:
@@ -488,7 +494,8 @@ Windows on 20 December 2026: see [Step 3 on Windows](#step-3-on-windows).
   tolerance. The text checks in 11 languages run; reference pictures would be per system (the Mac's and Windows'
   fonts differ) and need the owner's word on where they live.
 
-**Part 7, the screen, sleep and a second copy** (18 December 2026; built and tested, not yet tried by the owner).
+**Part 7, the screen, sleep and a second copy** (18 December 2026; built and tested, not confirmed with the amp
+yet).
 The owner's choices: the screen stays on while the looper is open; after a sleep the audio comes back by itself with
 the loops kept but stopped; a second copy does not start.
 
@@ -525,6 +532,16 @@ the loops kept but stopped; a second copy does not start.
   audio still working, the switch off changing nothing; naps under two seconds not counted; the lock between
   threads and after a thread that ended holding it; the second copy's window. On the real Mac: the assertion
   appears in `pmset` and goes, the time asleep does not grow while awake, the sleep notice starts and stops.
+- **The journal** (20 December 2026; `looper.log`, so that a check can be read afterwards; English, like the
+  journal's other diagnostic lines): `Screen: kept on while the looper is open.` or `let go`; on the Mac
+  `Sleep: the computer goes to sleep; all loops and the metronome stopped.`, on Windows at the start `Sleep: the
+  system does not say before it sleeps; …`; then `Sleep: the computer slept 1500 s; … the audio comes back on
+  “CODE” → “CODE”.`, each try (`Sleep: try 1, … is not listed yet.` or `… the audio opened; it must run two
+  seconds.`, after the usual `Audio:` line), `Sleep: the audio is back, 3.1 s after the wake, try 1.` or `… did not
+  come back within 30 s (14 tries) …`, and whether the CODE's MIDI connected again. An audio error (a lost device)
+  and `Restart audio (the player).` are written too, in both apps' journal for the error. With the switch off the
+  journal says so. A second copy writes nothing: the first one holds the file. The power tests check these lines
+  (one more test, 147 Desktop tests).
 - **Not checked yet:** a real sleep with the CODE (close the lid while loops play, open it), the screen saver, a
   second copy started by hand, a sleep on Windows.
 
@@ -552,7 +569,8 @@ fix below).
   clipped), a session saved through the system's dialog. No errors, nothing written to the amp. On closing, the
   settings file differed only in what the owner changed (the fixed tempo off, the last session's folder).
 - The owner found nothing wrong in either app. Not in the journals (they do not record it): the tuner, the
-  Avalonia preset editor, exclusive mode, Restart audio, the cable pulled, a sleep, a second copy.
+  Avalonia preset editor, exclusive mode, Restart audio, the cable pulled, a sleep, a second copy. (Since then the
+  journal records a sleep, an audio error and Restart audio: see part 7.)
 
 ### The tuner on a real guitar
 

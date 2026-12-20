@@ -43,11 +43,13 @@ public sealed partial class MainViewModel
         {
             try { _screenOn = Platform.KeepScreenOn("CODE Looper is open"); }
             catch (Exception ex) { AddLog(ex.Message); }
+            Host.JournalOnly(_screenOn is null ? "Screen: the system offers no way to keep it on." : "Screen: kept on while the looper is open.");
         }
         else
         {
             _screenOn!.Dispose();
             _screenOn = null;
+            Host.JournalOnly("Screen: let go (the switch is off).");
         }
     }
 
@@ -58,6 +60,7 @@ public sealed partial class MainViewModel
         if (Host.Silent) return;
         try { _sleepNotice = Platform.OnWillSleep(BeforeSleep); }
         catch (Exception ex) { AddLog(ex.Message); }
+        if (_sleepNotice is null) Host.JournalOnly("Sleep: the system does not say before it sleeps; the looper finds out after.");
     }
 
     private void StopPower()
@@ -74,10 +77,16 @@ public sealed partial class MainViewModel
     /// </summary>
     internal void BeforeSleep()
     {
-        if (!Host.Settings.RecoverAfterSleep || Host.Engine is not { } engine) return;
+        if (!Host.Settings.RecoverAfterSleep)
+        {
+            Host.JournalOnly("Sleep: the computer goes to sleep; bringing the audio back is off, nothing stopped.");
+            return;
+        }
+        if (Host.Engine is not { } engine) return;
         engine.Post(CommandType.StopAll);
         engine.Metronome.Enabled = false; // the audio thread reads it; the switch follows on the UI thread
         Post(() => { if (Metronome) Metronome = false; });
+        Host.JournalOnly("Sleep: the computer goes to sleep; all loops and the metronome stopped.");
         Thread.Sleep(StopBeforeSleepMs);
     }
 
@@ -96,12 +105,18 @@ public sealed partial class MainViewModel
 
     private void OnSlept(TimeSpan slept, double now)
     {
-        if (!Host.Settings.RecoverAfterSleep || Host.Audio is not { } audio) return;
+        string how = FormattableString.Invariant($"Sleep: the computer slept {slept.TotalSeconds:0} s");
+        if (!Host.Settings.RecoverAfterSleep || Host.Audio is not { } audio)
+        {
+            Host.JournalOnly(how + (Host.Settings.RecoverAfterSleep ? "; no audio was open." : "; bringing the audio back is off."));
+            return;
+        }
         // stopped before anything is heard: the new stream handles this first; a take being recorded ends where the
         // sleep found it (nothing was recorded while the computer slept)
         Host.Engine?.Post(CommandType.StopAll);
         if (Metronome) Metronome = false; // it runs on its own; the player turns it on again
         _afterSleep = new AfterSleep(audio.CaptureName, audio.RenderName, Host.Amp.IsConnected, now);
+        Host.JournalOnly($"{how}; loops stopped, metronome off; the audio comes back on “{audio.CaptureName}” → “{audio.RenderName}”.");
         Say(L.F("log.slept", Duration(slept)));
     }
 
@@ -112,9 +127,14 @@ public sealed partial class MainViewModel
         {
             // the stream has run for a while: it calls back (the driver reports one that does not within a second)
             _afterSleep = null;
+            Host.JournalOnly(FormattableString.Invariant($"Sleep: the audio is back, {now - after.Woke:0.0} s after the wake, try {after.Tries}."));
             Say(L.T("log.audioBack"));
             // the USB MIDI ports came back too: the CODE's (the footswitch is on it) and an extra input; reads only
-            if (after.AmpWasConnected) ReconnectAmp();
+            if (after.AmpWasConnected)
+            {
+                ReconnectAmp();
+                Host.JournalOnly(Host.Amp.IsConnected ? "Sleep: the CODE's MIDI connected again (the footswitch)." : "Sleep: the CODE's MIDI was not found again.");
+            }
             if (!Host.IsSandbox && !string.IsNullOrWhiteSpace(Host.Settings.ExtraMidiInput)) Host.ConnectExtraMidi();
             return;
         }
@@ -122,17 +142,24 @@ public sealed partial class MainViewModel
         {
             _afterSleep = null;
             Host.StopAudio();
+            Host.JournalOnly(FormattableString.Invariant($"Sleep: the audio did not come back within {GiveUpSeconds:0} s ({after.Tries} tries); waiting for Restart audio."));
             Say(L.T("log.audioNotBack"));
             return;
         }
         // the dead stream goes first: the device list is read again only when no stream holds the driver
         Host.StopAudio();
         after.Opened = false;
+        after.Tries++;
         if (Present(after))
         {
-            Host.StartAudio();
+            Host.StartAudio(); // its own journal line: the devices and the rate, or why it failed
             RebuildTracks();
             after.Opened = Host.Audio is not null && Host.AudioError is null;
+            Host.JournalOnly($"Sleep: try {after.Tries}, " + (after.Opened ? "the audio opened; it must run two seconds." : "the audio did not open."));
+        }
+        else
+        {
+            Host.JournalOnly($"Sleep: try {after.Tries}, “{after.Capture}” or “{after.Render}” is not listed yet.");
         }
         after.Next = now + RetrySeconds;
     }
@@ -169,10 +196,14 @@ public sealed partial class MainViewModel
         public string Capture { get; } = capture;
         public string Render { get; } = render;
         public bool AmpWasConnected { get; } = ampWasConnected;
+        public double Woke { get; } = now;
         public double Until { get; } = now + GiveUpSeconds;
         public double Next { get; set; } = now + FirstTrySeconds;
 
         /// <summary>A stream was opened on the devices and is being given time to show it calls back.</summary>
         public bool Opened { get; set; }
+
+        /// <summary>How many times the devices were looked for.</summary>
+        public int Tries { get; set; }
     }
 }

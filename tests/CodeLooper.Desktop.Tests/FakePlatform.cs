@@ -46,8 +46,12 @@ internal sealed class FakePlatform : IPlatform
     /// <summary>The reasons given, one for every time the screen was taken.</summary>
     public List<string> ScreenReasons { get; } = [];
 
+    /// <summary>False: the system offers no way to keep the screen on.</summary>
+    public bool OffersScreen { get; set; } = true;
+
     public IDisposable? KeepScreenOn(string reason)
     {
+        if (!OffersScreen) return null;
         ScreenReasons.Add(reason);
         ScreenHeld++;
         return new Release(() => ScreenHeld--);
@@ -56,8 +60,12 @@ internal sealed class FakePlatform : IPlatform
     /// <summary>What the looper asked to be told before a sleep; a test calls it as the system would.</summary>
     public Action? WillSleep { get; private set; }
 
+    /// <summary>False: the system does not say before it sleeps (Windows, as the looper uses it).</summary>
+    public bool SaysBeforeSleep { get; set; } = true;
+
     public IDisposable? OnWillSleep(Action willSleep)
     {
+        if (!SaysBeforeSleep) return null;
         WillSleep = willSleep;
         return new Release(() => WillSleep = null);
     }
