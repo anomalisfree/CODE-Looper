@@ -1,10 +1,11 @@
 # CODE Looper — instrukcja
 
-CODE Looper to wielościeżkowy looper dla Windows, który współpracuje bezpośrednio ze wzmacniaczem **Marshall CODE** przez jeden kabel USB: nagrywa gitarę z wejścia USB wzmacniacza, odtwarza pętle przez jego głośnik, przyjmuje polecenia z przełącznika nożnego CODE i przełącza presety oraz efekty wzmacniacza.
+CODE Looper to wielościeżkowy looper dla Windows i Maca (wersja zapoznawcza), który współpracuje bezpośrednio ze wzmacniaczem **Marshall CODE** przez jeden kabel USB: nagrywa gitarę z wejścia USB wzmacniacza, odtwarza pętle przez jego głośnik, przyjmuje polecenia z przełącznika nożnego CODE i przełącza presety oraz efekty wzmacniacza.
 
 ## Czego potrzebujesz
 
 * Windows 10 lub 11 i [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Albo, w wersji zapoznawczej, Mac z macOS 15 lub nowszym: zob. „Na Macu (wersja zapoznawcza)” niżej.
 * Wzmacniacz Marshall CODE (sprawdzone na CODE 50) i kabel USB. Sterownik nie jest potrzebny.
 * Opcjonalnie: przełącznik nożny PEDL-91009 podłączony do wzmacniacza albo dowolny kontroler MIDI.
 
@@ -14,6 +15,18 @@ CODE Looper to wielościeżkowy looper dla Windows, który współpracuje bezpo�
 2. Włącz wzmacniacz, podłącz go przez USB i uruchom program. Zamknij Marshall Gateway i inne programy, które używają portu MIDI wzmacniacza.
 3. Spójrz na dwie kropki u góry (5 na obrazku poniżej): wiersz dźwięku („48 kHz · współdzielony …”) i „CODE: połączony” powinny świecić na zielono.
 4. Język interfejsu wybiera się na liście w prawym górnym rogu (3). Zmienia się od razu i jest zapamiętywany.
+
+## Na Macu (wersja zapoznawcza)
+
+Wersja zapoznawcza dla Maca jest na stronie [Releases](https://github.com/anomalisfree/CODE-Looper/releases): ten sam looper w nowym oknie, które Windows dostanie razem z wersją 2.0. Obrazki w tym przewodniku pochodzą z Windows.
+
+* Potrzebny jest macOS 15 Sequoia lub nowszy. Dla Maca z Apple silicon (M1 lub nowszy) pobierz archiwum `mac-arm64`, dla Maca z procesorem Intel — `mac-x64`; otwórz je i przenieś **CODE Looper** do folderu Aplikacje.
+* Aplikacja nie jest notaryzowana przez Apple, więc za pierwszym razem macOS odmówi jej otwarcia: zamknij komunikat, otwórz **Ustawienia systemowe → Prywatność i ochrona** i kliknij **Otwórz mimo to**.
+* Gdy macOS zapyta o mikrofon, zezwól: tak macOS widzi wejście USB wzmacniacza CODE. Bez tego looper nagrywa ciszę.
+* W skrótach klawiszowych Cmd zastępuje Ctrl. **[[main.open]]**, **[[main.save]]** i **[[main.export]]** są też w menu **[[menu.file]]** na pasku menu.
+* Na Macu nie ma trybu wyłącznego; **[[settings.buffer]]** ustawia się w oknie **[[main.settings]]** (domyślnie 20 ms).
+* Ustawienia, logi i kopie zapasowe presetów są w `~/Library/Application Support/CodeLooper` zamiast w `%APPDATA%\CodeLooper`.
+* **[[settings.screenOn]]** i **[[settings.afterSleep]]** w oknie **[[main.settings]]** są włączone: póki looper jest otwarty, ekran nie gaśnie, a po uśpieniu Maca pętle są zatrzymane i dźwięk wraca sam.
 
 ## Okno główne
 
@@ -155,7 +168,7 @@ Naciśnij **[[main.tuner]]** u góry, klawisz **T** albo przycisk footswitcha z 
 | 6 | Nazwy dźwięków: C D E albo do-re-mi. |
 | 7 | Zamyka tuner. |
 
-Tuner słyszy dźwięk, który wzmacniacz wysyła przez USB — już po modelu wzmacniacza i efektach. Na czystych i przesterowanych presetach mierzy tak samo, z dokładnością do ułamka centa, ale chorus, flanger, vibrato i efekty zmieniające wysokość sprawiają, że wskazówka się waha: do strojenia wybierz czysty preset albo wyłącz te efekty. Graj po jednej strunie i pozwól jej wybrzmieć.
+Tuner słyszy dźwięk, który wzmacniacz wysyła przez USB — już po modelu wzmacniacza i efektach. Na czystych i przesterowanych presetach mierzy tak samo, z dokładnością do ułamka centa, ale chorus, flanger, vibrato i efekty zmieniające wysokość sprawiają, że wskazówka się waha: do strojenia wybierz czysty preset albo wyłącz te efekty. Graj po jednej strunie i pozwól jej wybrzmieć. Mocne uderzenie na sekundę lub dwie podwyższa strunę (niską E nawet o 30 centów): tuner uznaje ją za nastrojoną dopiero wtedy, gdy wysokość przestaje pływać, więc uderzaj delikatnie albo strój według wysokości, na której się ustali.
 
 ## [[tabs.footswitch]]
 

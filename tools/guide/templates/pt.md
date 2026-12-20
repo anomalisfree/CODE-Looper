@@ -1,10 +1,11 @@
 # CODE Looper — guia de uso
 
-CODE Looper é um looper multipista para Windows que trabalha diretamente com um amplificador **Marshall CODE** por um único cabo USB: grava a guitarra pela entrada USB do amplificador, toca os loops pelo alto-falante dele, recebe comandos da pedaleira CODE e troca os presets e efeitos do amplificador.
+CODE Looper é um looper multipista para Windows e Mac (versão prévia) que trabalha diretamente com um amplificador **Marshall CODE** por um único cabo USB: grava a guitarra pela entrada USB do amplificador, toca os loops pelo alto-falante dele, recebe comandos da pedaleira CODE e troca os presets e efeitos do amplificador.
 
 ## O que você precisa
 
 * Windows 10 ou 11 e o [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Ou, como versão prévia, um Mac com macOS 15 ou mais recente: veja “No Mac (versão prévia)” mais abaixo.
 * Um amplificador Marshall CODE (testado no CODE 50) e um cabo USB. Não é preciso driver.
 * Opcional: a pedaleira PEDL-91009 ligada ao amplificador, ou qualquer controlador MIDI.
 
@@ -14,6 +15,18 @@ CODE Looper é um looper multipista para Windows que trabalha diretamente com um
 2. Ligue o amplificador, conecte-o por USB e abra o programa. Feche o Marshall Gateway e qualquer outro programa que use a porta MIDI do amplificador.
 3. Veja os dois indicadores no alto (5 na imagem abaixo): a linha de áudio (“48 kHz · compartilhado …”) e “CODE: conectado” devem estar verdes.
 4. O idioma da interface é escolhido na lista no canto superior direito (3). Muda na hora e fica salvo.
+
+## No Mac (versão prévia)
+
+Uma versão prévia para Mac está na página [Releases](https://github.com/anomalisfree/CODE-Looper/releases): o mesmo looper numa janela nova, que o Windows também vai receber com a versão 2.0. As imagens deste guia são do Windows.
+
+* É preciso o macOS 15 Sequoia ou mais recente. Baixe o arquivo `mac-arm64` para um Mac com Apple silicon (M1 ou mais recente) ou `mac-x64` para um Mac com Intel; abra-o e mova o **CODE Looper** para Aplicativos.
+* O app não é notarizado pela Apple, por isso na primeira vez o macOS se recusa a abri-lo: feche o aviso, abra **Ajustes do Sistema → Privacidade e Segurança** e clique em **Abrir Mesmo Assim**.
+* Permita o microfone quando o macOS pedir: é assim que o macOS vê a entrada USB do CODE. Sem essa permissão o looper grava silêncio.
+* Nos atalhos, Cmd substitui Ctrl. **[[main.open]]**, **[[main.save]]** e **[[main.export]]** também estão no menu **[[menu.file]]** da barra de menus.
+* No Mac não há modo exclusivo; o **[[settings.buffer]]** é ajustado em **[[main.settings]]** (20 ms por padrão).
+* As configurações, os logs e os backups dos presets ficam em `~/Library/Application Support/CodeLooper` em vez de `%APPDATA%\CodeLooper`.
+* **[[settings.screenOn]]** e **[[settings.afterSleep]]** em **[[main.settings]]** estão ligados: enquanto o looper está aberto, a tela não apaga, e depois do repouso do Mac os loops ficam parados e o áudio volta sozinho.
 
 ## A janela principal
 
@@ -155,7 +168,7 @@ Aperte **[[main.tuner]]** no alto, a tecla **T** ou um botão da pedaleira ao qu
 | 6 | Nomes das notas: C D E ou Dó Ré Mi. |
 | 7 | Fecha o afinador. |
 
-O afinador ouve o som que o amplificador manda pelo USB, já depois do modelo de amplificador e dos efeitos. Ele mede com precisão de frações de cent em presets limpos e distorcidos, mas chorus, flanger, vibrato e efeitos de pitch fazem o ponteiro oscilar: para afinar, escolha um preset limpo ou desligue esses efeitos. Toque uma corda de cada vez e deixe soar.
+O afinador ouve o som que o amplificador manda pelo USB, já depois do modelo de amplificador e dos efeitos. Ele mede com precisão de frações de cent em presets limpos e distorcidos, mas chorus, flanger, vibrato e efeitos de pitch fazem o ponteiro oscilar: para afinar, escolha um preset limpo ou desligue esses efeitos. Toque uma corda de cada vez e deixe soar. Um ataque forte deixa a corda alta por um ou dois segundos (o Mi grave, até 30 cents): o afinador só a considera afinada quando a altura para de se mover; então toque com suavidade ou afine pela altura em que ela se acomoda.
 
 ## [[tabs.footswitch]]
 

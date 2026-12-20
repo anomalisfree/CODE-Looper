@@ -1,10 +1,11 @@
 # CODE Looper — guida all'uso
 
-CODE Looper è un looper multitraccia per Windows che lavora direttamente con un amplificatore **Marshall CODE** tramite un solo cavo USB: registra la chitarra dall'ingresso USB dell'amplificatore, suona i loop dal suo altoparlante, riceve i comandi della pedaliera CODE e cambia i preset e gli effetti dell'amplificatore.
+CODE Looper è un looper multitraccia per Windows e Mac (anteprima) che lavora direttamente con un amplificatore **Marshall CODE** tramite un solo cavo USB: registra la chitarra dall'ingresso USB dell'amplificatore, suona i loop dal suo altoparlante, riceve i comandi della pedaliera CODE e cambia i preset e gli effetti dell'amplificatore.
 
 ## Cosa serve
 
 * Windows 10 o 11 e il [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Oppure, in anteprima, un Mac con macOS 15 o successivo: vedi «Su Mac (anteprima)» più sotto.
 * Un amplificatore Marshall CODE (provato sul CODE 50) e un cavo USB. Non serve nessun driver.
 * Facoltativo: la pedaliera PEDL-91009 collegata all'amplificatore, o un qualsiasi controller MIDI.
 
@@ -14,6 +15,18 @@ CODE Looper è un looper multitraccia per Windows che lavora direttamente con un
 2. Accendi l'amplificatore, collegalo via USB e avvia il programma. Chiudi Marshall Gateway e gli altri programmi che usano la porta MIDI dell'amplificatore.
 3. Guarda i due indicatori in alto (5 nell'immagine qui sotto): la riga dell'audio («48 kHz · condivisa …») e «CODE: connesso» devono essere verdi.
 4. La lingua dell'interfaccia si sceglie nell'elenco in alto a destra (3). Cambia subito e viene ricordata.
+
+## Su Mac (anteprima)
+
+Un'anteprima per Mac è sulla pagina [Releases](https://github.com/anomalisfree/CODE-Looper/releases): lo stesso looper in una finestra nuova, che anche Windows riceverà con la versione 2.0. Le immagini di questa guida vengono da Windows.
+
+* Serve macOS 15 Sequoia o successivo. Scarica l'archivio `mac-arm64` per un Mac con Apple silicon (M1 o successivo) o `mac-x64` per un Mac Intel; aprilo e sposta **CODE Looper** in Applicazioni.
+* L'app non è notarizzata da Apple, quindi la prima volta macOS si rifiuta di aprirla: chiudi il messaggio, apri **Impostazioni di Sistema → Privacy e sicurezza** e fai clic su **Apri comunque**.
+* Consenti il microfono quando macOS lo chiede: è così che macOS vede l'ingresso USB del CODE. Senza questo permesso il looper registra silenzio.
+* Nelle scorciatoie Cmd prende il posto di Ctrl. **[[main.open]]**, **[[main.save]]** e **[[main.export]]** sono anche nel menu **[[menu.file]]** della barra dei menu.
+* Su Mac non c'è la modalità esclusiva; il **[[settings.buffer]]** si imposta in **[[main.settings]]** (20 ms di default).
+* Impostazioni, log e backup dei preset sono in `~/Library/Application Support/CodeLooper` invece che in `%APPDATA%\CodeLooper`.
+* **[[settings.screenOn]]** e **[[settings.afterSleep]]** in **[[main.settings]]** sono attivi: finché il looper è aperto lo schermo resta acceso, e dopo lo stop del Mac i loop sono fermi e l'audio torna da solo.
 
 ## La finestra principale
 
@@ -155,7 +168,7 @@ Premi **[[main.tuner]]** in alto, il tasto **T** o un pulsante della pedaliera a
 | 6 | Nomi delle note: C D E o Do Re Mi. |
 | 7 | Chiude l'accordatore. |
 
-L'accordatore sente il suono che l'amplificatore manda via USB, già dopo il modello di amplificatore e gli effetti. Misura con precisione di frazioni di cent sia sui preset puliti sia su quelli distorti, ma chorus, flanger, vibrato ed effetti di pitch fanno oscillare l'ago: per accordare scegli un preset pulito o spegni questi effetti. Suona una corda alla volta e lasciala risuonare.
+L'accordatore sente il suono che l'amplificatore manda via USB, già dopo il modello di amplificatore e gli effetti. Misura con precisione di frazioni di cent sia sui preset puliti sia su quelli distorti, ma chorus, flanger, vibrato ed effetti di pitch fanno oscillare l'ago: per accordare scegli un preset pulito o spegni questi effetti. Suona una corda alla volta e lasciala risuonare. Un attacco forte lascia la corda crescente per un secondo o due (il Mi basso fino a 30 cent): l'accordatore la dà per intonata solo quando l'altezza smette di muoversi, quindi suona con delicatezza o accorda sull'altezza in cui si assesta.
 
 ## [[tabs.footswitch]]
 

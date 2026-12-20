@@ -1,10 +1,11 @@
 # CODE Looper — guide d'utilisation
 
-CODE Looper est un looper multipiste pour Windows qui travaille directement avec un ampli **Marshall CODE** par un seul câble USB : il enregistre la guitare depuis l'entrée USB de l'ampli, joue les boucles par son haut-parleur, reçoit les commandes du pédalier CODE et change les presets et les effets de l'ampli.
+CODE Looper est un looper multipiste pour Windows et Mac (préversion) qui travaille directement avec un ampli **Marshall CODE** par un seul câble USB : il enregistre la guitare depuis l'entrée USB de l'ampli, joue les boucles par son haut-parleur, reçoit les commandes du pédalier CODE et change les presets et les effets de l'ampli.
 
 ## Ce qu'il vous faut
 
 * Windows 10 ou 11 et le [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+* Ou, en préversion, un Mac sous macOS 15 ou plus récent : voir « Sur Mac (préversion) » plus bas.
 * Un ampli Marshall CODE (testé sur le CODE 50) et un câble USB. Aucun pilote n'est nécessaire.
 * En option : le pédalier PEDL-91009 branché sur l'ampli, ou n'importe quel contrôleur MIDI.
 
@@ -14,6 +15,18 @@ CODE Looper est un looper multipiste pour Windows qui travaille directement avec
 2. Allumez l'ampli, branchez-le en USB et lancez le programme. Fermez Marshall Gateway et tout autre programme qui utilise le port MIDI de l'ampli.
 3. Regardez les deux voyants en haut (5 sur l'image ci-dessous) : la ligne audio (« 48 kHz · partagé … ») et « CODE : connecté » doivent être verts.
 4. La langue de l'interface se choisit dans la liste en haut à droite (3). Elle change aussitôt et est mémorisée.
+
+## Sur Mac (préversion)
+
+Une préversion pour Mac est disponible sur la page [Releases](https://github.com/anomalisfree/CODE-Looper/releases) : le même looper dans une nouvelle fenêtre, que Windows recevra aussi avec la version 2.0. Les images de ce guide viennent de Windows.
+
+* Il faut macOS 15 Sequoia ou plus récent. Prenez l'archive `mac-arm64` pour un Mac avec puce Apple (M1 ou plus récent), `mac-x64` pour un Mac Intel ; ouvrez-la et déplacez **CODE Looper** dans le dossier Applications.
+* L'application n'est pas notarisée par Apple : la première fois, macOS refuse de l'ouvrir. Fermez le message, ouvrez **Réglages Système → Confidentialité et sécurité** et cliquez sur **Ouvrir quand même**.
+* Autorisez le micro quand macOS le demande : c'est ainsi que macOS voit l'entrée USB du CODE. Sans cela, le looper enregistre du silence.
+* Dans les raccourcis, Cmd remplace Ctrl. **[[main.open]]**, **[[main.save]]** et **[[main.export]]** se trouvent aussi dans le menu **[[menu.file]]** de la barre des menus.
+* Le mode exclusif n'existe pas sur Mac ; le **[[settings.buffer]]** se règle dans la fenêtre **[[main.settings]]** (20 ms par défaut).
+* Les réglages, les journaux et les sauvegardes des presets sont dans `~/Library/Application Support/CodeLooper` au lieu de `%APPDATA%\CodeLooper`.
+* **[[settings.screenOn]]** et **[[settings.afterSleep]]** dans la fenêtre **[[main.settings]]** sont activés : tant que le looper est ouvert, l'écran reste allumé, et après la veille du Mac les boucles sont arrêtées et l'audio revient tout seul.
 
 ## La fenêtre principale
 
@@ -155,7 +168,7 @@ Appuyez sur **[[main.tuner]]** en haut, sur la touche **T** ou sur un bouton du 
 | 6 | Noms des notes : C D E ou Do Ré Mi. |
 | 7 | Ferme l'accordeur. |
 
-L'accordeur entend le son que l'ampli envoie par USB, après son modèle d'ampli et ses effets. Il mesure au centième près sur les presets clairs comme saturés, mais chorus, flanger, vibrato et effets de hauteur font osciller l'aiguille : pour accorder, choisissez un preset clair ou coupez ces effets. Jouez une corde à la fois et laissez-la sonner.
+L'accordeur entend le son que l'ampli envoie par USB, après son modèle d'ampli et ses effets. Il mesure au centième près sur les presets clairs comme saturés, mais chorus, flanger, vibrato et effets de hauteur font osciller l'aiguille : pour accorder, choisissez un preset clair ou coupez ces effets. Jouez une corde à la fois et laissez-la sonner. Une attaque forte laisse la corde trop haute pendant une ou deux secondes (le mi grave, jusqu'à 30 cents) : l'accordeur ne la déclare juste qu'une fois sa hauteur stabilisée ; attaquez donc en douceur, ou accordez sur la hauteur où elle se pose.
 
 ## [[tabs.footswitch]]
 
