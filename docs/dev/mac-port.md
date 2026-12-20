@@ -6,7 +6,8 @@ audio and MIDI moved unchanged into their own project, and a Mac back end ran th
 see [Step 2 results](#step-2-results). On Windows the owner's check found the app unchanged from 1.1. The app's
 window does not run on macOS yet: that is step 3, the Avalonia UI; its plan is agreed with the owner, see
 [Step 3 plan](#step-3-plan-the-avalonia-ui). Part 1 of step 3 (the skeleton) is done and the owner checked it on
-the Mac; it waits for the check on Windows (the WPF app moved onto the shared host). Part 2 (the main window's
+the Mac; on Windows the WPF app on the shared host and the Avalonia app both ran with the amp (20 December 2026,
+see [Step 3 on Windows](#step-3-on-windows)). Part 2 (the main window's
 core) and part 4 (the tabs at the bottom and the tuner) are committed; part 3 (settings and calibration) is built
 and tested without the amp. All three wait for the owner's check on the Mac: see
 [Step 3 progress](#step-3-progress).
@@ -276,8 +277,8 @@ License) bundled with the app.
 
 **Part 1, the skeleton** (16 December 2026). The owner ran it on the Mac with the CODE: the window as described
 below, the status of the audio and the amp, the language list switches the texts and the next start keeps the
-choice; the journal shows the CODE opened for recording and playback (48 kHz, 20 ms) and no errors. The check on
-Windows is still to come.
+choice; the journal shows the CODE opened for recording and playback (48 kHz, 20 ms) and no errors. Checked on
+Windows on 20 December 2026: see [Step 3 on Windows](#step-3-on-windows).
 
 - **The shared host.** `LooperHost` and its helpers moved unchanged from the WPF app into `src/CodeLooper.Host`
   (namespace `CodeLooper.Services`). The only differences: the host takes an `IPlatform` and asks it for the audio
@@ -525,7 +526,33 @@ the loops kept but stopped; a second copy does not start.
   threads and after a thread that ended holding it; the second copy's window. On the real Mac: the assertion
   appears in `pmset` and goes, the time asleep does not grow while awake, the sleep notice starts and stops.
 - **Not checked yet:** a real sleep with the CODE (close the lid while loops play, open it), the screen saver, a
-  second copy started by hand, Windows.
+  second copy started by hand, a sleep on Windows.
+
+### Step 3 on Windows
+
+20 December 2026, Windows 11, the CODE 50 on USB with the footswitch; the branch at `d8442aa` (part 7 and the test
+fix below).
+
+- `dotnet build CodeLooper.sln -p:EnforceCodeStyleInBuild=true`: no errors, no warnings. Tests: `CodeLooper.Tests`
+  236 of 236, `CodeLooper.Desktop.Tests` 146 of 146. Two Desktop tests had assumed macOS and failed on Windows
+  (`d8442aa` fixes the tests only): the calibration intro says Windows there, and the guide report's lines end with
+  `\r\n` (`AppendLine`), which `$` in a multiline regex does not match.
+- The WPF window's silent snapshots (`--snapshot --demo --tuner`) match the 1.1 release: 0.01–0.02 % of the pixels
+  differ, all in the latency figures and the play heads. `CodeProbe status` reads the amp through `WindowsMidiPorts`.
+- **The WPF app on the shared host**, with the amp (the owner's try, about 9 minutes): the CODE opened for recording
+  and playback (48 kHz, shared mode, 20 ms), the live settings and all 100 presets read; two tracks recorded and
+  looped, the smart loop (a 5.93 s phrase played twice), "loop what I played", undo and clear, stop all, the track
+  presets switching the amp, live edits in the preset editor (nothing stored). No errors. The footswitch was not
+  pressed in this run; it was in the Avalonia run, on the same host.
+- **The Avalonia app on Windows** (the trial build, Release, after the WPF run): it read 1.1's settings file as it
+  was (devices, buffer, language, and the fixed tempo and count-in the owner had just switched on in WPF). The CODE
+  opened as in WPF (48 kHz, shared, 20 ms), all 100 presets read. The footswitch: CC 75 record and play, CC 85
+  stop (a second press clears), CC 103 next track, each with the CODE effect put back (the live settings read
+  again). The smart loop (5.78 s, twice), two tracks, a performance recording (24.2 s, no dropped frames, nothing
+  clipped), a session saved through the system's dialog. No errors, nothing written to the amp. On closing, the
+  settings file differed only in what the owner changed (the fixed tempo off, the last session's folder).
+- The owner found nothing wrong in either app. Not in the journals (they do not record it): the tuner, the
+  Avalonia preset editor, exclusive mode, Restart audio, the cable pulled, a sleep, a second copy.
 
 ### The tuner on a real guitar
 
